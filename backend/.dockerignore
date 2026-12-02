@@ -1,0 +1,14 @@
+.venv/
+.venv-train/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.db
+*.sqlite3
+eval/reports/
+tests/
+.git/
+.gitignore
+deploy/
+*.md

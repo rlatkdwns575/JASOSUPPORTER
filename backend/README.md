@@ -42,7 +42,7 @@ docker compose up -d
 DATABASE_URL=postgresql+psycopg://jaso:jaso@localhost:5432/jaso_supporter
 ```
 
-프로덕션 체크리스트는 [DEPLOY.md](./DEPLOY.md)를 참고하세요.
+프로덕션(Railway + Postgres + RunPod Ollama)은 [DEPLOY.md](./DEPLOY.md)를 참고하세요.
 
 ## 인증
 

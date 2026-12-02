@@ -1,6 +1,6 @@
 """설정·보안 플래그 테스트."""
 
-from app.config import DEFAULT_JWT_SECRET, Settings
+from app.config import DEFAULT_JWT_SECRET, Settings, normalize_database_url
 
 
 def test_jwt_secret_is_default_detects_placeholder() -> None:
@@ -26,3 +26,17 @@ def test_ollama_model_resolution() -> None:
     assert settings.resolve_ollama_model("qwen3:1.7b") == "qwen3:1.7b"
     assert settings.resolve_ollama_model("unknown") == "jaso-coach"
     assert "jaso-coach" in settings.allowed_ollama_models
+
+
+def test_normalize_database_url_for_railway() -> None:
+    assert normalize_database_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert (
+        normalize_database_url("postgresql://u:p@h/db")
+        == "postgresql+psycopg://u:p@h/db"
+    )
+    assert normalize_database_url("sqlite:///./x.db") == "sqlite:///./x.db"
+
+
+def test_settings_normalizes_postgres_url() -> None:
+    settings = Settings(database_url="postgresql://u:p@host:5432/railway")
+    assert settings.database_url.startswith("postgresql+psycopg://")

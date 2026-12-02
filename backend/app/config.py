@@ -3,9 +3,20 @@
 from functools import lru_cache
 from typing import ClassVar
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_JWT_SECRET = "dev-change-me-jaso-supporter"
+
+
+def normalize_database_url(url: str) -> str:
+    """Railway 등이 주는 postgresql:// 를 psycopg 드라이버 URL로 맞춘다."""
+    value = (url or "").strip()
+    if value.startswith("postgres://"):
+        return "postgresql+psycopg://" + value[len("postgres://") :]
+    if value.startswith("postgresql://"):
+        return "postgresql+psycopg://" + value[len("postgresql://") :]
+    return value
 
 
 class Settings(BaseSettings):
@@ -15,7 +26,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # LLM — 로컬 Ollama 전용
+    # LLM — Ollama (로컬 또는 RunPod 등 원격)
     llm_provider: str = "ollama"
     ollama_base_url: str = "http://127.0.0.1:11435"
     ollama_model: str = "jaso-coach"
@@ -36,6 +47,13 @@ class Settings(BaseSettings):
     auth_required: bool = False
 
     DEFAULT_JWT_SECRET: ClassVar[str] = DEFAULT_JWT_SECRET
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: object) -> object:
+        if isinstance(value, str):
+            return normalize_database_url(value)
+        return value
 
     @property
     def jwt_secret_is_default(self) -> bool:

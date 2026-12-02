@@ -1,61 +1,173 @@
-# JasoSupporter 배포 체크리스트
+# JasoSupporter 배포 가이드
 
-FastAPI 백엔드를 프로덕션에 올릴 때 확인할 항목입니다.
+권장 구성: **Railway (FastAPI + Postgres) + RunPod (Ollama GPU)**
 
-## 필수 환경 변수
+```text
+Flutter
+  → https://<railway-app>
+       ├─ Postgres (Railway)
+       └─ OLLAMA_BASE_URL=https://<runpod-proxy>
+            → RunPod GPU (Ollama + jaso-coach)
+```
 
-| 변수 | 프로덕션 권장 |
-|------|----------------|
-| `LLM_PROVIDER` | `ollama` |
-| `OLLAMA_MODEL` | `jaso-coach` |
-| `OLLAMA_BASE_URL` | Ollama 엔드포인트 |
-| `JWT_SECRET` | 32자 이상 랜덤 문자열 (기본값 금지) |
-| `AUTH_REQUIRED` | `true` |
-| `DATABASE_URL` | `postgresql+psycopg://...` |
-| `CORS_ORIGINS` | 실제 웹/앱 도메인 (쉼표 구분, `*` 금지) |
+로컬 PC를 24시간 서버로 쓰지 않습니다.
 
-## 로컬 LLM (Ollama)
+---
+
+## 0) 사전 준비
+
+| 항목 | 내용 |
+|------|------|
+| GitHub | `JASOSUPPORTER` main 최신 |
+| RunPod | GPU Pod (VRAM 16GB+ 권장) |
+| Railway | 계정 + GitHub 연결 |
+| 모델 | `jaso-coach` 또는 베이스 `qwen2.5:7b-instruct` |
+
+학습·Modelfile은 형제 레포 `jasosupporter-ml`을 사용합니다.
+
+---
+
+## 1) RunPod — Ollama
+
+1. GPU Pod 생성 (CUDA 지원 이미지)
+2. **HTTP 포트 11434** 노출 (RunPod Proxy / TCP)
+3. Pod 터미널에서:
 
 ```bash
-# 학습·create 는 jasosupporter-ml 참고
-ollama create jaso-coach -f jasosupporter-ml/ollama/Modelfile
+# 레포를 클론했거나 스크립트만 복사한 경우
+bash deploy/runpod_setup_ollama.sh qwen2.5:7b-instruct
 ```
 
-`backend/.env`:
+커스텀 코치:
 
-```env
-LLM_PROVIDER=ollama
-OLLAMA_MODEL=jaso-coach
+```bash
+ollama create jaso-coach -f /path/to/Modelfile
+ollama list
 ```
 
-## 배포 순서 (예시)
+확인:
+
+```bash
+curl https://<YOUR_RUNPOD_PROXY>/api/tags
+```
+
+스크립트: [`deploy/runpod_setup_ollama.sh`](./deploy/runpod_setup_ollama.sh)
+
+**운영 팁**
+- 안 쓸 때 Pod **Stop** → GPU 비용 절약
+- Pod 재생성 시 Proxy URL이 바뀌면 Railway `OLLAMA_BASE_URL` 갱신
+- Proxy URL이 공개되면 누구나 호출 가능 → 가능하면 접근 제한·비밀 경로 검토
+
+---
+
+## 2) Railway — Postgres + FastAPI
+
+### 2-1. Postgres
+
+1. Railway 프로젝트 생성
+2. **Add → Database → PostgreSQL**
+3. Variables에서 `DATABASE_URL` 확인  
+   (`postgres://` / `postgresql://` 그대로 넣어도 앱이 `postgresql+psycopg://`로 정규화함)
+
+### 2-2. FastAPI 서비스
+
+1. **New → GitHub Repo** → `JASOSUPPORTER`
+2. **Root Directory** = `backend`
+3. Builder: Dockerfile (`backend/Dockerfile`, `railway.toml` 참고)
+4. Start는 Dockerfile `CMD` 사용:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port ${PORT}
+```
+
+### 2-3. 환경 변수
+
+| 변수 | 값 |
+|------|-----|
+| `DATABASE_URL` | Railway Postgres (자동 참조 가능) |
+| `OLLAMA_BASE_URL` | `https://xxxx.proxy.runpod.net` (끝에 `/` 없이) |
+| `OLLAMA_MODEL` | `jaso-coach` 또는 `qwen2.5:7b-instruct` |
+| `OLLAMA_ALLOWED_MODELS` | `jaso-coach,qwen2.5:7b-instruct` |
+| `OLLAMA_TIMEOUT_SEC` | `300` |
+| `JWT_SECRET` | 32자+ 랜덤 (필수) |
+| `AUTH_REQUIRED` | `true` |
+| `CORS_ORIGINS` | Flutter Web origin 또는 앱이 쓰는 출처 (`*` 금지) |
+| `LOG_LEVEL` | `INFO` |
+
+### 2-4. 배포 후 확인
+
+```bash
+bash deploy/check_ollama.sh https://<runpod> https://<railway-app>
+# 또는
+curl https://<railway-app>/health
+curl https://<railway-app>/models
+```
+
+기대 `/health` 필드: `llmProvider=ollama`, `localModel`, `authRequired=true`, `jwtSecretConfigured=true`
+
+---
+
+## 3) Flutter 클라이언트
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://<railway-app>
+```
+
+릴리즈 빌드에도 동일한 `API_BASE_URL`을 넣습니다.  
+`AUTH_REQUIRED=true`이면 설정 화면에서 **회원가입/로그인** 필수입니다.
+
+---
+
+## 4) 로컬에서 배포 구성 흉내 (선택)
 
 ```bash
 cd backend
-docker compose up -d          # Postgres
-cp .env.example .env          # 값 채우기
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+docker compose up -d
+cp .env.example .env
+# DATABASE_URL=postgresql+psycopg://jaso:jaso@localhost:5432/jaso_supporter
+# OLLAMA_BASE_URL=http://127.0.0.1:11434
+uvicorn app.main:app --reload --port 8000
 ```
 
-## 헬스 확인
+Docker 이미지 로컬 검증:
 
 ```bash
-curl http://localhost:8000/health
+cd backend
+docker build -t jaso-api .
+docker run --rm -p 8000:8000 \
+  -e DATABASE_URL=sqlite:///./jaso_supporter.db \
+  -e JWT_SECRET=local-dev-secret-at-least-32chars \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+  jaso-api
 ```
 
-확인 필드: `llmProvider`, `ollamaConfigured`, `localModel`, `authRequired`, `jwtSecretConfigured`
+---
 
-## Flutter 클라이언트
+## 5) 보안 체크리스트
 
-```bash
-flutter run --dart-define=API_BASE_URL=https://api.example.com
-```
+- [ ] `.env` / Railway Variables에 비밀키 — Git 커밋 금지
+- [ ] `JWT_SECRET` 기본값(`dev-change-me-jaso-supporter`) 사용 금지
+- [ ] `AUTH_REQUIRED=true`
+- [ ] `CORS_ORIGINS=*` 금지
+- [ ] RunPod Ollama URL 노출 최소화
+- [ ] 프로덕션 DB는 SQLite 말고 Postgres
 
-- `AUTH_REQUIRED=true`이면 앱 **설정 → 로그인** 필수
-- API Key는 클라이언트에 두지 않음
+---
 
-## 보안
+## 6) 트러블슈팅
 
-- `.env`는 절대 Git에 커밋하지 않음
-- JWT_SECRET 기본값으로 배포 금지
+| 증상 | 확인 |
+|------|------|
+| `/chat` 타임아웃 | RunPod Pod On? `OLLAMA_TIMEOUT_SEC`? 모델 pull 완료? |
+| DB 연결 실패 | `DATABASE_URL` / `psycopg` / Railway private network |
+| `jwtSecretConfigured=false` | `JWT_SECRET` 길이·값 교체 |
+| CORS 오류 | Flutter Web origin을 `CORS_ORIGINS`에 추가 |
+| SSE 중 끊김 | Railway/프록시 idle timeout, Ollama 응답 지연 |
+
+관련 파일:
+
+- [`Dockerfile`](./Dockerfile)
+- [`railway.toml`](./railway.toml)
+- [`Procfile`](./Procfile)
+- [`deploy/runpod_setup_ollama.sh`](./deploy/runpod_setup_ollama.sh)
+- [`deploy/check_ollama.sh`](./deploy/check_ollama.sh)

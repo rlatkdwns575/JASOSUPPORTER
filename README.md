@@ -59,6 +59,8 @@ copy .env.example .env   # LLM_PROVIDER=ollama, OLLAMA_MODEL=jaso-coach, JWT_SEC
 uvicorn app.main:app --reload --port 8000
 ```
 
+프로덕션(Railway + RunPod Ollama): [`backend/DEPLOY.md`](backend/DEPLOY.md)
+
 Postgres(선택):
 
 ```bash

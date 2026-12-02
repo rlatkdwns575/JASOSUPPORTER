@@ -1,0 +1,12 @@
+# Railway: GitHub 연결 후 Root Directory = backend
+# Docs: https://docs.railway.app/
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
