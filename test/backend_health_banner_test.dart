@@ -55,6 +55,22 @@ void main() {
     );
   });
 
+  test('backendHealthBannerMessage warns when ollama unreachable', () {
+    expect(
+      backendHealthBannerMessage(
+        health: const BackendHealth(
+          status: 'ok',
+          geminiEnabled: false,
+          authRequired: false,
+          llmProvider: 'ollama',
+          ollamaConfigured: true,
+          ollamaReachable: false,
+        ),
+      ),
+      contains('RunPod'),
+    );
+  });
+
   test('backendHealthBannerMessage is null when healthy', () {
     expect(
       backendHealthBannerMessage(

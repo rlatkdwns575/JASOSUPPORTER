@@ -10,6 +10,7 @@ void main() {
       'genaiSdk': null,
       'llmProvider': 'ollama',
       'ollamaConfigured': true,
+      'ollamaReachable': false,
       'cloudAiEnabled': false,
       'localModel': 'jaso-coach',
     });
@@ -20,7 +21,9 @@ void main() {
     expect(health.authRequiredLabel, 'Soft ID 허용');
     expect(health.isLocalLlm, isTrue);
     expect(health.llmProviderLabel, contains('Ollama'));
-    expect(health.cloudAiLabel, contains('로컬 Ollama'));
+    expect(health.ollamaReachable, isFalse);
+    expect(health.ollamaReachableLabel, contains('RunPod'));
+    expect(health.cloudAiLabel, contains('Ollama'));
   });
 
   test('BackendHealth authRequiredLabel reflects server mode', () {
@@ -32,5 +35,7 @@ void main() {
       'ollamaConfigured': true,
     });
     expect(strict.authRequiredLabel, 'JWT 필수');
+    expect(strict.ollamaReachable, isNull);
+    expect(strict.ollamaReachableLabel, '미확인');
   });
 }

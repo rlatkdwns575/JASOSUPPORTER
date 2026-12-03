@@ -275,7 +275,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const Divider(height: 22, color: AppColors.outlineVariant),
                           _InfoRow(label: 'AI 제공', value: data.llmProviderLabel),
                           const Divider(height: 22, color: AppColors.outlineVariant),
-                          _InfoRow(label: '로컬 모델', value: data.localModel ?? 'jaso-coach'),
+                          _InfoRow(label: '모델', value: data.localModel ?? 'jaso-coach'),
+                          const Divider(height: 22, color: AppColors.outlineVariant),
+                          _InfoRow(label: 'Ollama 연결', value: data.ollamaReachableLabel),
                           const Divider(height: 22, color: AppColors.outlineVariant),
                           _InfoRow(label: '서버 인증', value: data.authRequiredLabel),
                           const Divider(height: 22, color: AppColors.outlineVariant),
@@ -344,9 +346,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'AI는 사용자가 선택한 Experience 카드(또는 미선택 시 최근 경험)의 '
-                      '사실만 근거로 답합니다. 외부 벡터DB에 경력을 올리지 않으며, '
-                      '로컬 Ollama로 추론합니다.'.softWrapWords(),
+                      'AI는 선택한 Experience 카드(또는 최근 경험) 사실만 근거로 답합니다. '
+                      '추론은 Ollama(예: RunPod)를 사용합니다. '
+                      '비용을 줄이려면 AI 사용 후에 RunPod Pod를 Stop 하세요. '
+                      'Pod가 꺼져 있으면 설정 화면의 Ollama 연결이 ‘불가’로 표시됩니다.'
+                          .softWrapWords(),
                       style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.onSurface),
                     ),
                   ],

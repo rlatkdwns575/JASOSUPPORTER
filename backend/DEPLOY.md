@@ -1,16 +1,45 @@
 # JasoSupporter 배포 가이드
 
-권장 구성: **Railway (FastAPI + Postgres) + RunPod (Ollama GPU)**
+권장 구성: **Railway (FastAPI + Postgres) + RunPod (Ollama GPU, 온디맨드)**
 
 ```text
 Flutter
-  → https://<railway-app>
+  → https://<railway-app>          ← 상시 On (저렴)
        ├─ Postgres (Railway)
        └─ OLLAMA_BASE_URL=https://<runpod-proxy>
-            → RunPod GPU (Ollama + jaso-coach)
+            → RunPod GPU           ← 필요할 때만 Start
 ```
 
-로컬 PC를 24시간 서버로 쓰지 않습니다.
+- 집 PC를 서버로 쓰지 않음
+- **RunPod은 가끔만 On** → GPU 비용 최소화
+- Railway API는 Pod가 꺼져 있어도 살아 있음 (`/health`의 `ollamaReachable=false`)
+
+---
+
+## 온디맨드 운영 (매일 쓰는 순서)
+
+### AI 쓰기 전 (Start)
+
+1. RunPod 콘솔 → 해당 Pod **Start / Resume**
+2. 1~3분 대기 (부팅 + 모델 로드)
+3. 확인:
+   ```bash
+   bash deploy/check_ollama.sh https://<runpod> https://<railway>
+   # 또는 앱 설정 → 서버 상태 새로고침 → "Ollama 연결: 가능"
+   ```
+4. Flutter에서 자소서/채팅 사용
+
+### 다 쓴 뒤 (Stop) — 중요
+
+1. RunPod 콘솔 → Pod **Stop**
+2. Stop 안 하면 **시간당 GPU 요금이 계속** 청구됨
+3. Railway는 그대로 두어도 됨 (경험·로그인·CRUD는 동작, AI만 불가)
+
+### URL이 바뀌었을 때
+
+Pod를 **재생성**하면 Proxy URL이 바뀔 수 있음 → Railway Variables의 `OLLAMA_BASE_URL` 갱신 후 재배포/재시작.
+
+상세 체크리스트: [`deploy/ON_DEMAND_RUNPOD.md`](./deploy/ON_DEMAND_RUNPOD.md)
 
 ---
 

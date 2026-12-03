@@ -8,6 +8,7 @@ class BackendHealth {
     this.genaiSdk,
     this.llmProvider = 'ollama',
     this.ollamaConfigured = true,
+    this.ollamaReachable,
     this.cloudAiEnabled = false,
     this.localModel,
   });
@@ -19,6 +20,8 @@ class BackendHealth {
   final String? genaiSdk;
   final String llmProvider;
   final bool ollamaConfigured;
+  /// null = 서버가 필드를 안 보냄(구버전). true/false = 프로브 결과.
+  final bool? ollamaReachable;
   final bool cloudAiEnabled;
   final String? localModel;
 
@@ -35,6 +38,9 @@ class BackendHealth {
       genaiSdk: json['genaiSdk']?.toString(),
       llmProvider: json['llmProvider']?.toString() ?? 'ollama',
       ollamaConfigured: json['ollamaConfigured'] != false,
+      ollamaReachable: json.containsKey('ollamaReachable')
+          ? json['ollamaReachable'] == true
+          : null,
       cloudAiEnabled: json['cloudAiEnabled'] == true,
       localModel: json['localModel']?.toString(),
     );
@@ -54,10 +60,20 @@ class BackendHealth {
   String get llmProviderLabel {
     if (isLocalLlm) {
       final String model = localModel ?? 'jaso-coach';
-      return '로컬 (Ollama · $model)';
+      return 'Ollama · $model';
     }
     return '미설정';
   }
 
-  String get cloudAiLabel => '비활성 — 로컬 Ollama만 사용';
+  String get ollamaReachableLabel {
+    if (ollamaReachable == null) {
+      return '미확인';
+    }
+    if (ollamaReachable!) {
+      return '가능';
+    }
+    return '불가 (RunPod Stop? Start 후 재시도)';
+  }
+
+  String get cloudAiLabel => '비활성 — Ollama만 사용';
 }

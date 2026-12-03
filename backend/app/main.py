@@ -10,6 +10,7 @@ from .db import init_db
 from .logging_config import get_logger, setup_logging
 from .middleware_observability import ObservabilityMiddleware
 from .routers import auth, career, chat, chat_rooms, essay, experiences
+from .services.ollama_health import probe_ollama_reachable
 
 
 @asynccontextmanager
@@ -54,6 +55,8 @@ app.include_router(essay.router)
 
 @app.get("/health", tags=["meta"])
 def health() -> dict:
+    # API 자체는 RunPod이 꺼져 있어도 ok. ollamaReachable 만 별도 표시.
+    ollama_up = probe_ollama_reachable()
     return {
         "status": "ok",
         "gemini": False,
@@ -62,6 +65,7 @@ def health() -> dict:
         "genaiSdk": None,
         "llmProvider": "ollama",
         "ollamaConfigured": True,
+        "ollamaReachable": ollama_up,
         "cloudAiEnabled": False,
         "localModel": _settings.ollama_model,
     }

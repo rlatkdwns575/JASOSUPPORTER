@@ -90,7 +90,11 @@ String? backendHealthBannerMessage({
     return 'JWT_SECRET이 기본값입니다. 프로덕션 배포 전 backend/.env 를 변경하세요.';
   }
   if (!health.isLocalLlm || !health.ollamaConfigured) {
-    return '로컬 Ollama(jaso-coach)가 준비되지 않았습니다. ollama serve 후 모델을 확인하세요.';
+    return 'Ollama(jaso-coach)가 설정되지 않았습니다. 서버 OLLAMA_* 환경 변수를 확인하세요.';
+  }
+  if (health.ollamaReachable == false) {
+    return 'Ollama에 연결되지 않습니다. RunPod을 쓰는 경우 Pod를 Start 한 뒤 '
+        '설정에서 서버 상태를 새로고침하세요.';
   }
   return null;
 }
