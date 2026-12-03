@@ -1,0 +1,15 @@
+# Railway → Service → Variables 에 넣을 값 예시
+# 이 파일은 커밋용 템플릿입니다. 실제 비밀값은 Railway UI에만 넣으세요.
+
+# Postgres: Railway PostgreSQL 플러그인 연결 시 DATABASE_URL 자동 주입 권장
+# DATABASE_URL=${{Postgres.DATABASE_URL}}
+
+OLLAMA_BASE_URL=https://REPLACE_WITH_RUNPOD_PROXY
+OLLAMA_MODEL=jaso-coach
+OLLAMA_ALLOWED_MODELS=jaso-coach,qwen2.5:7b-instruct
+OLLAMA_TIMEOUT_SEC=300
+
+JWT_SECRET=REPLACE_WITH_LONG_RANDOM_SECRET
+AUTH_REQUIRED=true
+CORS_ORIGINS=*
+LOG_LEVEL=INFO
