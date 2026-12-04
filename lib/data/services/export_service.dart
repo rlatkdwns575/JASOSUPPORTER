@@ -16,7 +16,6 @@ import 'package:share_plus/share_plus.dart';
 enum ExportArtifactType {
   experienceSummary,
   masterEssay,
-  portfolioProject,
   interviewAnswer,
   applicationRecord,
   generic,
@@ -149,7 +148,6 @@ class ExportService {
     return switch (type) {
       ExportArtifactType.experienceSummary => "경험·스펙 요약",
       ExportArtifactType.masterEssay => "마스터 자소서",
-      ExportArtifactType.portfolioProject => "포트폴리오 프로젝트",
       ExportArtifactType.interviewAnswer => "면접 답변",
       ExportArtifactType.applicationRecord => "지원 기록",
       ExportArtifactType.generic => "일반 문서",

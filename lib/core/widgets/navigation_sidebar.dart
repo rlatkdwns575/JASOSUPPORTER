@@ -54,12 +54,6 @@ class NavigationSidebar extends StatelessWidget {
       accent: AppColors.master,
     ),
     NavDestinationSpec(
-      path: AppRoutes.portfolio,
-      label: '포트폴리오 개요',
-      icon: Icons.layers_outlined,
-      accent: AppColors.portfolio,
-    ),
-    NavDestinationSpec(
       path: AppRoutes.interview,
       label: '면접 대비',
       icon: Icons.record_voice_over_outlined,

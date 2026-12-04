@@ -18,7 +18,6 @@ class ChatActionController {
     required String text,
     required String currentLocation,
     required int masterTabIndex,
-    List<String> portfolioLinkedExperienceIds = const [],
     List<Experience> availableExperiences = const [],
     DateTime? now,
   }) {
@@ -89,27 +88,6 @@ class ChatActionController {
           navigateTo: AppRoutes.experienceConfirm,
           message: 'AI 답변을 경험 확인 화면에 적용했습니다. 저장 전에 수정할 수 있습니다.',
         );
-      case AssistantMode.portfolio:
-        return ChatApplyPlan(
-          target: ChatApplyTarget.portfolioOutline,
-          text: value,
-          portfolioProject: PortfolioProject(
-            id: 'portfolio_ai_${stamp.microsecondsSinceEpoch}',
-            title: 'AI 포트폴리오 개요',
-            linkedExperienceIds: portfolioLinkedExperienceIds,
-            role: '',
-            problem: '',
-            solution: '',
-            techStacks: const [],
-            result: '',
-            evidenceLinks: const [],
-            portfolioCopy: value,
-            createdAt: stamp,
-            updatedAt: stamp,
-          ),
-          navigateTo: AppRoutes.portfolio,
-          message: 'AI 답변을 포트폴리오 개요 편집기에 적용했습니다.',
-        );
     }
   }
 
@@ -131,7 +109,6 @@ class ChatActionController {
     required String text,
     required List<String> interviewSourceExperienceIds,
     required int masterTabIndex,
-    List<String> portfolioLinkedExperienceIds = const [],
     DateTime? now,
   }) {
     final String value = text.trim();
@@ -179,27 +156,6 @@ class ChatActionController {
           navigateTo: AppRoutes.experienceConfirm,
           message: '경험 초안을 확인 화면에 올렸습니다. 확인 후 저장하세요.',
         );
-      case AssistantMode.portfolio:
-        return ChatSavePlan(
-          kind: ChatSaveKind.portfolioOutline,
-          portfolioProject: PortfolioProject(
-            id: 'portfolio_ai_${stamp.microsecondsSinceEpoch}',
-            title: 'AI 포트폴리오 개요',
-            linkedExperienceIds: portfolioLinkedExperienceIds,
-            role: '',
-            problem: '',
-            solution: '',
-            techStacks: const [],
-            result: '',
-            evidenceLinks: const [],
-            portfolioCopy: value,
-            createdAt: stamp,
-            updatedAt: stamp,
-          ),
-          navigateTo: AppRoutes.portfolio,
-          message: '포트폴리오 개요를 저장했습니다.',
-          errorMessagePrefix: '포트폴리오 개요 저장 실패',
-        );
     }
   }
 }
@@ -210,7 +166,6 @@ enum ChatApplyTarget {
   masterDraft,
   masterExperienceMatch,
   experienceDraft,
-  portfolioOutline,
   chatInput,
   clipboard,
 }
@@ -223,7 +178,6 @@ class ChatApplyPlan {
     this.navigateTo,
     this.message = '',
     this.experienceDraft,
-    this.portfolioProject,
     this.interviewQuestions = const <String>[],
     this.experienceIds = const <String>[],
   });
@@ -235,7 +189,6 @@ class ChatApplyPlan {
         navigateTo = null,
         message = '',
         experienceDraft = null,
-        portfolioProject = null,
         interviewQuestions = const <String>[],
         experienceIds = const <String>[];
 
@@ -245,7 +198,6 @@ class ChatApplyPlan {
   final String? navigateTo;
   final String message;
   final Experience? experienceDraft;
-  final PortfolioProject? portfolioProject;
   final List<String> interviewQuestions;
   final List<String> experienceIds;
 
@@ -257,7 +209,6 @@ enum ChatSaveKind {
   interviewAnswer,
   interviewQuestions,
   experienceDraft,
-  portfolioOutline,
   none,
 }
 
@@ -268,7 +219,6 @@ class ChatSavePlan {
     this.masterTabIndex = 0,
     this.interviewAnswer,
     this.experienceDraft,
-    this.portfolioProject,
     this.interviewQuestions = const <String>[],
     this.navigateTo,
     this.message = '',
@@ -281,7 +231,6 @@ class ChatSavePlan {
         masterTabIndex = 0,
         interviewAnswer = null,
         experienceDraft = null,
-        portfolioProject = null,
         interviewQuestions = const <String>[],
         navigateTo = null,
         message = '',
@@ -292,7 +241,6 @@ class ChatSavePlan {
   final int masterTabIndex;
   final InterviewAnswer? interviewAnswer;
   final Experience? experienceDraft;
-  final PortfolioProject? portfolioProject;
   final List<String> interviewQuestions;
   final String? navigateTo;
   final String message;

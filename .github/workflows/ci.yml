@@ -23,6 +23,9 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Smoke bundle (release config + E2E API)
+        working-directory: .
+        run: python scripts/run_smoke.py
       - name: Pytest
         run: python -m pytest -q
       - name: Generation eval (offline)

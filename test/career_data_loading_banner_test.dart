@@ -8,7 +8,6 @@ void main() {
       careerDataLoadingBannerVisible(
         experiences: const AsyncData(<dynamic>[]),
         specs: const AsyncData(<dynamic>[]),
-        portfolio: const AsyncData(<dynamic>[]),
         applications: const AsyncData(<dynamic>[]),
         interview: const AsyncData(<dynamic>[]),
       ),
@@ -21,7 +20,6 @@ void main() {
       careerDataLoadingBannerVisible(
         experiences: const AsyncLoading(),
         specs: const AsyncData(<dynamic>[]),
-        portfolio: const AsyncData(<dynamic>[]),
         applications: const AsyncData(<dynamic>[]),
         interview: const AsyncData(<dynamic>[]),
       ),
@@ -34,7 +32,6 @@ void main() {
       careerDataLoadingBannerVisible(
         experiences: AsyncError(Exception('fail'), StackTrace.empty),
         specs: const AsyncLoading(),
-        portfolio: const AsyncData(<dynamic>[]),
         applications: const AsyncData(<dynamic>[]),
         interview: const AsyncData(<dynamic>[]),
       ),

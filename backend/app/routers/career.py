@@ -89,24 +89,6 @@ def delete_essay_version(doc_id: str, user_id: str = Depends(get_user_id)) -> di
     return {"ok": True}
 
 
-# --- Portfolio projects ---
-@router.get("/portfolio-projects")
-def list_portfolio_projects(user_id: str = Depends(get_user_id)) -> list[dict]:
-    return store.list_docs(store.KIND_PORTFOLIO, user_id)
-
-
-@router.post("/portfolio-projects")
-def save_portfolio_project(payload: dict = Body(...), user_id: str = Depends(get_user_id)) -> dict:
-    doc_id = _require_id(payload)
-    return store.upsert(store.KIND_PORTFOLIO, user_id, doc_id, payload)
-
-
-@router.delete("/portfolio-projects/{doc_id}")
-def delete_portfolio_project(doc_id: str, user_id: str = Depends(get_user_id)) -> dict:
-    store.delete_doc(store.KIND_PORTFOLIO, user_id, doc_id)
-    return {"ok": True}
-
-
 # --- Application records ---
 @router.get("/application-records")
 def list_application_records(user_id: str = Depends(get_user_id)) -> list[dict]:

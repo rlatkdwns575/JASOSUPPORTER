@@ -4,10 +4,10 @@
 
 ## 최초 1회
 
-- [ ] RunPod GPU Pod 생성, HTTP **11434** 노출
-- [ ] `bash deploy/runpod_setup_ollama.sh` (또는 수동 Ollama + 모델)
-- [ ] Railway에 `OLLAMA_BASE_URL` 등록
-- [ ] `curl https://<runpod>/api/tags` 성공
+- [x] RunPod GPU Pod 생성, HTTP **11434** 노출 (`jaso-ollama-migration` / `ji0aesu4ndqi9t`)
+- [x] Global volume `pleased_rose_newt` → `/root/.ollama` + `qwen2.5:7b-instruct`
+- [x] Railway `OLLAMA_BASE_URL` = `https://ji0aesu4ndqi9t-11434.proxy.runpod.net`
+- [x] Railway API = `https://jasosupporter-api-production.up.railway.app`
 
 ## 세션마다
 
@@ -20,8 +20,10 @@
 
 ## 꺼져 있을 때 증상
 
-- 앱 설정: **Ollama 연결: 불가 (RunPod Stop?)**
-- `/chat`: “RunPod을 Start 한 뒤…” 안내 메시지
+- 홈 배너: **AI(Ollama)에 연결되지 않습니다… Start… Stop…** → «다시 시도» / «가이드»
+- 앱 설정 → **AI 연결: 불가 · RunPod Pod Start 필요**
+- 설정 **AI · RunPod 가이드** 카드에 Start → 사용 → Stop 순서 표시
+- `/chat`: “설정 → 상태 새로고침…” 안내 메시지
 - Railway `/health` 의 `status` 는 여전히 `ok` (API·DB는 정상)
 
 ## 비용 감각

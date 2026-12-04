@@ -1,4 +1,3 @@
-import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/app/shell_action_result.dart';
 import 'package:chatgptmini/core/utils/api_error_message.dart';
 import 'package:chatgptmini/data/providers/career_draft_provider.dart';
@@ -46,14 +45,6 @@ class ChatSaveExecutor {
           return ShellActionResult(
             navigateTo: plan.navigateTo,
             snack: plan.message,
-          );
-        case ChatSaveKind.portfolioOutline:
-          final project = plan.portfolioProject!;
-          await ref.read(portfolioProjectsProvider.notifier).save(project);
-          return ShellActionResult(
-            snack: plan.message,
-            navigateTo: plan.navigateTo ?? AppRoutes.portfolio,
-            editPortfolio: project,
           );
         case ChatSaveKind.none:
           return const ShellActionResult.cancelled();

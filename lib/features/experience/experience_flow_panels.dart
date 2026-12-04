@@ -243,7 +243,6 @@ class ExperienceDetailPanel extends StatelessWidget {
     required this.onEdit,
     required this.onUseForEssay,
     required this.onInterview,
-    required this.onPortfolioOutline,
     required this.onBack,
   });
 
@@ -252,7 +251,6 @@ class ExperienceDetailPanel extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onUseForEssay;
   final VoidCallback onInterview;
-  final VoidCallback onPortfolioOutline;
   final VoidCallback onBack;
 
   @override
@@ -358,7 +356,6 @@ class ExperienceDetailPanel extends StatelessWidget {
           children: [
             FilledButton(onPressed: enabled ? onUseForEssay : null, child: const Text('자소서에 적용')),
             OutlinedButton(onPressed: enabled ? onInterview : null, child: const Text('면접 질문 생성')),
-            OutlinedButton(onPressed: enabled ? onPortfolioOutline : null, child: const Text('포트폴리오 개요로 변환')),
           ],
         ),
       ],

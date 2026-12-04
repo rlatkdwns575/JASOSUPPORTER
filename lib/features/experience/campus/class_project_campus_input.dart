@@ -4,13 +4,14 @@ import 'package:chatgptmini/features/experience/campus/campus_input_shell.dart';
 import 'package:chatgptmini/features/experience/campus/campus_star_fields.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// 수업 프로젝트 전용 입력 화면.
+/// 수업 프로젝트 전용 입력 화면 (고용 페이지형).
 class ClassProjectCampusInputPanel extends StatefulWidget {
   const ClassProjectCampusInputPanel({
     super.key,
@@ -39,8 +40,21 @@ class _ClassProjectCampusInputPanelState
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
+  String _form = '팀';
+  String _status = '진행중';
   DateTime? _start;
   DateTime? _end;
+
+  String get _composedRole {
+    final String detail = _role.text.trim();
+    return detail.isEmpty ? _form : '$_form · $detail';
+  }
+
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String line = '형태: $_form · 상태: $_status';
+    return base.isEmpty ? line : '$line\n$base';
+  }
 
   @override
   void dispose() {
@@ -76,11 +90,11 @@ class _ClassProjectCampusInputPanelState
       buildExperience: () => CampusExperienceFactory.classProject(
         projectName: _project.text,
         courseName: _course.text,
-        role: _role.text,
+        role: _composedRole,
         techStackRaw: _tech.text,
         start: _start,
-        end: _end,
-        situation: _situation.text,
+        end: _status == '진행중' ? null : _end,
+        situation: _composedSituation,
         task: _task.text,
         action: _action.text,
         result: _result.text,
@@ -92,10 +106,18 @@ class _ClassProjectCampusInputPanelState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '수업 프로젝트',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                ExperienceSegmentedControl(
+                  label: '형태',
+                  options: const ['팀', '개인'],
+                  value: _form,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _form = v),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _project,
                   decoration: campusFieldDecoration(
@@ -117,10 +139,23 @@ class _ClassProjectCampusInputPanelState
                       controller: _role,
                       decoration: campusFieldDecoration(
                         label: '역할 · 담당',
-                        hint: '예: 프론트엔드, 발표 담당',
+                        hint: '예: 프론트엔드, 발표',
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '진행상태',
+                  options: const ['진행중', '종료'],
+                  value: _status,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() {
+                    _status = v;
+                    if (v == '진행중') {
+                      _end = null;
+                    }
+                  }),
                 ),
               ],
             ),
@@ -132,8 +167,12 @@ class _ClassProjectCampusInputPanelState
               end: _end,
               enabled: widget.enabled,
               sectionLabel: '',
+              startLabel: '시작',
+              endLabel: _status == '종료' ? '종료' : '종료(선택)',
               onStartChanged: (DateTime? d) => setState(() => _start = d),
-              onEndChanged: (DateTime? d) => setState(() => _end = d),
+              onEndChanged: _status == '종료'
+                  ? (DateTime? d) => setState(() => _end = d)
+                  : (_) {},
               onClear: () => setState(() {
                 _start = null;
                 _end = null;
@@ -141,7 +180,7 @@ class _ClassProjectCampusInputPanelState
             ),
           ),
           ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '상세 내용 (STAR)',
             child: CampusStarFields(
               situation: _situation,
               task: _task,

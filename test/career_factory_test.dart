@@ -4,7 +4,6 @@ import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/features/experience/experience_export_builder.dart';
 import 'package:chatgptmini/features/interview/interview_prompt_planner.dart';
 import 'package:chatgptmini/features/interview/interview_workspace_controller.dart';
-import 'package:chatgptmini/features/portfolio/portfolio_project_factory.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Experience _sampleExperience({
@@ -61,22 +60,6 @@ void main() {
     expect(c.draftAnswerPlan(planner).canSend, isTrue);
     c.answer.text = '답';
     expect(c.polishAnswerPlan(planner).canSend, isTrue);
-  });
-
-  test('PortfolioProjectFactory.fromExperience maps STAR fields', () {
-    final project = PortfolioProjectFactory.fromExperience(
-      _sampleExperience(),
-      now: DateTime(2026, 7, 29),
-    );
-    expect(project.title, '프로젝트');
-    expect(project.linkedExperienceIds, ['exp-1']);
-    expect(project.role, '팀장');
-    expect(project.problem, '상황');
-    expect(project.solution, '행동');
-    expect(project.result, '결과');
-    expect(project.portfolioCopy, contains('소속/기관: 동아리'));
-    expect(project.portfolioCopy, contains('과제: 과제'));
-    expect(project.portfolioCopy, contains('배운 점: 배움'));
   });
 
   test('ExperienceExportBuilder includes experience and spec sections', () {

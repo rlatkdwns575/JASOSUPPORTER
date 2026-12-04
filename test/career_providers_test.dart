@@ -29,9 +29,6 @@ class _FakeCareerRepository extends RemoteCareerRepository {
   Future<void> saveSpecItem(SpecItem item) async {}
 
   @override
-  Future<List<PortfolioProject>> listPortfolioProjects() async => const [];
-
-  @override
   Future<List<ApplicationRecord>> listApplicationRecords() async => const [];
 
   @override

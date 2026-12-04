@@ -1,5 +1,4 @@
 import 'package:chatgptmini/features/interview/interview_prompt_planner.dart';
-import 'package:chatgptmini/features/portfolio/portfolio_prompt_planner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -22,18 +21,6 @@ void main() {
       final InterviewPromptPlan plan =
           planner.polishAnswer(question: 'Q', answer: '답변');
       expect(plan.prompt, contains('답변'));
-    });
-  });
-
-  group('PortfolioPromptPlanner', () {
-    const PortfolioPromptPlanner planner = PortfolioPromptPlanner();
-
-    test('polishOutline requires copy', () {
-      expect(planner.polishOutline(portfolioCopy: ' ').canSend, isFalse);
-      final PortfolioPromptPlan plan =
-          planner.polishOutline(portfolioCopy: '포지셔닝');
-      expect(plan.canSend, isTrue);
-      expect(plan.prompt, contains('포지셔닝'));
     });
   });
 }

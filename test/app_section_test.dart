@@ -10,7 +10,6 @@ void main() {
       expect(appSectionForLocation('/home'), AppSection.home);
       expect(appSectionForLocation('/experience/form'), AppSection.experience);
       expect(appSectionForLocation('/master-resume'), AppSection.masterResume);
-      expect(appSectionForLocation('/portfolio/preview/1'), AppSection.portfolio);
       expect(appSectionForLocation('/interview/answer'), AppSection.interview);
       expect(appSectionForLocation('/applications'), AppSection.applications);
       expect(appSectionForLocation('/settings'), AppSection.settings);
@@ -21,8 +20,7 @@ void main() {
     test('maps assistant modes', () {
       expect(assistantModeForLocation('/experience'), AssistantMode.experienceSpec);
       expect(assistantModeForLocation('/master-resume'), AssistantMode.masterResume);
-      expect(assistantModeForLocation('/portfolio'), AssistantMode.portfolio);
-      expect(assistantModeForLocation('/applications'), AssistantMode.portfolio);
+      expect(assistantModeForLocation('/applications'), AssistantMode.experienceSpec);
       expect(assistantModeForLocation('/interview'), AssistantMode.interview);
     });
   });

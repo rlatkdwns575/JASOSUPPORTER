@@ -61,13 +61,15 @@ class OllamaProvider:
         except httpx.ConnectError:
             yield (
                 "[AI 오류] Ollama에 연결할 수 없습니다. "
-                "RunPod을 쓰는 경우 Pod를 Start 한 뒤 모델이 준비될 때까지 기다린 다음 "
-                f"다시 시도하세요. ({settings.ollama_base_url})"
+                "RunPod 콘솔에서 Pod를 Start한 뒤 1~3분 기다리고, "
+                "앱 설정 → «상태 새로고침»으로 AI 연결이 «가능»인지 확인하세요. "
+                f"({settings.ollama_base_url})"
             )
         except httpx.TimeoutException:
             yield (
                 "[AI 오류] Ollama 응답 시간이 초과되었습니다. "
-                "RunPod Pod가 기동 중이거나 모델 로딩 중일 수 있습니다. 잠시 후 다시 시도하세요."
+                "RunPod Pod가 기동·모델 로딩 중일 수 있습니다. "
+                "잠시 후 다시 시도하거나 설정에서 상태를 새로고침하세요."
             )
         except Exception as error:  # noqa: BLE001
             yield f"\n[AI 생성 중 오류: {error}]"

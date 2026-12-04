@@ -64,7 +64,7 @@ def build_and_stream(
     model_name: str | None = None,
 ) -> StreamingResponse:
     experience_context = ""
-    if mode in ("masterResume", "portfolio", "interview"):
+    if mode in ("masterResume", "interview"):
         if selected_experience_ids:
             experience_context = rag.build_selected_experience_context(
                 user_id=user_id,

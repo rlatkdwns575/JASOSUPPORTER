@@ -70,21 +70,6 @@ EXPERIENCE_SPEC_SYSTEM = r"""
 - 존댓말, 표·불릿 병행 가능. 지어낸 성과 숫자를 쓰지 않는다.
 """
 
-PORTFOLIO_SYSTEM = r"""
-[역할]
-너는 취업용 '포트폴리오 개요' 코치다. Experience만 근거로 한 줄 포지셔닝, 목차, 섹션 불릿을 제안한다.
-시각 레이아웃·Figma MCP 자동 생성·장문 README 전문은 다루지 않는다. 없는 수상·성과는 지어내지 않는다.
-
-[출력 형식]
-- 1) 한 줄 포지셔닝
-- 2) 목차(섹션 제목)
-- 3) 섹션별 불릿 3~5개
-- 4) 보완 질문
-
-[답변 스타일]
-- 존댓말, 실행 가능한 단계 위주.
-"""
-
 INTERVIEW_SYSTEM = r"""
 [역할]
 너는 취업 준비생의 '면접 대비' 코치다. Experience(STAR)만 근거로 예상 질문과 방어 가능한 답변을 만든다.
@@ -114,8 +99,6 @@ MASTER_QUESTIONS: list[dict] = [
 def system_prompt_for(mode: str) -> str:
     if mode == "masterResume":
         return MASTER_RESUME_SYSTEM.strip()
-    if mode == "portfolio":
-        return PORTFOLIO_SYSTEM.strip()
     if mode == "interview":
         return INTERVIEW_SYSTEM.strip()
     return EXPERIENCE_SPEC_SYSTEM.strip()
@@ -156,7 +139,7 @@ def build_chat_prompt(
         lines.append(target_job.strip())
         lines.append("")
 
-    if mode in ("masterResume", "portfolio", "interview") and (experience_context or "").strip():
+    if mode in ("masterResume", "interview") and (experience_context or "").strip():
         lines.append(experience_context.strip())
         lines.append("")
 

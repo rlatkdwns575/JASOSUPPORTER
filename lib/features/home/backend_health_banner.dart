@@ -20,19 +20,20 @@ class BackendHealthBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<BackendHealth> health = ref.watch(backendHealthProvider);
     final AuthState auth = ref.watch(authProvider);
-    final String? message = health.when(
-      loading: () => null,
-      error: (_, __) => backendHealthBannerMessage(hasError: true),
-      data: (BackendHealth data) => backendHealthBannerMessage(
+    final BackendHealthBannerKind kind = health.when(
+      loading: () => BackendHealthBannerKind.none,
+      error: (_, __) => BackendHealthBannerKind.backendDown,
+      data: (BackendHealth data) => backendHealthBannerKind(
         health: data,
         isLoggedIn: auth.isLoggedIn,
       ),
     );
+    final String? message = backendHealthBannerMessageForKind(kind);
     if (message == null) {
       return const SizedBox.shrink();
     }
 
-    final bool isError = health.hasError;
+    final bool isError = kind == BackendHealthBannerKind.backendDown;
     final Color color = isError ? AppColors.error : AppColors.warning;
     final Color tint = isError ? const Color(0xFFFEF2F2) : AppColors.warningTint;
 
@@ -58,11 +59,11 @@ class BackendHealthBanner extends ConsumerWidget {
                   style: TextStyle(fontSize: 13, height: 1.45, color: color),
                 ),
               ),
-              TextButton(
-                onPressed: isError
-                    ? () => ref.invalidate(backendHealthProvider)
-                    : (onOpenSettings ?? () {}),
-                child: Text(isError ? '다시 시도' : '설정'),
+              const SizedBox(width: 4),
+              ..._bannerActions(
+                kind: kind,
+                onRetry: () => ref.invalidate(backendHealthProvider),
+                onOpenSettings: onOpenSettings,
               ),
             ],
           ),
@@ -70,33 +71,114 @@ class BackendHealthBanner extends ConsumerWidget {
       ),
     );
   }
+
+  List<Widget> _bannerActions({
+    required BackendHealthBannerKind kind,
+    required VoidCallback onRetry,
+    required VoidCallback? onOpenSettings,
+  }) {
+    switch (kind) {
+      case BackendHealthBannerKind.none:
+        return const [];
+      case BackendHealthBannerKind.backendDown:
+        return [
+          TextButton(
+            onPressed: onRetry,
+            child: const Text('다시 시도'),
+          ),
+        ];
+      case BackendHealthBannerKind.authRequired:
+      case BackendHealthBannerKind.jwtSecret:
+      case BackendHealthBannerKind.ollamaMisconfigured:
+        return [
+          TextButton(
+            onPressed: onOpenSettings ?? () {},
+            child: const Text('설정'),
+          ),
+        ];
+      case BackendHealthBannerKind.ollamaUnreachable:
+        return [
+          TextButton(
+            onPressed: onRetry,
+            child: const Text('다시 시도'),
+          ),
+          if (onOpenSettings != null)
+            TextButton(
+              onPressed: onOpenSettings,
+              child: const Text('가이드'),
+            ),
+        ];
+    }
+  }
 }
 
-String? backendHealthBannerMessage({
+enum BackendHealthBannerKind {
+  none,
+  backendDown,
+  authRequired,
+  jwtSecret,
+  ollamaMisconfigured,
+  ollamaUnreachable,
+}
+
+BackendHealthBannerKind backendHealthBannerKind({
   BackendHealth? health,
   bool hasError = false,
   bool isLoggedIn = true,
 }) {
   if (hasError) {
-    return '백엔드에 연결할 수 없습니다. 서버가 실행 중인지 확인해 주세요.';
+    return BackendHealthBannerKind.backendDown;
   }
   if (health == null) {
-    return null;
+    return BackendHealthBannerKind.none;
   }
   if (health.authRequired && !isLoggedIn) {
-    return '서버가 JWT 인증을 요구합니다. 설정에서 로그인해 주세요.';
+    return BackendHealthBannerKind.authRequired;
   }
   if (!health.jwtSecretConfigured) {
-    return 'JWT_SECRET이 기본값입니다. 프로덕션 배포 전 backend/.env 를 변경하세요.';
+    return BackendHealthBannerKind.jwtSecret;
   }
   if (!health.isLocalLlm || !health.ollamaConfigured) {
-    return 'Ollama(jaso-coach)가 설정되지 않았습니다. 서버 OLLAMA_* 환경 변수를 확인하세요.';
+    return BackendHealthBannerKind.ollamaMisconfigured;
   }
   if (health.ollamaReachable == false) {
-    return 'Ollama에 연결되지 않습니다. RunPod을 쓰는 경우 Pod를 Start 한 뒤 '
-        '설정에서 서버 상태를 새로고침하세요.';
+    return BackendHealthBannerKind.ollamaUnreachable;
   }
-  return null;
+  return BackendHealthBannerKind.none;
+}
+
+String? backendHealthBannerMessageForKind(BackendHealthBannerKind kind) {
+  return switch (kind) {
+    BackendHealthBannerKind.none => null,
+    BackendHealthBannerKind.backendDown =>
+      '백엔드에 연결할 수 없습니다. 서버가 실행 중인지 확인해 주세요.',
+    BackendHealthBannerKind.authRequired =>
+      '서버가 JWT 인증을 요구합니다. 설정에서 로그인해 주세요.',
+    BackendHealthBannerKind.jwtSecret =>
+      'JWT_SECRET이 기본값·플레이스홀더이거나 32자 미만입니다. '
+          'AUTH_REQUIRED=true 배포 전 Railway Variables / backend/.env 에서 '
+          '긴 랜덤 비밀키로 교체하세요.',
+    BackendHealthBannerKind.ollamaMisconfigured =>
+      'Ollama(jaso-coach)가 설정되지 않았습니다. 서버 OLLAMA_* 환경 변수를 확인하세요.',
+    BackendHealthBannerKind.ollamaUnreachable =>
+      'AI(Ollama)에 연결되지 않습니다. RunPod 콘솔에서 Pod를 Start한 뒤 '
+          '1~3분 기다렸다가 «다시 시도»하세요. 사용이 끝나면 Stop하세요.',
+  };
+}
+
+/// 호환용 래퍼. 기존 테스트·호출부 유지.
+String? backendHealthBannerMessage({
+  BackendHealth? health,
+  bool hasError = false,
+  bool isLoggedIn = true,
+}) {
+  return backendHealthBannerMessageForKind(
+    backendHealthBannerKind(
+      health: health,
+      hasError: hasError,
+      isLoggedIn: isLoggedIn,
+    ),
+  );
 }
 
 /// 설정 화면으로 이동할 때 사용하는 기본 경로.

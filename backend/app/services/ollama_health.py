@@ -15,6 +15,7 @@ def probe_ollama_reachable() -> bool:
     try:
         with httpx.Client(timeout=_PROBE_TIMEOUT_SEC) as client:
             response = client.get(url)
-            return response.status_code < 500
+            # Stop된 RunPod proxy는 종종 404를 돌려준다. 2xx만 연결 가능으로 본다.
+            return 200 <= response.status_code < 300
     except Exception:  # noqa: BLE001
         return False

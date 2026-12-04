@@ -73,22 +73,9 @@ Key fields:
 
 Stores drafts and revisions for a `MasterEssay`.
 
-### PortfolioProject
+### PortfolioProject (removed)
 
-Derived from one or more project-like experiences.
-
-Key fields:
-
-- `id`
-- `title`
-- `linkedExperienceIds`
-- `role`
-- `problem`
-- `solution`
-- `techStacks`
-- `result`
-- `evidenceLinks`
-- `portfolioCopy`
+Product out of scope. Client/server model and API purged. Do not reintroduce.
 
 ### ApplicationRecord
 
@@ -114,5 +101,5 @@ Existing chat types should move into `domain/models` and stay reusable across mo
 ## Relationship Summary
 
 - `Experience` is the base object.
-- `MasterEssay`, `PortfolioProject`, `InterviewAnswer`, and `ApplicationRecord` reference experiences by ID.
+- `MasterEssay`, `InterviewAnswer`, and `ApplicationRecord` reference experiences by ID.
 - AI output should be saved as versions or derived artifacts, not only transient chat text.

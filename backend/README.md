@@ -60,7 +60,7 @@ DATABASE_URL=postgresql+psycopg://jaso:jaso@localhost:5432/jaso_supporter
 | `/models`, `/chat` | Ollama 모델 목록, AI SSE |
 | `/chat-rooms` | 코치 대화 영속화 |
 | `/experiences` | CRUD (선택 경험은 채팅 시 카드 컨텍스트로 주입) |
-| career CRUD | spec, essays, portfolio, applications, interview |
+| career CRUD | spec, essays, applications, interview |
 | `/essay/draft`, `/essay/full-review` | `/chat` 편의 래퍼 |
 
 ## 경험 컨텍스트

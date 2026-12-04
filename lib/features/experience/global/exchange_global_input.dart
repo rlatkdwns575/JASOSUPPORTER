@@ -1,6 +1,7 @@
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/global/global_experience_factory.dart';
@@ -10,7 +11,7 @@ import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// 교환학생 전용 입력 화면.
+/// 해외경험(교환학생) 전용 입력 화면 (고용 페이지형).
 class ExchangeGlobalInputPanel extends StatefulWidget {
   const ExchangeGlobalInputPanel({
     super.key,
@@ -38,6 +39,7 @@ class _ExchangeGlobalInputPanelState extends State<ExchangeGlobalInputPanel> {
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
+  String _type = '교환학생';
   DateTime? _start;
   DateTime? _end;
 
@@ -55,6 +57,12 @@ class _ExchangeGlobalInputPanelState extends State<ExchangeGlobalInputPanel> {
     _competencyTags.dispose();
     _evidenceLinks.dispose();
     super.dispose();
+  }
+
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String line = '유형: $_type';
+    return base.isEmpty ? line : '$line\n$base';
   }
 
   @override
@@ -75,11 +83,14 @@ class _ExchangeGlobalInputPanelState extends State<ExchangeGlobalInputPanel> {
       buildExperience: () => GlobalExperienceFactory.exchange(
         place: _place.text,
         university: _university.text,
-        program: _program.text,
+        program: [
+          _type,
+          if (_program.text.trim().isNotEmpty) _program.text.trim(),
+        ].join(' · '),
         major: _major.text,
         start: _start,
         end: _end,
-        situation: _situation.text,
+        situation: _composedSituation,
         task: _task.text,
         action: _action.text,
         result: _result.text,
@@ -91,10 +102,18 @@ class _ExchangeGlobalInputPanelState extends State<ExchangeGlobalInputPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '해외경험',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                ExperienceSegmentedControl(
+                  label: '유형',
+                  options: const ['교환학생', '어학연수', '워홀', '기타'],
+                  value: _type,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _type = v),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _place,
                   decoration: globalFieldDecoration(
@@ -108,15 +127,15 @@ class _ExchangeGlobalInputPanelState extends State<ExchangeGlobalInputPanel> {
                     TextField(
                       controller: _university,
                       decoration: globalFieldDecoration(
-                        label: '교환 학교 (선택)',
+                        label: '학교·기관',
                         hint: '예: OO University',
                       ),
                     ),
                     TextField(
                       controller: _program,
                       decoration: globalFieldDecoration(
-                        label: '프로그램·학기',
-                        hint: '예: Exchange Fall 2024',
+                        label: '프로그램',
+                        hint: '예: Exchange Fall',
                       ),
                     ),
                   ],
@@ -125,7 +144,7 @@ class _ExchangeGlobalInputPanelState extends State<ExchangeGlobalInputPanel> {
                 TextField(
                   controller: _major,
                   decoration: globalFieldDecoration(
-                    label: '수강·전공 분야 (선택)',
+                    label: '전공·과정 (선택)',
                     hint: '예: Computer Science',
                   ),
                 ),
@@ -134,21 +153,38 @@ class _ExchangeGlobalInputPanelState extends State<ExchangeGlobalInputPanel> {
           ),
           ExperienceFormSection(
             title: '기간',
-            child: PeriodRangeFields(
-              start: _start,
-              end: _end,
-              enabled: widget.enabled,
-              sectionLabel: '',
-              onStartChanged: (DateTime? d) => setState(() => _start = d),
-              onEndChanged: (DateTime? d) => setState(() => _end = d),
-              onClear: () => setState(() {
-                _start = null;
-                _end = null;
-              }),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PeriodRangeFields(
+                  start: _start,
+                  end: _end,
+                  enabled: widget.enabled,
+                  sectionLabel: '',
+                  startLabel: '시작',
+                  endLabel: '종료',
+                  onStartChanged: (DateTime? d) => setState(() => _start = d),
+                  onEndChanged: (DateTime? d) => setState(() => _end = d),
+                  onClear: () => setState(() {
+                    _start = null;
+                    _end = null;
+                  }),
+                ),
+                const SizedBox(height: 8),
+                PeriodShortcutChips(
+                  start: _start,
+                  enabled: widget.enabled,
+                  shortcuts: const [
+                    PeriodShortcut.oneSemester,
+                    PeriodShortcut.oneYear,
+                  ],
+                  onApplyEnd: (DateTime end) => setState(() => _end = end),
+                ),
+              ],
             ),
           ),
           ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '상세 내용 (STAR)',
             child: GlobalStarFields(
               situation: _situation,
               task: _task,

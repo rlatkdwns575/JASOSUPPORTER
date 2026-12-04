@@ -36,14 +36,6 @@ abstract class MasterEssayRepository {
   Future<void> deleteEssayVersion(String id);
 }
 
-abstract class PortfolioProjectRepository {
-  Future<List<PortfolioProject>> listPortfolioProjects();
-
-  Future<void> savePortfolioProject(PortfolioProject project);
-
-  Future<void> deletePortfolioProject(String id);
-}
-
 abstract class ApplicationRecordRepository {
   Future<List<ApplicationRecord>> listApplicationRecords();
 

@@ -40,6 +40,7 @@ def test_health(client: TestClient) -> None:
     assert body.get("genaiSdk") is None
     assert "pinecone" not in body
     assert isinstance(body["jwtSecretConfigured"], bool)
+    assert isinstance(body["corsOpen"], bool)
     # RunPod이 꺼져 있어도 API status 는 ok. 연결 여부만 별도 필드.
     assert "ollamaReachable" in body
     assert isinstance(body["ollamaReachable"], bool)

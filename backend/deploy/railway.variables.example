@@ -4,12 +4,19 @@
 # Postgres: Railway PostgreSQL 플러그인 연결 시 DATABASE_URL 자동 주입 권장
 # DATABASE_URL=${{Postgres.DATABASE_URL}}
 
-OLLAMA_BASE_URL=https://REPLACE_WITH_RUNPOD_PROXY
-OLLAMA_MODEL=jaso-coach
-OLLAMA_ALLOWED_MODELS=jaso-coach,qwen2.5:7b-instruct
+# 현재 운영 값 참고 (비밀값은 Railway Variables에만):
+# API: https://jasosupporter-api-production.up.railway.app
+# RunPod Pod: jaso-ollama (l11ooc7xwfl3my) — Start 시에만 연결됨
+# Pod 마이그레이션 시 ID/URL이 바뀌면 Railway Variables도 같이 갱신
+OLLAMA_BASE_URL=https://ji0aesu4ndqi9t-11434.proxy.runpod.net
+OLLAMA_MODEL=qwen2.5:7b-instruct
+OLLAMA_ALLOWED_MODELS=qwen2.5:7b-instruct
 OLLAMA_TIMEOUT_SEC=300
 
-JWT_SECRET=REPLACE_WITH_LONG_RANDOM_SECRET
+# AUTH_REQUIRED=true 이면 32자+ 랜덤 필수. 플레이스홀더면 서버 기동 거부.
+# 예: python -c "import secrets; print(secrets.token_urlsafe(48))"
+JWT_SECRET=
 AUTH_REQUIRED=true
+# 네이티브 클라이언트면 * 가능. Flutter Web이면 실제 origin allowlist.
 CORS_ORIGINS=*
 LOG_LEVEL=INFO

@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "JasoSupporter (Railway)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app"
+      ]
+    },
+    {
+      "name": "JasoSupporter (Railway release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "args": [
+        "--dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app"
+      ]
+    },
+    {
+      "name": "JasoSupporter (localhost)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=API_BASE_URL=http://localhost:8000"
+      ]
+    }
+  ]
+}

@@ -45,7 +45,7 @@ lib/
    ├─ home/
    ├─ experience/
    ├─ master_resume/
-   ├─ portfolio/
+   ├─ interview/
    ├─ application_tracker/
    └─ settings/
 ```
@@ -60,7 +60,7 @@ lib/
 6. Create prompt builders per feature.
 7. Convert `ExperienceSpecForm` output from prompt text into `Experience` and `SpecItem` models.
 8. Introduce local storage repository for experiences and artifacts.
-9. Update master resume and portfolio features to select/link stored experiences.
+9. Update master resume and interview features to select/link stored experiences.
 
 ## Current Progress
 
@@ -76,7 +76,7 @@ lib/
 - Added JSON serialization to `Experience`, `DateRange`, and `SpecItem`.
 - Added `JsonCareerRepository` under `lib/data/local` as a first local persistence implementation for experiences and spec items.
 - Wired `ExperienceSpecForm` to save current structured inputs into `JsonCareerRepository` via a new "경험 카드로 저장" action.
-- Loaded saved `Experience` records into app state, displayed them in `MasterResumeWorkspace`, and included them in master resume/portfolio prompt context.
+- Loaded saved `Experience` records into app state, displayed them in `MasterResumeWorkspace`, and included them in master resume/interview prompt context.
 - Added Q1-Q6 per-question Experience selection in `MasterResumeWorkspace`; selected IDs are passed into AI draft prompts and export metadata.
 - Added `MasterEssay`/`EssayVersion` JSON persistence and wired "버전 저장" actions in the master resume workspace.
 - Loaded saved essay version counts and displayed "저장된 버전 N개" per Q1-Q6/full-review tab.
@@ -139,9 +139,9 @@ Medium term:
 
 `MasterResumeWorkspace` should receive available experiences and allow selecting relevant cards for each question. AI draft requests should include only selected experience facts plus target job.
 
-## Portfolio Integration
+## Portfolio Integration (removed)
 
-Portfolio mode should operate on `PortfolioProject` cards derived from project-like experiences. AI can help convert an experience into portfolio copy, but the source experience remains linked.
+Portfolio mode and `PortfolioProject` are product out of scope and have been purged. Do not reintroduce.
 
 ## Local Storage Plan
 

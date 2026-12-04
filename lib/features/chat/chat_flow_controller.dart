@@ -115,8 +115,6 @@ class ChatFlowController {
         return 'experienceSpec';
       case AssistantMode.masterResume:
         return 'masterResume';
-      case AssistantMode.portfolio:
-        return 'portfolio';
       case AssistantMode.interview:
         return 'interview';
     }

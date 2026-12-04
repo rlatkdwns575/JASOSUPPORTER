@@ -2,6 +2,30 @@
 
 계정 로그인만 직접 하시면 됩니다. 아래 순서대로 진행하세요.
 
+## 채워 둔 값 (2026-12-03)
+
+| 항목 | 값 |
+|------|-----|
+| Pod | `jaso-ollama-migration` (`ji0aesu4ndqi9t`) — 이전 `l11ooc7xwfl3my`에서 마이그레이션 |
+| Global volume | `pleased_rose_newt` → mount `/root/.ollama` |
+| GPU | RTX 2000 Ada · `$0.24/hr` |
+| `OLLAMA_BASE_URL` | `https://ji0aesu4ndqi9t-11434.proxy.runpod.net` |
+| `OLLAMA_MODEL` | `qwen2.5:7b-instruct` (pull·generate 확인됨) |
+| `JWT_SECRET` | Railway Variables에 설정됨 (문서에 평문 보관 안 함) |
+| Railway API | `https://jasosupporter-api-production.up.railway.app` |
+| Railway 프로젝트 | `JasoSupporter` / 서비스 `jasosupporter-api` |
+
+사용 후 Pod는 **Stop**. 모델은 Global volume에 남음.
+
+Flutter:
+```bash
+flutter run --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
+# 릴리즈: IDE의 "JasoSupporter (Railway release)" 또는
+# flutter run --release --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
+```
+
+CORS: Windows/데스크톱 앱은 `CORS_ORIGINS=*` 유지. Flutter Web을 쓰면 Railway에서 origin을 제한한다.
+
 ## A. RunPod (필요할 때만 켤 GPU)
 
 1. https://www.runpod.io 로그인 / 가입
@@ -36,49 +60,32 @@ curl https://xxxxxx-11434.proxy.runpod.net/api/tags
 
 ---
 
-## B. Railway (상시 API + Postgres)
+## B. Railway (상시 API + Postgres) — 완료
 
-1. https://railway.com 로그인 (GitHub 연동 권장)
-2. **New Project**
-3. **Add PostgreSQL**
-4. **Add Service → GitHub Repo** → `rlatkdwns575/JASOSUPPORTER`
-5. Service Settings:
-   - **Root Directory:** `backend`
-   - Builder: Dockerfile (`backend/Dockerfile`)
-6. **Variables** 추가:
-
-| Key | Value |
-|-----|--------|
-| `DATABASE_URL` | Postgres 서비스 참조 (Railway UI에서 연결) |
-| `OLLAMA_BASE_URL` | RunPod Proxy URL (끝 `/` 없이) |
-| `OLLAMA_MODEL` | `qwen2.5:7b-instruct` 또는 `jaso-coach` |
-| `OLLAMA_ALLOWED_MODELS` | `jaso-coach,qwen2.5:7b-instruct` |
-| `OLLAMA_TIMEOUT_SEC` | `300` |
-| `JWT_SECRET` | 긴 랜덤 문자열 (아래 생성값 사용 가능) |
-| `AUTH_REQUIRED` | `true` |
-| `CORS_ORIGINS` | 우선 `*` (나중에 앱 origin으로 제한) |
-| `LOG_LEVEL` | `INFO` |
-
-7. Deploy 완료 후 Public Domain 발급
-8. 확인:
+- 프로젝트 `JasoSupporter` / 서비스 `jasosupporter-api`
+- Postgres Online, GitHub `rlatkdwns575/JASOSUPPORTER` (`main`) 연결
+- Root Directory `backend`, Dockerfile, healthcheck `/health`
+- Public URL: `https://jasosupporter-api-production.up.railway.app`
 
 ```bash
-curl https://<your-app>.up.railway.app/health
+curl https://jasosupporter-api-production.up.railway.app/health
 ```
 
-기대: `"status":"ok"`, `"ollamaReachable": true|false`
-
-템플릿: `deploy/railway.variables.example`
+Variables 템플릿: `deploy/railway.variables.example`
 
 ---
 
 ## C. Flutter
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://<your-app>.up.railway.app
+flutter run --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
 ```
 
-설정 → 서버 상태 새로고침 → **Ollama 연결** 확인.
+또는 IDE 런치: **JasoSupporter (Railway)** (`.vscode/launch.json`)  
+또는 `assets/.env`의 `API_BASE_URL` (gitignore, 로컬 전용).
+
+앱에서 **회원가입/로그인** 후 설정 → 서버 상태 새로고침 → **Ollama 연결** 확인.  
+(AI는 RunPod Start 후에만 연결됨.)
 
 ---
 

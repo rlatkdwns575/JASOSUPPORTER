@@ -9,14 +9,12 @@ class AppMainWorkspace extends StatelessWidget {
     required this.experience,
     required this.masterResume,
     required this.interview,
-    required this.portfolio,
   });
 
   final AssistantMode mode;
   final Widget experience;
   final Widget masterResume;
   final Widget interview;
-  final Widget portfolio;
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +25,6 @@ class AppMainWorkspace extends StatelessWidget {
         return masterResume;
       case AssistantMode.interview:
         return interview;
-      case AssistantMode.portfolio:
-        return portfolio;
     }
   }
 }

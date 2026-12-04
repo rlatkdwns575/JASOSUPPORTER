@@ -23,8 +23,6 @@ abstract final class AppColors {
   static const Color experienceTint = Color(0xFFEAF1FF);
   static const Color master = Color(0xFF4F46E5);
   static const Color masterTint = Color(0xFFEEEDFF);
-  static const Color portfolio = Color(0xFF0D9488);
-  static const Color portfolioTint = Color(0xFFE5F6F3);
   static const Color application = Color(0xFFD97706);
   static const Color applicationTint = Color(0xFFFBF0E1);
   static const Color coaching = Color(0xFF6D28D9);

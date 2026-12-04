@@ -23,12 +23,26 @@ async def lifespan(app: FastAPI):
         settings.ollama_model,
         settings.auth_required,
     )
-    if settings.auth_required and settings.jwt_secret_is_default:
+    if settings.auth_required and settings.cors_is_open:
         logger.warning(
-            "AUTH_REQUIRED=true but JWT_SECRET is default or too short; change JWT_SECRET before production"
+            "AUTH_REQUIRED=true with open CORS_ORIGINS (*). "
+            "Desktop/native is fine; Flutter Web must allowlist real origins."
         )
-    if settings.auth_required and settings.cors_origin_list == ["*"]:
-        logger.warning("AUTH_REQUIRED=true with CORS_ORIGINS=*; restrict origins in production")
+    try:
+        settings.assert_secure_auth_config()
+    except RuntimeError:
+        logger.error(
+            "refusing to start: AUTH_REQUIRED=true requires a strong JWT_SECRET "
+            "(not default/placeholder, length >= %s)",
+            settings.MIN_JWT_SECRET_LENGTH,
+        )
+        raise
+    if not settings.auth_required and settings.jwt_secret_is_default:
+        logger.warning(
+            "JWT_SECRET is default/placeholder or shorter than %s chars; "
+            "replace before enabling AUTH_REQUIRED",
+            settings.MIN_JWT_SECRET_LENGTH,
+        )
     init_db()
     yield
 
@@ -62,6 +76,7 @@ def health() -> dict:
         "gemini": False,
         "authRequired": _settings.auth_required,
         "jwtSecretConfigured": not _settings.jwt_secret_is_default,
+        "corsOpen": _settings.cors_is_open,
         "genaiSdk": None,
         "llmProvider": "ollama",
         "ollamaConfigured": True,

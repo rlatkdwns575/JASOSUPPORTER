@@ -115,7 +115,10 @@ def test_auth_required_rejects_soft_identity(client: TestClient, monkeypatch) ->
 
     monkeypatch.setattr(
         "app.deps.get_settings",
-        lambda: Settings(auth_required=True, jwt_secret="production-secret-value"),
+        lambda: Settings(
+            auth_required=True,
+            jwt_secret="this-is-a-long-production-secret-value",
+        ),
     )
     response = client.get("/experiences", headers={"X-User-Id": "pytest-user"})
     assert response.status_code == 401
@@ -127,7 +130,10 @@ def test_auth_required_accepts_bearer(client: TestClient, monkeypatch) -> None:
 
     monkeypatch.setattr(
         "app.deps.get_settings",
-        lambda: Settings(auth_required=True, jwt_secret="production-secret-value"),
+        lambda: Settings(
+            auth_required=True,
+            jwt_secret="this-is-a-long-production-secret-value",
+        ),
     )
     token = client.post(
         "/auth/register",

@@ -74,18 +74,6 @@ void main() {
       expect(plan.navigateTo, AppRoutes.experienceConfirm);
     });
 
-    test('applies portfolio outline', () {
-      final ChatApplyPlan plan = controller.planApply(
-        mode: AssistantMode.portfolio,
-        text: '포지셔닝과 목차',
-        currentLocation: AppRoutes.portfolio,
-        masterTabIndex: 0,
-        now: stamp,
-      );
-      expect(plan.target, ChatApplyTarget.portfolioOutline);
-      expect(plan.portfolioProject?.portfolioCopy, '포지셔닝과 목차');
-    });
-
     test('applies master draft without navigation', () {
       final ChatApplyPlan plan = controller.planApply(
         mode: AssistantMode.masterResume,
@@ -142,9 +130,9 @@ void main() {
       expect(
         controller
             .planApply(
-              mode: AssistantMode.portfolio,
+              mode: AssistantMode.experienceSpec,
               text: '  ',
-              currentLocation: AppRoutes.portfolio,
+              currentLocation: AppRoutes.experience,
               masterTabIndex: 0,
             )
             .isEmpty,
@@ -216,16 +204,15 @@ void main() {
       expect(plan.interviewQuestions.length, greaterThanOrEqualTo(2));
     });
 
-    test('builds portfolio outline from assistant text', () {
+    test('empty text yields empty save plan', () {
       final ChatSavePlan plan = controller.planSave(
-        mode: AssistantMode.portfolio,
-        text: '포지셔닝과 목차',
+        mode: AssistantMode.experienceSpec,
+        text: '  ',
         interviewSourceExperienceIds: const [],
         masterTabIndex: 0,
         now: stamp,
       );
-      expect(plan.kind, ChatSaveKind.portfolioOutline);
-      expect(plan.portfolioProject?.portfolioCopy, '포지셔닝과 목차');
+      expect(plan.isEmpty, isTrue);
     });
   });
 

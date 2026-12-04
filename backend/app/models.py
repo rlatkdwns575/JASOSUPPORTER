@@ -54,7 +54,7 @@ class ChatAttachment(CamelModel):
 
 
 class ChatRequest(CamelModel):
-    mode: str = "experienceSpec"  # experienceSpec | masterResume | portfolio | interview
+    mode: str = "experienceSpec"  # experienceSpec | masterResume | interview
     messages: list[ChatMessageIn] = []
     attachment_text: str = ""
     target_job: str = ""

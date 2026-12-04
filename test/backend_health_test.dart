@@ -8,6 +8,7 @@ void main() {
       'gemini': false,
       'authRequired': false,
       'genaiSdk': null,
+      'corsOpen': true,
       'llmProvider': 'ollama',
       'ollamaConfigured': true,
       'ollamaReachable': false,
@@ -19,10 +20,13 @@ void main() {
     expect(health.geminiEnabled, isFalse);
     expect(health.statusLabel, '정상');
     expect(health.authRequiredLabel, 'Soft ID 허용');
+    expect(health.corsOpen, isTrue);
+    expect(health.corsLabel, contains('전체 허용'));
     expect(health.isLocalLlm, isTrue);
     expect(health.llmProviderLabel, contains('Ollama'));
     expect(health.ollamaReachable, isFalse);
-    expect(health.ollamaReachableLabel, contains('RunPod'));
+    expect(health.ollamaReachableLabel, contains('Start'));
+    expect(health.runPodGuideStatusLine, contains('Start'));
     expect(health.cloudAiLabel, contains('Ollama'));
   });
 

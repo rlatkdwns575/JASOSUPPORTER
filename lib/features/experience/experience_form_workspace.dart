@@ -22,7 +22,6 @@ class ExperienceFormWorkspace extends StatelessWidget {
     required this.onDuplicateExperience,
     required this.onUseForEssay,
     this.onInterviewFromExperience,
-    this.onPortfolioOutline,
   });
 
   final bool enabled;
@@ -38,7 +37,6 @@ class ExperienceFormWorkspace extends StatelessWidget {
   final ValueChanged<Experience> onDuplicateExperience;
   final ValueChanged<Experience> onUseForEssay;
   final ValueChanged<Experience>? onInterviewFromExperience;
-  final ValueChanged<Experience>? onPortfolioOutline;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +67,6 @@ class ExperienceFormWorkspace extends StatelessWidget {
               onDuplicate: onDuplicateExperience,
               onUseForEssay: onUseForEssay,
               onInterviewFromExperience: onInterviewFromExperience,
-              onPortfolioOutline: onPortfolioOutline,
             ),
           ),
       ],

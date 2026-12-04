@@ -5,7 +5,6 @@ enum AppSection {
   home,
   experience,
   masterResume,
-  portfolio,
   interview,
   applications,
   settings,
@@ -17,9 +16,6 @@ AppSection appSectionForLocation(String location) {
   }
   if (location.startsWith('/master-resume')) {
     return AppSection.masterResume;
-  }
-  if (location.startsWith('/portfolio')) {
-    return AppSection.portfolio;
   }
   if (location.startsWith('/interview')) {
     return AppSection.interview;
@@ -37,12 +33,10 @@ AssistantMode assistantModeForLocation(String location) {
   if (location.startsWith('/master-resume')) {
     return AssistantMode.masterResume;
   }
-  if (location.startsWith('/portfolio') || location.startsWith('/applications')) {
-    return AssistantMode.portfolio;
-  }
   if (location.startsWith('/interview')) {
     return AssistantMode.interview;
   }
+  // 지원 관리·경험 정리는 경험 근거 코칭 모드.
   return AssistantMode.experienceSpec;
 }
 
@@ -55,14 +49,6 @@ AssistantMode assistantModeForLocation(String location) {
   return switch (section) {
     AppSection.masterResume => (
         title: '마스터 자소서',
-        subtitle: '',
-      ),
-    AppSection.portfolio when location.startsWith('/portfolio/preview/') => (
-        title: '개요 미리보기',
-        subtitle: '',
-      ),
-    AppSection.portfolio => (
-        title: '포트폴리오 개요',
         subtitle: '',
       ),
     AppSection.interview when location.startsWith('/interview/question') => (

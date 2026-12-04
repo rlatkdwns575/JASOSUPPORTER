@@ -1,6 +1,7 @@
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/external/external_experience_factory.dart';
@@ -9,8 +10,9 @@ import 'package:chatgptmini/features/experience/external/external_star_fields.da
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// 외부 프로젝트 전용 입력 화면.
+/// 외부 프로젝트 전용 입력 화면 (고용 페이지형).
 class ExternalProjectExternalInputPanel extends StatefulWidget {
   const ExternalProjectExternalInputPanel({
     super.key,
@@ -29,8 +31,9 @@ class ExternalProjectExternalInputPanel extends StatefulWidget {
 class _ExternalProjectExternalInputPanelState
     extends State<ExternalProjectExternalInputPanel> {
   final TextEditingController _project = TextEditingController();
-  final TextEditingController _team = TextEditingController();
+  final TextEditingController _workplace = TextEditingController();
   final TextEditingController _role = TextEditingController();
+  final TextEditingController _contribution = TextEditingController();
   final TextEditingController _tech = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
   final TextEditingController _situation = TextEditingController();
@@ -39,14 +42,16 @@ class _ExternalProjectExternalInputPanelState
   final TextEditingController _result = TextEditingController();
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
+  String _contribMode = '팀';
   DateTime? _start;
   DateTime? _end;
 
   @override
   void dispose() {
     _project.dispose();
-    _team.dispose();
+    _workplace.dispose();
     _role.dispose();
+    _contribution.dispose();
     _tech.dispose();
     _evidenceLinks.dispose();
     _situation.dispose();
@@ -56,6 +61,15 @@ class _ExternalProjectExternalInputPanelState
     _learned.dispose();
     _competencyTags.dispose();
     super.dispose();
+  }
+
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String pct = _contribution.text.trim();
+    final String modeLine = pct.isEmpty
+        ? '기여: $_contribMode'
+        : '기여: $_contribMode $pct%';
+    return base.isEmpty ? modeLine : '$modeLine\n$base';
   }
 
   @override
@@ -75,13 +89,13 @@ class _ExternalProjectExternalInputPanelState
       },
       buildExperience: () => ExternalExperienceFactory.externalProject(
         projectName: _project.text,
-        teamOrClient: _team.text,
+        teamOrClient: _workplace.text,
         role: _role.text,
         techStackRaw: _tech.text,
         evidenceRaw: _evidenceLinks.text,
         start: _start,
         end: _end,
-        situation: _situation.text,
+        situation: _composedSituation,
         task: _task.text,
         action: _action.text,
         result: _result.text,
@@ -92,32 +106,80 @@ class _ExternalProjectExternalInputPanelState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '프로젝트',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextField(
-                  controller: _project,
-                  decoration: externalFieldDecoration(
-                    label: '프로젝트명',
-                    hint: '예: 커리어 포트폴리오 앱',
-                  ),
-                ),
-                const SizedBox(height: 10),
                 ExperienceFormRow(
                   children: [
                     TextField(
-                      controller: _team,
+                      controller: _project,
                       decoration: externalFieldDecoration(
-                        label: '팀·클라이언트 (선택)',
-                        hint: '예: 사이드 프로젝트, OO사',
+                        label: '프로젝트명',
+                        hint: '프로젝트명을 입력해 주세요',
                       ),
                     ),
                     TextField(
-                      controller: _role,
+                      controller: _workplace,
                       decoration: externalFieldDecoration(
-                        label: '역할 · 담당',
-                        hint: '예: 백엔드, 기획',
+                        label: '근무처',
+                        hint: '근무처를 입력해 주세요',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                PeriodRangeFields(
+                  start: _start,
+                  end: _end,
+                  enabled: widget.enabled,
+                  sectionLabel: '',
+                  startLabel: '시작',
+                  endLabel: '종료',
+                  onStartChanged: (DateTime? d) => setState(() => _start = d),
+                  onEndChanged: (DateTime? d) => setState(() => _end = d),
+                  onClear: () => setState(() {
+                    _start = null;
+                    _end = null;
+                  }),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _role,
+                  decoration: externalFieldDecoration(
+                    label: '참여역할',
+                    hint: '참여역할을 입력해 주세요',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: ExperienceSegmentedControl(
+                        label: '기여도',
+                        options: const ['팀', '개인'],
+                        value: _contribMode,
+                        enabled: widget.enabled,
+                        onChanged: (String v) =>
+                            setState(() => _contribMode = v),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _contribution,
+                        enabled: widget.enabled,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(3),
+                        ],
+                        decoration: externalFieldDecoration(
+                          label: '비율',
+                          hint: '%',
+                        ),
                       ),
                     ),
                   ],
@@ -126,22 +188,7 @@ class _ExternalProjectExternalInputPanelState
             ),
           ),
           ExperienceFormSection(
-            title: '기간',
-            child: PeriodRangeFields(
-              start: _start,
-              end: _end,
-              enabled: widget.enabled,
-              sectionLabel: '',
-              onStartChanged: (DateTime? d) => setState(() => _start = d),
-              onEndChanged: (DateTime? d) => setState(() => _end = d),
-              onClear: () => setState(() {
-                _start = null;
-                _end = null;
-              }),
-            ),
-          ),
-          ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '상세 내용 (STAR)',
             child: ExternalStarFields(
               situation: _situation,
               task: _task,

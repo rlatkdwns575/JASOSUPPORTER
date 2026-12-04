@@ -90,22 +90,6 @@ ChatCoachMeta coachMetaForMode(
           ),
         ],
       );
-    case AssistantMode.portfolio:
-      return ChatCoachMeta(
-        modeLabel: '포트폴리오 개요',
-        accent: AppColors.portfolio,
-        tint: AppColors.portfolioTint,
-        chips: [
-          ChatCoachChip(
-            label: '개요 보완',
-            onTap: () => onChipPrompt('한 줄 포지셔닝과 목차·섹션 불릿만으로 포트폴리오 개요를 보완해 주세요. 시각 레이아웃은 다루지 마세요.'),
-          ),
-          ChatCoachChip(
-            label: '섹션 불릿 제안',
-            onTap: () => onChipPrompt('선택한 경험 기준으로 섹션별 불릿만 제안해 주세요.'),
-          ),
-        ],
-      );
     case AssistantMode.interview:
       return ChatCoachMeta(
         modeLabel: '면접 대비',
@@ -165,11 +149,6 @@ ChatCoachMeta settingsMutedCoachMeta() {
         copy: '클립보드에 복사',
         save: '새 버전으로 저장',
       ),
-    AssistantMode.portfolio => (
-        apply: '개요 편집에 적용',
-        copy: '클립보드에 복사',
-        save: '개요로 저장',
-      ),
     AssistantMode.interview => (
         apply: InterviewQuestionParser.looksLikeQuestionList(text)
             ? '질문 목록에 적용'
@@ -187,7 +166,6 @@ String coachHintForMode(AssistantMode mode) {
   return switch (mode) {
     AssistantMode.masterResume => '추가로 AI에게 말할 내용이 있으면 입력하세요.',
     AssistantMode.experienceSpec => '경험을 말하거나 STAR 정리를 요청하세요.',
-    AssistantMode.portfolio => '한 줄 포지셔닝·목차·섹션 불릿을 요청하세요.',
     AssistantMode.interview => '예상 질문이나 답변 초안을 요청하세요.',
   };
 }

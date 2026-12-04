@@ -13,7 +13,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('홈'), findsWidgets);
-    expect(find.text('AI 커리어 코칭'), findsOneWidget);
+    expect(find.text('경험 정리 → 자소서 · 면접 · 지원'), findsOneWidget);
   });
 
   testWidgets('Home dashboard lays out on wide screens without exceptions', (WidgetTester tester) async {
@@ -26,6 +26,6 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('AI 커리어 코칭'), findsOneWidget);
+    expect(find.text('경험 정리 → 자소서 · 면접 · 지원'), findsOneWidget);
   });
 }

@@ -9,15 +9,18 @@ alwaysApply: true
 
 JasoSupporter는 Flutter 기반 취업 준비 앱이다.
 
-핵심 가치는 **챗봇(AI 코칭)의 도움으로** 경험을 구조화하고, 그 경험을 자기소개서·면접·포트폴리오 개요·지원 기록으로 재사용하는 것이다.
+핵심 가치는 **챗봇(AI 코칭)의 도움으로** 경험을 구조화하고, 그 경험을 자기소개서·면접·지원 기록으로 재사용하는 것이다.
 
 금지하는 제품 방향:
 - 단순 AI 채팅 앱
 - 허위 경험을 만들어 주는 자소서 대필기
+- 포트폴리오 개요/시각물 생성 앱
 - Figma MCP로 포트폴리오 시각물을 자동 생성하는 도구
+- 장문 프로젝트 전문·README 전문 자동 생성
 
 허용·권장하는 방향:
 - Experience(STAR) 중심 구조화
+- 고용 페이지형 경험·스펙 입력
 - 챗봇으로 보완 질문·초안·첨삭·면접 질문 생성
 - 산출물은 저장·버전·연결이 가능해야 함
 
@@ -26,10 +29,11 @@ JasoSupporter는 Flutter 기반 취업 준비 앱이다.
 ```
 Experience
 → MasterEssay / EssayVersion
-→ PortfolioOutline (개요만)
 → InterviewAnswer
 → ApplicationRecord
 ```
+
+포트폴리오(PortfolioProject/Outline)는 제품 비범위. 클라이언트·서버 API/모델은 purge 완료.
 
 ## 챗봇(Chat-first) UI 규칙
 
@@ -40,7 +44,7 @@ Experience
 3. 우측 **AI 챗봇 패널** (항상 존재, 겹치지 않음)
 
 챗봇 패널 필수 구성:
-- 모드 라벨 (경험 정리 / 마스터 자소서 / 포트폴리오 개요 / 면접 대비 등)
+- 모드 라벨 (경험 정리 / 마스터 자소서 / 면접 대비 등)
 - 메시지 스레드
 - 빠른 액션 칩 (예: STAR로 정리, 초안 생성, 첨삭, 면접 질문)
 - 입력창
@@ -49,7 +53,6 @@ Experience
 - 경험 카드로 저장
 - 자소서에 적용
 - 새 버전으로 저장
-- 포트폴리오 개요로 변환
 - 면접 질문 생성
 
 금지:
@@ -60,21 +63,21 @@ Experience
 ## 화면 IA (확정)
 
 좌측 내비 순서:
-홈 · 경험 정리 · 마스터 자소서 · 포트폴리오 개요 · 면접 대비 · 지원 관리 · 설정
+홈 · 경험 정리 · 마스터 자소서 · 면접 대비 · 지원 관리 · 설정
 
 주요 화면:
 - H01 홈
-- E01 경험 허브 → E02 카테고리 → E03 스펙 유형 → E10 확인 → E11 완료 → E12 상세
+- E01 경험 허브(학력/경력/어학·자격/경험 섹션) → 폼 → E10 확인 → E11 완료 → E12 상세
 - M01 마스터 자소서 워크스페이스
-- P01~P03 포트폴리오 **개요만** (목차·한 줄 포지셔닝·섹션 불릿)
 - I01~I03 면접 예상 질문·답변
 - A01+ 지원 관리
 - Settings
 
-포트폴리오 비범위:
-- Figma MCP 연동
+비범위 (앱·시안에서 다루지 않음):
+- 포트폴리오 개요 UI·내비·챗 액션
+- Figma MCP로 포트폴리오 시각물 생성
 - 자동 레이아웃/프레임 생성
-- 장문 프로젝트 전문·README 전문 자동 생성(1차)
+- 장문 프로젝트 전문·README 전문 자동 생성
 
 ## 디자인 토큰
 
@@ -84,7 +87,6 @@ Experience
 - Outline `#E2E8F0`
 - 경험 Blue `#2563EB` / Tint `#EAF1FF`
 - 자소서 Indigo `#4F46E5` / Tint `#EEEDFF`
-- 포트폴리오 Teal `#0D9488` / Tint `#E5F6F3`
 - 면접·AI Purple `#6D28D9` / Tint `#F3EBFF`
 - 지원 Amber `#D97706` / Tint `#FBF0E1`
 
@@ -105,15 +107,15 @@ AI는 사용자가 입력·선택한 Experience만 근거로 답한다.
 
 ## 데이터·RAG
 
-- 원본(Experience/자소서/개요/면접/지원) = 로컬 DB (Source of Truth)
+- 원본(Experience/자소서/면접/지원) = 로컬 DB (Source of Truth)
 - 벡터DB = Experience 요약/STAR 인덱스만 (`id` + vector)
-- 자소서·포트폴리오·제출본 전문은 벡터 인덱싱 금지
-- RAG = 벡터에서 id 검색 → 로컬 DB hydrate → Gemini
+- 자소서·제출본 전문은 벡터 인덱싱 금지
+- RAG = 벡터에서 id 검색 → 로컬 DB hydrate → LLM
 
 ## 기술 스택
 
 - Flutter(Dart) + Riverpod + go_router
-- FastAPI 백엔드 (Gemini·임베딩·RAG·CRUD)
+- FastAPI 백엔드 (LLM·임베딩·RAG·CRUD)
 - API Key는 서버 `.env`만. 클라이언트 비노출
 - 화면 → Provider → Repository/AiService → ApiClient → FastAPI
 
@@ -126,10 +128,10 @@ lib/
 ├─ core/
 ├─ domain/
 ├─ data/
-└─ features/  (home, experience, master_resume, portfolio, interview, application_tracker, settings)
+└─ features/  (home, experience, master_resume, interview, application_tracker, settings)
 ```
 
-main.dart는 앱 실행만. Gemini/프롬프트/RAG는 서버 또는 data service.
+main.dart는 앱 실행만. LLM/프롬프트/RAG는 서버 또는 data service.
 
 ## Figma 작업 규칙
 
@@ -137,6 +139,7 @@ main.dart는 앱 실행만. Gemini/프롬프트/RAG는 서버 또는 data servic
 - 사용 흐름 순서로 좌→우, 행 단위 배치.
 - 새 시안을 만들 때 깨진 기존 레이어를 땜질하지 말고, 필요 시 행을 비우고 재작성한다.
 - 챗봇 패널 없는 작업 화면 시안은 불완전으로 본다.
+- 포트폴리오 개요·시각물 프레임은 만들지 않는다.
 
 ## 작업 보고
 

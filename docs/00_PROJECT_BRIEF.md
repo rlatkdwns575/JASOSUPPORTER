@@ -6,7 +6,7 @@ JasoSupporter
 
 ## One-Line Summary
 
-JasoSupporter helps Korean job seekers structure their experiences once and reuse them across essays, portfolios, interviews, README drafts, and application records.
+JasoSupporter helps Korean job seekers structure their experiences once and reuse them across essays, interviews, and application records.
 
 ## Product Positioning
 
@@ -17,37 +17,29 @@ Core flow:
 ```text
 Experience Card
 -> Master Essay
--> Portfolio Project
 -> Interview Answer
 -> Application Record
 ```
 
+**Out of scope:** portfolio outline/visual generation, Figma MCP portfolio frames, long-form project/README auto-writing.
+
 ## Current App Capabilities
 
-- Experience/spec input mode
+- Experience/spec input mode (employment-style hub)
 - Master resume Q1-Q6 workspace
-- Portfolio mode
-- Gemini API-based AI responses
+- Interview prep
+- Application tracking
+- Server LLM-based AI coaching
 - Mode-specific prompts
 - TXT / PDF / simple DOCX export
 - PDF and image attachments
-- Reference paste area
-- Korean UI with ProductSans and blue/teal design direction
+- Korean UI with ProductSans and blue Material 3 direction
 
 ## Long-Term Direction
 
 The app should evolve from input form + AI chat into a structured career knowledge base:
 
-- Experience card database
-- STAR fields per experience
-- Essay questions linked to experiences
-- Portfolio project cards
-- Company-specific application records
-- Reusable AI outputs with version history
-- Exportable documents for each artifact
-
-## Non-Goals
-
-- Do not turn the product into a generic chatbot.
-- Do not generate fake facts, results, or achievements.
-- Do not replace the current app with a large rewrite before extracting responsibilities.
+1. Capture experiences once.
+2. Reuse them across essays, interviews, and applications.
+3. Keep AI grounded in user facts only.
+4. Persist outputs as versions linked to Experience ids.

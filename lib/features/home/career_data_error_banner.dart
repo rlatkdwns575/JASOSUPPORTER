@@ -14,7 +14,6 @@ class CareerDataErrorBanner extends ConsumerWidget {
     final String? message = careerDataErrorBannerMessage(
       experiencesError: _errorOf(ref.watch(experiencesProvider)),
       specsError: _errorOf(ref.watch(specItemsProvider)),
-      portfolioError: _errorOf(ref.watch(portfolioProjectsProvider)),
       applicationsError: _errorOf(ref.watch(applicationRecordsProvider)),
       interviewError: _errorOf(ref.watch(interviewAnswersProvider)),
     );
@@ -37,14 +36,17 @@ class CareerDataErrorBanner extends ConsumerWidget {
               Expanded(
                 child: Text(
                   message.softWrapWords(),
-                  style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.error),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.45,
+                    color: AppColors.error,
+                  ),
                 ),
               ),
               TextButton(
                 onPressed: () {
                   ref.invalidate(experiencesProvider);
                   ref.invalidate(specItemsProvider);
-                  ref.invalidate(portfolioProjectsProvider);
                   ref.invalidate(applicationRecordsProvider);
                   ref.invalidate(interviewAnswersProvider);
                   ref.invalidate(essayVersionCountsProvider);
@@ -66,13 +68,11 @@ Object? _errorOf(AsyncValue<Object?> value) {
 String? careerDataErrorBannerMessage({
   Object? experiencesError,
   Object? specsError,
-  Object? portfolioError,
   Object? applicationsError,
   Object? interviewError,
 }) {
   final Object? first = experiencesError ??
       specsError ??
-      portfolioError ??
       applicationsError ??
       interviewError;
   if (first == null) {

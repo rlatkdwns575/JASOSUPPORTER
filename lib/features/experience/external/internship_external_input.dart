@@ -1,6 +1,7 @@
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/external/external_experience_factory.dart';
@@ -10,7 +11,7 @@ import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// 인턴십 전용 입력 화면.
+/// 직장경력(인턴십) 전용 입력 화면 (고용 페이지형).
 class InternshipExternalInputPanel extends StatefulWidget {
   const InternshipExternalInputPanel({
     super.key,
@@ -31,6 +32,8 @@ class _InternshipExternalInputPanelState
   final TextEditingController _company = TextEditingController();
   final TextEditingController _department = TextEditingController();
   final TextEditingController _role = TextEditingController();
+  final TextEditingController _duty = TextEditingController();
+  final TextEditingController _leaveReason = TextEditingController();
   final TextEditingController _tech = TextEditingController();
   final TextEditingController _situation = TextEditingController();
   final TextEditingController _task = TextEditingController();
@@ -39,14 +42,26 @@ class _InternshipExternalInputPanelState
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
+  String _employType = '인턴';
+  String _workStatus = '재직중';
   DateTime? _start;
   DateTime? _end;
+
+  static const List<String> _employTypes = [
+    '인턴',
+    '정규직',
+    '계약직',
+    '프리랜서',
+    '기타',
+  ];
 
   @override
   void dispose() {
     _company.dispose();
     _department.dispose();
     _role.dispose();
+    _duty.dispose();
+    _leaveReason.dispose();
     _tech.dispose();
     _situation.dispose();
     _task.dispose();
@@ -58,10 +73,34 @@ class _InternshipExternalInputPanelState
     super.dispose();
   }
 
+  String get _composedTask {
+    final String duty = _duty.text.trim();
+    final String task = _task.text.trim();
+    if (duty.isEmpty) {
+      return task;
+    }
+    if (task.isEmpty) {
+      return '담당업무: $duty';
+    }
+    return '담당업무: $duty\n$task';
+  }
+
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String leave = _leaveReason.text.trim();
+    final String typeLine = '고용형태: $_employType · $_workStatus';
+    if (_workStatus == '퇴사' && leave.isNotEmpty) {
+      final String withLeave = '$typeLine · 퇴직사유: $leave';
+      return base.isEmpty ? withLeave : '$withLeave\n$base';
+    }
+    return base.isEmpty ? typeLine : '$typeLine\n$base';
+  }
+
   @override
   Widget build(BuildContext context) {
     final StarFieldHints hints =
         StarFieldHints.forSubtype(ExperienceSubtype.internship);
+    final bool leftJob = _workStatus == '퇴사';
 
     return ExternalInputShell(
       subtype: ExperienceSubtype.internship,
@@ -69,7 +108,7 @@ class _InternshipExternalInputPanelState
       onQueueExperience: widget.onQueueExperience,
       validate: () {
         if (_company.text.trim().isEmpty) {
-          return '기업·기관명을 입력해 주세요.';
+          return '회사명을 입력해 주세요.';
         }
         return null;
       },
@@ -79,9 +118,9 @@ class _InternshipExternalInputPanelState
         role: _role.text,
         techStackRaw: _tech.text,
         start: _start,
-        end: _end,
-        situation: _situation.text,
-        task: _task.text,
+        end: leftJob ? _end : null,
+        situation: _composedSituation,
+        task: _composedTask,
         action: _action.text,
         result: _result.text,
         learned: _learned.text,
@@ -92,56 +131,118 @@ class _InternshipExternalInputPanelState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '고용형태',
+            child: DropdownButtonFormField<String>(
+              initialValue: _employType,
+              decoration: externalFieldDecoration(label: '고용형태'),
+              items: [
+                for (final String opt in _employTypes)
+                  DropdownMenuItem<String>(value: opt, child: Text(opt)),
+              ],
+              onChanged: widget.enabled
+                  ? (String? v) {
+                      if (v != null) {
+                        setState(() => _employType = v);
+                      }
+                    }
+                  : null,
+            ),
+          ),
+          ExperienceFormSection(
+            title: '근무기간',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextField(
-                  controller: _company,
-                  decoration: externalFieldDecoration(
-                    label: '기업·기관명',
-                    hint: '예: OO테크, OO연구소',
-                  ),
+                ExperienceSegmentedControl(
+                  label: '근무상태',
+                  requiredMark: true,
+                  options: const ['재직중', '퇴사'],
+                  value: _workStatus,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() {
+                    _workStatus = v;
+                    if (v == '재직중') {
+                      _end = null;
+                    }
+                  }),
                 ),
-                const SizedBox(height: 10),
-                ExperienceFormRow(
-                  children: [
-                    TextField(
-                      controller: _department,
-                      decoration: externalFieldDecoration(
-                        label: '부서·팀 (선택)',
-                        hint: '예: 플랫폼팀, 마케팅팀',
-                      ),
-                    ),
-                    TextField(
-                      controller: _role,
-                      decoration: externalFieldDecoration(
-                        label: '역할 · 직무',
-                        hint: '예: 백엔드 인턴, 기획 보조',
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 12),
+                PeriodRangeFields(
+                  start: _start,
+                  end: _end,
+                  enabled: widget.enabled,
+                  sectionLabel: '',
+                  startLabel: '입사일',
+                  endLabel: leftJob ? '퇴사일' : '종료(선택)',
+                  onStartChanged: (DateTime? d) => setState(() => _start = d),
+                  onEndChanged: leftJob
+                      ? (DateTime? d) => setState(() => _end = d)
+                      : (_) {},
+                  onClear: () => setState(() {
+                    _start = null;
+                    _end = null;
+                  }),
                 ),
               ],
             ),
           ),
           ExperienceFormSection(
-            title: '기간',
-            child: PeriodRangeFields(
-              start: _start,
-              end: _end,
-              enabled: widget.enabled,
-              sectionLabel: '',
-              onStartChanged: (DateTime? d) => setState(() => _start = d),
-              onEndChanged: (DateTime? d) => setState(() => _end = d),
-              onClear: () => setState(() {
-                _start = null;
-                _end = null;
-              }),
+            title: '회사 · 역할',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ExperienceFormRow(
+                  children: [
+                    TextField(
+                      controller: _company,
+                      decoration: externalFieldDecoration(
+                        label: '회사명',
+                        hint: '회사명을 입력해 주세요',
+                      ),
+                    ),
+                    TextField(
+                      controller: _department,
+                      decoration: externalFieldDecoration(
+                        label: '부서',
+                        hint: '부서명을 입력해 주세요',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ExperienceFormRow(
+                  children: [
+                    TextField(
+                      controller: _role,
+                      decoration: externalFieldDecoration(
+                        label: '직급',
+                        hint: '직급을 입력해 주세요',
+                      ),
+                    ),
+                    TextField(
+                      controller: _duty,
+                      decoration: externalFieldDecoration(
+                        label: '담당업무',
+                        hint: '담당업무를 입력해 주세요',
+                      ),
+                    ),
+                  ],
+                ),
+                if (leftJob) ...[
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _leaveReason,
+                    decoration: externalFieldDecoration(
+                      label: '퇴직사유',
+                      hint: '퇴직사유를 입력해 주세요',
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '업무요약 및 성과 (STAR)',
             child: ExternalStarFields(
               situation: _situation,
               task: _task,

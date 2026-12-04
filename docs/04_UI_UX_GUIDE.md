@@ -37,7 +37,7 @@ The app should guide users from raw inputs to reusable cards:
 1. Add an experience.
 2. Structure it into STAR fields.
 3. Tag competencies and evidence.
-4. Reuse it in essays, portfolio, interviews, and applications.
+4. Reuse it in essays, interviews, and applications.
 
 ## Form Behavior
 
@@ -52,7 +52,6 @@ AI actions should make it clear what will happen:
 - Organize into a table
 - Build STAR structure
 - Draft essay from selected experiences
-- Convert to portfolio project
 - Prepare interview answer
 
 AI output should be easy to apply back to a structured artifact, not only copied from chat.

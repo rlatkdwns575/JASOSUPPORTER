@@ -1,13 +1,14 @@
 import 'package:chatgptmini/domain/models/spec_item.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/spec/item_factory.dart';
 import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
 
-/// 자격증 스펙 전용 입력 화면.
+/// 자격증 스펙 전용 입력 화면 (고용 페이지형).
 class CertificateSpecInputPanel extends StatefulWidget {
   const CertificateSpecInputPanel({
     super.key,
@@ -29,8 +30,17 @@ class _CertificateSpecInputPanelState extends State<CertificateSpecInputPanel> {
   final TextEditingController _score = TextEditingController();
   final TextEditingController _number = TextEditingController();
   final TextEditingController _evidence = TextEditingController();
+  String _category = '자격증';
   DateTime? _acquired;
   DateTime? _expiry;
+
+  static const List<String> _quickCerts = [
+    '정보처리기사',
+    'SQLD',
+    'ADsP',
+    '컴퓨터활용능력',
+    '한국사능력검정',
+  ];
 
   @override
   void dispose() {
@@ -57,7 +67,10 @@ class _CertificateSpecInputPanelState extends State<CertificateSpecInputPanel> {
       buildItems: () => <SpecItem>[
         SpecItemFactory.certificate(
           name: _name.text,
-          issuer: _issuer.text,
+          issuer: [
+            _category,
+            if (_issuer.text.trim().isNotEmpty) _issuer.text.trim(),
+          ].join(' · '),
           score: _score.text,
           licenseNumber: _number.text,
           evidence: _evidence.text,
@@ -69,59 +82,78 @@ class _CertificateSpecInputPanelState extends State<CertificateSpecInputPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '자격·지식·기술',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ExperienceFormRow(
+                ExperienceSegmentedControl(
+                  label: '구분',
+                  options: const ['자격증', '컴퓨터활용'],
+                  value: _category,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _category = v),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _name,
+                  decoration: specFieldDecoration(
+                    label: '자격증명',
+                    hint: '자격증을 검색·입력해 주세요',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
-                    TextField(
-                      controller: _name,
-                      decoration: specFieldDecoration(
-                        label: '자격증 이름',
-                        hint: '예: 정보처리기사',
+                    for (final String cert in _quickCerts)
+                      ActionChip(
+                        label: Text(cert, style: const TextStyle(fontSize: 12.5)),
+                        onPressed: widget.enabled
+                            ? () => setState(() => _name.text = cert)
+                            : null,
                       ),
-                    ),
-                    TextField(
-                      controller: _issuer,
-                      decoration: specFieldDecoration(
-                        label: '발급·주관 기관 (선택)',
-                        hint: '예: 한국산업인력공단',
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
                 ExperienceFormRow(
                   children: [
                     TextField(
-                      controller: _score,
+                      controller: _issuer,
                       decoration: specFieldDecoration(
-                        label: '점수·급수 (선택)',
-                        hint: '예: 1급, 합격',
+                        label: '발급 기관',
+                        hint: '예: 한국산업인력공단',
                       ),
                     ),
                     TextField(
-                      controller: _number,
+                      controller: _score,
                       decoration: specFieldDecoration(
-                        label: '자격번호 (선택)',
-                        hint: '공개해도 되는 번호만',
+                        label: '급수·점수',
+                        hint: '예: 1급, 합격',
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _number,
+                  decoration: specFieldDecoration(
+                    label: '자격번호 (선택)',
+                    hint: '공개해도 되는 번호만',
+                  ),
                 ),
               ],
             ),
           ),
           ExperienceFormSection(
-            title: '기간',
+            title: '취득·만료',
             child: PeriodRangeFields(
               start: _acquired,
               end: _expiry,
               enabled: widget.enabled,
               sectionLabel: '',
-              startLabel: '취득 (yy.mm)',
-              endLabel: '만료 (yy.mm)',
+              startLabel: '취득일',
+              endLabel: '만료일',
               onStartChanged: (DateTime? v) => setState(() => _acquired = v),
               onEndChanged: (DateTime? v) => setState(() => _expiry = v),
               onClear: () => setState(() {
@@ -135,11 +167,9 @@ class _CertificateSpecInputPanelState extends State<CertificateSpecInputPanel> {
             bottomSpacing: 0,
             child: TextField(
               controller: _evidence,
-              minLines: 2,
-              maxLines: 3,
               decoration: specFieldDecoration(
-                label: '증빙 링크 (선택)',
-                hint: '예: 자격증 조회 URL',
+                label: '첨부·URL (선택)',
+                hint: '첨부파일을 추가하거나 URL을 입력해 주세요',
               ),
             ),
           ),

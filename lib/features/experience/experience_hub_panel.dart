@@ -1,10 +1,9 @@
 import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
 import 'package:chatgptmini/domain/enums/experience_type.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:flutter/material.dart';
 
-/// Notion/Figma E01·E02 경험 카테고리.
+/// Notion/Figma E01·E02 경험 카테고리(레거시 라우트·폼 포커스용).
 enum ExperienceCategory {
   spec,
   campus,
@@ -85,62 +84,92 @@ extension ExperienceCategoryCopy on ExperienceCategory {
   }
 }
 
-/// E01 경험 허브: 카테고리 카드 + 검색 + 최근 경험 + 추가 CTA.
-class ExperienceHubPanel extends StatefulWidget {
+/// 고용 페이지형 허브 섹션.
+class ExperienceHubSection {
+  const ExperienceHubSection({
+    required this.title,
+    required this.items,
+  });
+
+  final String title;
+  final List<ExperienceHubItem> items;
+}
+
+/// `+ 항목` 한 줄. [routeKey]는 subtype.queryValue 또는 category.queryValue.
+class ExperienceHubItem {
+  const ExperienceHubItem({
+    required this.label,
+    required this.routeKey,
+    this.requiredMark = false,
+  });
+
+  final String label;
+  final String routeKey;
+  final bool requiredMark;
+}
+
+/// E01 경험 허브: 학력/경력/어학·자격/경험 섹션 + 최근 경험.
+class ExperienceHubPanel extends StatelessWidget {
   const ExperienceHubPanel({
     super.key,
     required this.experiences,
     required this.specCount,
-    required this.onOpenCategory,
+    required this.onOpenHubItem,
     required this.onOpenExperience,
   });
 
   final List<Experience> experiences;
   final int specCount;
-  final ValueChanged<ExperienceCategory> onOpenCategory;
+  final ValueChanged<String> onOpenHubItem;
   final ValueChanged<Experience> onOpenExperience;
 
-  @override
-  State<ExperienceHubPanel> createState() => _ExperienceHubPanelState();
-}
+  static const List<ExperienceHubSection> sections = [
+    ExperienceHubSection(
+      title: '학력사항',
+      items: [
+        ExperienceHubItem(label: '고등학교', routeKey: 'highSchool'),
+        ExperienceHubItem(label: '대학교', routeKey: 'university', requiredMark: true),
+        ExperienceHubItem(label: '대학원', routeKey: 'gradSchool'),
+      ],
+    ),
+    ExperienceHubSection(
+      title: '경력사항',
+      items: [
+        ExperienceHubItem(label: '직장경력', routeKey: 'internship'),
+        ExperienceHubItem(label: '프로젝트', routeKey: 'externalProject'),
+      ],
+    ),
+    ExperienceHubSection(
+      title: '어학 / 자격·지식',
+      items: [
+        ExperienceHubItem(label: '어학', routeKey: 'language'),
+        ExperienceHubItem(label: '자격증', routeKey: 'certificate'),
+      ],
+    ),
+    ExperienceHubSection(
+      title: '경험',
+      items: [
+        ExperienceHubItem(label: '수상경력', routeKey: 'award'),
+        ExperienceHubItem(label: '교육이수', routeKey: 'bootcamp'),
+        ExperienceHubItem(label: '학내외활동', routeKey: 'club'),
+        ExperienceHubItem(label: '해외경험', routeKey: 'exchange'),
+        ExperienceHubItem(label: '봉사활동', routeKey: 'volunteer'),
+      ],
+    ),
+  ];
 
-class _ExperienceHubPanelState extends State<ExperienceHubPanel> {
-  final TextEditingController _query = TextEditingController();
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
-
-  List<Experience> _filtered() {
-    final List<Experience> recent = [...widget.experiences]
+  List<Experience> _recent() {
+    final List<Experience> recent = [...experiences]
       ..sort((Experience a, Experience b) => b.updatedAt.compareTo(a.updatedAt));
-    final String q = _query.text.trim().toLowerCase();
-    if (q.isEmpty) {
-      return recent;
-    }
-    return recent.where((Experience e) {
-      final String hay = [
-        e.title,
-        e.organization,
-        e.role,
-        e.situation,
-        e.action,
-        e.result,
-        ...e.competencyTags,
-        ...e.techStacks,
-      ].join(' ').toLowerCase();
-      return hay.contains(q);
-    }).toList(growable: false);
+    return recent.take(8).toList(growable: false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Experience> filtered = _filtered();
+    final List<Experience> recent = _recent();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+      padding: const EdgeInsets.fromLTRB(28, 20, 28, 32),
       children: [
         const Text(
           '경험 정리',
@@ -150,196 +179,155 @@ class _ExperienceHubPanelState extends State<ExperienceHubPanel> {
             color: AppColors.onSurface,
           ),
         ),
-        const SizedBox(height: 18),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            for (final ExperienceCategory category in ExperienceCategory.values)
-              SizedBox(
-                width: 220,
-                child: _CategoryCard(
-                  category: category,
-                  count: category.opensSpecFlow
-                      ? widget.specCount
-                      : category.countIn(widget.experiences),
-                  countLabel: category.opensSpecFlow ? '스펙' : '경험',
-                  onTap: () => widget.onOpenCategory(category),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 22),
-        SectionHeader(
-          title: '최근 경험 카드',
-          icon: Icons.inventory_2_outlined,
-          accent: AppColors.experience,
-          accentTint: AppColors.experienceTint,
-          trailing: StatusPill(
-            label: '${widget.experiences.length}개',
-            color: AppColors.experience,
+        const SizedBox(height: 6),
+        Text(
+          '스펙 $specCount · 경험 ${experiences.length}',
+          style: const TextStyle(
+            fontSize: 13,
+            color: AppColors.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _query,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: '경험 검색',
-            prefixIcon: const Icon(Icons.search, size: 20),
-            suffixIcon: _query.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: '지우기',
-                    onPressed: () {
-                      _query.clear();
-                      setState(() {});
-                    },
-                    icon: const Icon(Icons.clear, size: 18),
-                  ),
-            isDense: true,
+        const SizedBox(height: 20),
+        for (final ExperienceHubSection section in sections) ...[
+          _HubSection(
+            section: section,
+            onOpenHubItem: onOpenHubItem,
           ),
-        ),
-        const SizedBox(height: 12),
-        if (widget.experiences.isEmpty)
-          AppCard(
-            child: Text(
-              '아직 저장된 경험이 없습니다.',
-              style: const TextStyle(
-                color: AppColors.onSurfaceVariant,
-                height: 1.4,
-              ),
+          const SizedBox(height: 28),
+        ],
+        if (recent.isNotEmpty) ...[
+          const Text(
+            '최근 경험',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppColors.onSurface,
             ),
-          )
-        else if (filtered.isEmpty)
-          const AppCard(
-            child: Text(
-              '검색 결과가 없습니다.',
-              style: TextStyle(color: AppColors.onSurfaceVariant),
-            ),
-          )
-        else
-          for (final Experience experience in filtered.take(12)) ...[
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadii.lg),
-                onTap: () => widget.onOpenExperience(experience),
-                child: AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        experience.title.isEmpty ? '(제목 없음)' : experience.title,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                        ),
+          ),
+          const SizedBox(height: 8),
+          const Divider(height: 1, color: AppColors.outlineVariant),
+          for (final Experience experience in recent) ...[
+            InkWell(
+              onTap: () => onOpenExperience(experience),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            experience.title.trim().isEmpty
+                                ? '(제목 없음)'
+                                : experience.title.trim(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            [
+                              experience.type.label,
+                              if (experience.organization.trim().isNotEmpty)
+                                experience.organization.trim(),
+                              if (experience.period.displayText.isNotEmpty)
+                                experience.period.displayText,
+                            ].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        [
-                          if (experience.organization.trim().isNotEmpty)
-                            experience.organization.trim(),
-                          if (experience.role.trim().isNotEmpty)
-                            experience.role.trim(),
-                          if (experience.period.displayText.isNotEmpty)
-                            experience.period.displayText,
-                        ].join(' · '),
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
-                      if (experience.competencyTags.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final String tag
-                                in experience.competencyTags.take(4))
-                              Chip(
-                                label: Text(
-                                  tag,
-                                  style: const TextStyle(fontSize: 11),
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                backgroundColor: AppColors.experienceTint,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const Divider(height: 1, color: AppColors.outlineVariant),
           ],
+        ],
       ],
     );
   }
 }
 
-class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({
-    required this.category,
-    required this.onTap,
-    required this.count,
-    required this.countLabel,
+class _HubSection extends StatelessWidget {
+  const _HubSection({
+    required this.section,
+    required this.onOpenHubItem,
   });
 
-  final ExperienceCategory category;
-  final VoidCallback onTap;
-  final int count;
-  final String countLabel;
+  final ExperienceHubSection section;
+  final ValueChanged<String> onOpenHubItem;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        onTap: onTap,
-        child: AppCard(
-          backgroundColor: AppColors.experienceTint.withValues(alpha: 0.45),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AccentIconChip(
-                icon: category.icon,
-                color: AppColors.experience,
-                tint: AppColors.surface,
-                size: 40,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                category.title,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                category.subtitle,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.onSurfaceVariant,
-                  height: 1.35,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '$countLabel $count개',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppColors.experience,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          section.title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: AppColors.onSurface,
           ),
         ),
-      ),
+        const SizedBox(height: 4),
+        const Divider(height: 1, thickness: 1.2, color: AppColors.onSurface),
+        for (final ExperienceHubItem item in section.items) ...[
+          InkWell(
+            onTap: () => onOpenHubItem(item.routeKey),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                children: [
+                  const Text(
+                    '+',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    item.label,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                  if (item.requiredMark)
+                    const Text(
+                      ' *',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.error,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const Divider(height: 1, color: AppColors.outlineVariant),
+        ],
+      ],
     );
   }
 }

@@ -74,33 +74,6 @@ class SpecItemsNotifier extends AsyncNotifier<List<SpecItem>> {
 
 final specItemsProvider = AsyncNotifierProvider<SpecItemsNotifier, List<SpecItem>>(SpecItemsNotifier.new);
 
-/// 포트폴리오 프로젝트 목록.
-class PortfolioProjectsNotifier extends AsyncNotifier<List<PortfolioProject>> {
-  RemoteCareerRepository get _repo => ref.read(careerRepositoryProvider);
-
-  @override
-  Future<List<PortfolioProject>> build() => _repo.listPortfolioProjects();
-
-  Future<void> refresh() async {
-    state = await AsyncValue.guard(_repo.listPortfolioProjects);
-  }
-
-  Future<void> save(PortfolioProject project) async {
-    await _repo.savePortfolioProject(project);
-    await refresh();
-  }
-
-  Future<void> delete(String id) async {
-    await _repo.deletePortfolioProject(id);
-    await refresh();
-  }
-}
-
-final portfolioProjectsProvider =
-    AsyncNotifierProvider<PortfolioProjectsNotifier, List<PortfolioProject>>(
-  PortfolioProjectsNotifier.new,
-);
-
 /// 지원 기록 목록.
 class ApplicationRecordsNotifier extends AsyncNotifier<List<ApplicationRecord>> {
   RemoteCareerRepository get _repo => ref.read(careerRepositoryProvider);

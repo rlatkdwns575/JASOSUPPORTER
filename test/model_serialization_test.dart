@@ -55,22 +55,8 @@ void main() {
     expect(restored.value, source.value);
   });
 
-  test('PortfolioProject and ApplicationRecord JSON round-trip', () {
+  test('ApplicationRecord JSON round-trip', () {
     final DateTime now = DateTime(2026, 5, 19);
-    final PortfolioProject project = PortfolioProject(
-      id: 'portfolio-1',
-      title: '프로젝트',
-      linkedExperienceIds: const ['exp-1'],
-      role: 'PM',
-      problem: '문제',
-      solution: '해결',
-      techStacks: const ['Figma'],
-      result: '성과',
-      evidenceLinks: const ['https://example.com'],
-      portfolioCopy: '카피',
-      createdAt: now,
-      updatedAt: now,
-    );
     final ApplicationRecord record = ApplicationRecord(
       id: 'app-1',
       companyName: 'OO기업',
@@ -86,7 +72,6 @@ void main() {
       updatedAt: now,
     );
 
-    expect(PortfolioProject.fromJson(project.toJson()).linkedExperienceIds, ['exp-1']);
     final ApplicationRecord restored = ApplicationRecord.fromJson(record.toJson());
     expect(restored.companyName, 'OO기업');
     expect(restored.jobPostingUrl, 'https://example.com/jobs/1');

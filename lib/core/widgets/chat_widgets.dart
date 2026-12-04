@@ -48,11 +48,6 @@ class EmptyChatPlaceholder extends StatelessWidget {
           title: "경험을 카드로 정리해 보세요",
           message: "왼쪽 폼에 경험을 나누어 적고, 필요한 자료는 채팅창에 붙여 넣거나 파일로 첨부할 수 있습니다.",
         ),
-        AssistantMode.portfolio => (
-          icon: Icons.layers_outlined,
-          title: "포트폴리오 개요를 함께 잡습니다",
-          message: "한 줄 포지셔닝과 목차·섹션 불릿만 정리합니다. 시각 레이아웃은 다루지 않습니다.",
-        ),
         AssistantMode.interview => (
           icon: Icons.record_voice_over_outlined,
           title: "면접 답변을 함께 다듬습니다",

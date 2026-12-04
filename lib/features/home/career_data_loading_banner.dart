@@ -12,20 +12,19 @@ class CareerDataLoadingBanner extends ConsumerWidget {
     if (!careerDataLoadingBannerVisible(
       experiences: ref.watch(experiencesProvider),
       specs: ref.watch(specItemsProvider),
-      portfolio: ref.watch(portfolioProjectsProvider),
       applications: ref.watch(applicationRecordsProvider),
       interview: ref.watch(interviewAnswersProvider),
     )) {
       return const SizedBox.shrink();
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Material(
         color: AppColors.experienceTint,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               SizedBox(
@@ -55,20 +54,17 @@ class CareerDataLoadingBanner extends ConsumerWidget {
 bool careerDataLoadingBannerVisible({
   required AsyncValue<dynamic> experiences,
   required AsyncValue<dynamic> specs,
-  required AsyncValue<dynamic> portfolio,
   required AsyncValue<dynamic> applications,
   required AsyncValue<dynamic> interview,
 }) {
   if (_hasError(experiences) ||
       _hasError(specs) ||
-      _hasError(portfolio) ||
       _hasError(applications) ||
       _hasError(interview)) {
     return false;
   }
   return experiences.isLoading ||
       specs.isLoading ||
-      portfolio.isLoading ||
       applications.isLoading ||
       interview.isLoading;
 }

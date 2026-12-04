@@ -100,23 +100,6 @@ class CoachQuestionKind {
                   '글자 수 목표: ${q.charHint}',
             ),
         ];
-      case AssistantMode.portfolio:
-        return const [
-          freeform,
-          CoachQuestionKind(
-            id: 'outline',
-            label: '개요 보완',
-            hint: '포지셔닝·목차·섹션 불릿만 다룹니다.',
-            promptTemplate:
-                '한 줄 포지셔닝과 목차·섹션 불릿만으로 포트폴리오 개요를 보완해 주세요. 시각 레이아웃은 다루지 마세요.',
-          ),
-          CoachQuestionKind(
-            id: 'bullets',
-            label: '섹션 불릿',
-            hint: '경험 기준 섹션별 불릿만 제안합니다.',
-            promptTemplate: '선택한 경험 기준으로 섹션별 불릿만 제안해 주세요.',
-          ),
-        ];
       case AssistantMode.interview:
         return const [
           freeform,

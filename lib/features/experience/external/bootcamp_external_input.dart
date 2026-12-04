@@ -1,6 +1,7 @@
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/external/external_experience_factory.dart';
@@ -10,7 +11,7 @@ import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// 부트캠프 전용 입력 화면.
+/// 교육이수(부트캠프) 전용 입력 화면 (고용 페이지형).
 class BootcampExternalInputPanel extends StatefulWidget {
   const BootcampExternalInputPanel({
     super.key,
@@ -39,6 +40,7 @@ class _BootcampExternalInputPanelState
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
+  String _completion = '수료';
   DateTime? _start;
   DateTime? _end;
 
@@ -58,6 +60,12 @@ class _BootcampExternalInputPanelState
     super.dispose();
   }
 
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String line = '이수상태: $_completion';
+    return base.isEmpty ? line : '$line\n$base';
+  }
+
   @override
   Widget build(BuildContext context) {
     final StarFieldHints hints =
@@ -69,7 +77,7 @@ class _BootcampExternalInputPanelState
       onQueueExperience: widget.onQueueExperience,
       validate: () {
         if (_program.text.trim().isEmpty) {
-          return '부트캠프·프로그램명을 입력해 주세요.';
+          return '과정명을 입력해 주세요.';
         }
         return null;
       },
@@ -80,7 +88,7 @@ class _BootcampExternalInputPanelState
         techStackRaw: _tech.text,
         start: _start,
         end: _end,
-        situation: _situation.text,
+        situation: _composedSituation,
         task: _task.text,
         action: _action.text,
         result: _result.text,
@@ -92,15 +100,15 @@ class _BootcampExternalInputPanelState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '교육이수',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: _program,
                   decoration: externalFieldDecoration(
-                    label: '부트캠프·프로그램명',
-                    hint: '예: 웹 풀스택 과정',
+                    label: '과정명',
+                    hint: '과정명을 입력해 주세요',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -109,7 +117,7 @@ class _BootcampExternalInputPanelState
                     TextField(
                       controller: _operator,
                       decoration: externalFieldDecoration(
-                        label: '운영 기관 (선택)',
+                        label: '운영 기관',
                         hint: '예: OO코딩스쿨',
                       ),
                     ),
@@ -117,31 +125,56 @@ class _BootcampExternalInputPanelState
                       controller: _track,
                       decoration: externalFieldDecoration(
                         label: '트랙·역할',
-                        hint: '예: 풀스택 과정, 팀 리드',
+                        hint: '예: 풀스택',
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '이수상태',
+                  options: const ['수료', '수료예정', '중퇴', '수강중'],
+                  value: _completion,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _completion = v),
                 ),
               ],
             ),
           ),
           ExperienceFormSection(
             title: '기간',
-            child: PeriodRangeFields(
-              start: _start,
-              end: _end,
-              enabled: widget.enabled,
-              sectionLabel: '',
-              onStartChanged: (DateTime? d) => setState(() => _start = d),
-              onEndChanged: (DateTime? d) => setState(() => _end = d),
-              onClear: () => setState(() {
-                _start = null;
-                _end = null;
-              }),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PeriodRangeFields(
+                  start: _start,
+                  end: _end,
+                  enabled: widget.enabled,
+                  sectionLabel: '',
+                  startLabel: '시작',
+                  endLabel: '종료',
+                  onStartChanged: (DateTime? d) => setState(() => _start = d),
+                  onEndChanged: (DateTime? d) => setState(() => _end = d),
+                  onClear: () => setState(() {
+                    _start = null;
+                    _end = null;
+                  }),
+                ),
+                const SizedBox(height: 8),
+                PeriodShortcutChips(
+                  start: _start,
+                  enabled: widget.enabled,
+                  shortcuts: const [
+                    PeriodShortcut.oneSemester,
+                    PeriodShortcut.oneYear,
+                  ],
+                  onApplyEnd: (DateTime end) => setState(() => _end = end),
+                ),
+              ],
             ),
           ),
           ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '상세 내용 (STAR)',
             child: ExternalStarFields(
               situation: _situation,
               task: _task,

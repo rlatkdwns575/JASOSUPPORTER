@@ -4,13 +4,14 @@ import 'package:chatgptmini/features/experience/campus/campus_input_shell.dart';
 import 'package:chatgptmini/features/experience/campus/campus_star_fields.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// 동아리 전용 입력 화면.
+/// 학내외활동(동아리) 전용 입력 화면 (고용 페이지형).
 class ClubCampusInputPanel extends StatefulWidget {
   const ClubCampusInputPanel({
     super.key,
@@ -37,6 +38,8 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
+  String _activityScope = '교내';
+  String _status = '활동중';
   DateTime? _start;
   DateTime? _end;
 
@@ -56,6 +59,12 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
     super.dispose();
   }
 
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String line = '범위: $_activityScope · 상태: $_status';
+    return base.isEmpty ? line : '$line\n$base';
+  }
+
   @override
   Widget build(BuildContext context) {
     final StarFieldHints hints =
@@ -67,7 +76,7 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
       onQueueExperience: widget.onQueueExperience,
       validate: () {
         if (_name.text.trim().isEmpty) {
-          return '동아리 이름을 입력해 주세요.';
+          return '활동명을 입력해 주세요.';
         }
         return null;
       },
@@ -77,8 +86,8 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
         role: _role.text,
         scale: _scale.text,
         start: _start,
-        end: _end,
-        situation: _situation.text,
+        end: _status == '활동중' ? null : _end,
+        situation: _composedSituation,
         task: _task.text,
         action: _action.text,
         result: _result.text,
@@ -90,15 +99,23 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '학내외활동',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                ExperienceSegmentedControl(
+                  label: '범위',
+                  options: const ['교내', '교외'],
+                  value: _activityScope,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _activityScope = v),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _name,
                   decoration: campusFieldDecoration(
-                    label: '동아리 이름',
-                    hint: '예: OO동아리, 데이터분석학회',
+                    label: '활동·동아리명',
+                    hint: '활동명을 입력해 주세요',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -107,15 +124,15 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
                     TextField(
                       controller: _affiliation,
                       decoration: campusFieldDecoration(
-                        label: '소속 대학·단과 (선택)',
-                        hint: '예: OO대학교 공과대학',
+                        label: '소속',
+                        hint: '예: OO대학교',
                       ),
                     ),
                     TextField(
                       controller: _role,
                       decoration: campusFieldDecoration(
-                        label: '역할 · 참여 형태',
-                        hint: '예: 회장, 기획팀장, 멤버',
+                        label: '역할',
+                        hint: '예: 회장, 멤버',
                       ),
                     ),
                   ],
@@ -124,9 +141,22 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
                 TextField(
                   controller: _scale,
                   decoration: campusFieldDecoration(
-                    label: '활동·팀 규모 (선택)',
-                    hint: '예: 회원 30명, 기획팀 4명',
+                    label: '규모 (선택)',
+                    hint: '예: 20명, 교내 연합',
                   ),
+                ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '활동상태',
+                  options: const ['활동중', '종료'],
+                  value: _status,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() {
+                    _status = v;
+                    if (v == '활동중') {
+                      _end = null;
+                    }
+                  }),
                 ),
               ],
             ),
@@ -138,8 +168,12 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
               end: _end,
               enabled: widget.enabled,
               sectionLabel: '',
+              startLabel: '시작',
+              endLabel: _status == '종료' ? '종료' : '종료(선택)',
               onStartChanged: (DateTime? d) => setState(() => _start = d),
-              onEndChanged: (DateTime? d) => setState(() => _end = d),
+              onEndChanged: _status == '종료'
+                  ? (DateTime? d) => setState(() => _end = d)
+                  : (_) {},
               onClear: () => setState(() {
                 _start = null;
                 _end = null;
@@ -147,7 +181,7 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
             ),
           ),
           ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '상세 내용 (STAR)',
             child: CampusStarFields(
               situation: _situation,
               task: _task,

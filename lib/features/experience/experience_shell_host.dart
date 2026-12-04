@@ -24,7 +24,6 @@ class ExperienceShellHost extends ConsumerWidget {
     required this.onApplyResult,
     required this.onSnack,
     this.onInterviewFromExperience,
-    this.onPortfolioOutline,
   });
 
   final bool enabled;
@@ -33,7 +32,6 @@ class ExperienceShellHost extends ConsumerWidget {
   final void Function(ShellActionResult result) onApplyResult;
   final ValueChanged<String> onSnack;
   final ValueChanged<Experience>? onInterviewFromExperience;
-  final ValueChanged<Experience>? onPortfolioOutline;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -85,7 +83,6 @@ class ExperienceShellHost extends ConsumerWidget {
         onSnack("'${experience.title}'을(를) Q1 경험 선택에 넣었습니다.");
       },
       onInterviewFromExperience: onInterviewFromExperience,
-      onPortfolioOutline: onPortfolioOutline,
     );
   }
 }

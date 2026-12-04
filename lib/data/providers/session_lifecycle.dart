@@ -14,7 +14,6 @@ void refreshUserSessionData(Ref ref) {
   ref.invalidate(backendHealthProvider);
   ref.invalidate(experiencesProvider);
   ref.invalidate(specItemsProvider);
-  ref.invalidate(portfolioProjectsProvider);
   ref.invalidate(applicationRecordsProvider);
   ref.invalidate(interviewAnswersProvider);
   ref.invalidate(essayVersionCountsProvider);

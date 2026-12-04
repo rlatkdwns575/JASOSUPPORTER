@@ -1,6 +1,7 @@
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/global/global_experience_factory.dart';
@@ -10,7 +11,7 @@ import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// 어학연수 전용 입력 화면.
+/// 어학연수 전용 입력 화면 (고용 페이지형).
 class LanguageTrainingGlobalInputPanel extends StatefulWidget {
   const LanguageTrainingGlobalInputPanel({
     super.key,
@@ -39,8 +40,16 @@ class _LanguageTrainingGlobalInputPanelState
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
+  String _intensity = '일반';
+  String _status = '연수중';
   DateTime? _start;
   DateTime? _end;
+
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String line = '과정강도: $_intensity · 상태: $_status';
+    return base.isEmpty ? line : '$line\n$base';
+  }
 
   @override
   void dispose() {
@@ -76,11 +85,13 @@ class _LanguageTrainingGlobalInputPanelState
       buildExperience: () => GlobalExperienceFactory.languageTraining(
         place: _place.text,
         institute: _institute.text,
-        course: _course.text,
+        course: _course.text.trim().isEmpty
+            ? _intensity
+            : '$_intensity · ${_course.text.trim()}',
         language: _language.text,
         start: _start,
-        end: _end,
-        situation: _situation.text,
+        end: _status == '연수중' ? null : _end,
+        situation: _composedSituation,
         task: _task.text,
         action: _action.text,
         result: _result.text,
@@ -92,10 +103,18 @@ class _LanguageTrainingGlobalInputPanelState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '어학연수',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                ExperienceSegmentedControl(
+                  label: '과정 강도',
+                  options: const ['일반', '집중', '단기'],
+                  value: _intensity,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _intensity = v),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _place,
                   decoration: globalFieldDecoration(
@@ -117,7 +136,7 @@ class _LanguageTrainingGlobalInputPanelState
                       controller: _course,
                       decoration: globalFieldDecoration(
                         label: '과정·레벨',
-                        hint: '예: Intensive, Intermediate',
+                        hint: '예: Intermediate',
                       ),
                     ),
                   ],
@@ -130,6 +149,19 @@ class _LanguageTrainingGlobalInputPanelState
                     hint: '예: 영어, 일본어',
                   ),
                 ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '연수상태',
+                  options: const ['연수중', '종료'],
+                  value: _status,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() {
+                    _status = v;
+                    if (v == '연수중') {
+                      _end = null;
+                    }
+                  }),
+                ),
               ],
             ),
           ),
@@ -140,8 +172,12 @@ class _LanguageTrainingGlobalInputPanelState
               end: _end,
               enabled: widget.enabled,
               sectionLabel: '',
+              startLabel: '시작',
+              endLabel: _status == '종료' ? '종료' : '종료(선택)',
               onStartChanged: (DateTime? d) => setState(() => _start = d),
-              onEndChanged: (DateTime? d) => setState(() => _end = d),
+              onEndChanged: _status == '종료'
+                  ? (DateTime? d) => setState(() => _end = d)
+                  : (_) {},
               onClear: () => setState(() {
                 _start = null;
                 _end = null;
@@ -149,7 +185,7 @@ class _LanguageTrainingGlobalInputPanelState
             ),
           ),
           ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '상세 내용 (STAR)',
             child: GlobalStarFields(
               situation: _situation,
               task: _task,

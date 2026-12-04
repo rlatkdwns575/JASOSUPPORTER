@@ -1,5 +1,3 @@
-import 'dart:collection';
-
 import 'package:chatgptmini/app/app_main_workspace.dart';
 import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/app/app_section.dart';
@@ -29,6 +27,7 @@ import 'package:chatgptmini/domain/models/chat_models.dart';
 import 'package:chatgptmini/domain/models/coach_question_kind.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/domain/models/spec_item.dart';
+import 'package:chatgptmini/features/application_tracker/application_shell_host.dart';
 import 'package:chatgptmini/features/chat/chat_action_controller.dart';
 import 'package:chatgptmini/features/chat/chat_flow_controller.dart';
 import 'package:chatgptmini/features/chat/chat_save_executor.dart';
@@ -47,9 +46,6 @@ import 'package:chatgptmini/features/interview/interview_workspace_controller.da
 import 'package:chatgptmini/features/master_resume/master_essay_prompt_planner.dart';
 import 'package:chatgptmini/features/master_resume/master_resume_shell_host.dart';
 import 'package:chatgptmini/features/master_resume/master_resume_workspace_controller.dart';
-import 'package:chatgptmini/features/portfolio/portfolio_from_experience_dialog.dart';
-import 'package:chatgptmini/features/portfolio/portfolio_outline_dialogs.dart';
-import 'package:chatgptmini/features/portfolio/portfolio_shell_host.dart';
 import 'package:chatgptmini/data/services/prompt_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -97,9 +93,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
 
   List<SpecItem> get _savedSpecs =>
       ref.watch(specItemsProvider).value ?? const <SpecItem>[];
-
-  List<PortfolioProject> get _portfolioProjects =>
-      ref.watch(portfolioProjectsProvider).value ?? const <PortfolioProject>[];
 
   List<ApplicationRecord> get _applicationRecords =>
       ref.watch(applicationRecordsProvider).value ?? const <ApplicationRecord>[];
@@ -173,10 +166,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
           return count == 0 ? '경험 미선택' : '선택 경험 $count개';
         }(),
       AssistantMode.experienceSpec => null,
-      AssistantMode.portfolio => () {
-          final int count = _portfolioLinkedExperienceIds.length;
-          return count == 0 ? '연결 경험 없음' : '연결 경험 $count개';
-        }(),
     };
   }
 
@@ -186,25 +175,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       AssistantMode.interview => _interviewSelectedExperienceIdList,
       AssistantMode.masterResume => _masterSelectedExperienceIdList,
       AssistantMode.experienceSpec => const <String>[],
-      AssistantMode.portfolio => _portfolioLinkedExperienceIds,
     };
-  }
-
-  List<String> get _portfolioLinkedExperienceIds {
-    final String location = widget.location;
-    if (location.startsWith('${AppRoutes.portfolio}/preview/')) {
-      final String id = location.split('/').last;
-      for (final PortfolioProject project in _portfolioProjects) {
-        if (project.id == id) {
-          return project.linkedExperienceIds.toList(growable: false);
-        }
-      }
-    }
-    final LinkedHashSet<String> ids = LinkedHashSet<String>();
-    for (final PortfolioProject project in _portfolioProjects) {
-      ids.addAll(project.linkedExperienceIds);
-    }
-    return ids.toList(growable: false);
   }
 
   CareerDraftState get _careerDraft => ref.watch(careerDraftProvider);
@@ -290,24 +261,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
     }
     if (result.hasSnack) {
       _snack(result.snack!);
-    }
-    final PortfolioProject? edit = result.editPortfolio;
-    if (edit != null && mounted) {
-      await PortfolioOutlineDialogs.showEdit(
-        context: context,
-        project: edit,
-        availableExperiences: _savedExperiences,
-        onSave: (PortfolioProject next) async {
-          final ShellActionResult result =
-              await _careerActions.savePortfolioProject(next);
-          if (result.hasSnack) {
-            _snack(result.snack!);
-          }
-          if (result.isError) {
-            throw StateError(result.snack ?? '포트폴리오 개요 저장 실패');
-          }
-        },
-      );
     }
   }
 
@@ -490,17 +443,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
     }
   }
 
-  Future<void> _createPortfolioProjectFromExperience(Experience experience) async {
-    final bool confirmed = await PortfolioFromExperienceDialog.confirm(
-      context: context,
-      experience: experience,
-    );
-    if (!confirmed || !mounted) {
-      return;
-    }
-    _applyResult(await _careerActions.createPortfolioFromExperience(experience));
-  }
-
   Future<void> _startAssistantStream(ChatTurn turn) {
     return _chatStream.run(
       mode: _mode,
@@ -628,9 +570,12 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       location: widget.location,
       header: _buildWorkspaceHeader(context),
       mainWorkspace: _buildMainWorkspace(context),
+      applicationsWorkspace: ApplicationShellHost(
+        enabled: !isGenerating,
+        onApplyResult: _applyResult,
+      ),
       experiences: _savedExperiences,
       specCount: _savedSpecs.length,
-      portfolioProjects: _portfolioProjects,
       applicationRecords: _applicationRecords,
       savedEssayVersionCount:
           _essayVersionCounts.values.fold<int>(0, (int sum, int c) => sum + c),
@@ -642,12 +587,9 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       onNavigate: (String path) => context.go(path),
       onAddExperience: () => context.go(AppRoutes.experience),
       onExportExperiences: _exportSavedExperiences,
-      onOpenCategory: (ExperienceCategory category) {
-        context.go(AppRoutes.experienceFormCategory(category.queryValue));
-        _snack('${category.title} 유형을 고르세요.');
-      },
       onOpenExperience: (Experience experience) =>
           context.go(AppRoutes.experienceDetail(experience.id)),
+      onOpenHubItem: _openExperienceHubItem,
       onConfirmSave: _confirmPendingCareerData,
       onGoExperienceList: () => context.go(AppRoutes.experience),
       onApplyEssay: _applyLastSavedToEssay,
@@ -659,12 +601,30 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
         _interviewSelection.replaceWith([experience.id]);
         context.go(AppRoutes.interview);
       },
-      onPortfolioOutline: _createPortfolioProjectFromExperience,
       onBackFromDetail: () => context.go(AppRoutes.experience),
       onBackFromConfirm: () => context.go(_experienceFormReturnPath()),
       onEditPendingExperience: _editPendingExperienceCard,
       onEditPendingSpec: _editPendingSpecItem,
     );
+  }
+
+  void _openExperienceHubItem(String hubKey) {
+    for (final ExperienceSubtype subtype in ExperienceSubtype.values) {
+      if (subtype.queryValue == hubKey) {
+        context.go(
+          AppRoutes.experienceFormSubtype(
+            subtype.category.queryValue,
+            subtype.queryValue,
+          ),
+        );
+        return;
+      }
+    }
+    final ExperienceCategory? category =
+        ExperienceCategoryCopy.fromQuery(hubKey);
+    if (category != null) {
+      context.go(AppRoutes.experienceFormCategory(category.queryValue));
+    }
   }
 
   Widget _buildWorkspaceHeader(BuildContext context) {
@@ -693,7 +653,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
           _interviewSelection.replaceWith([experience.id]);
           context.go(AppRoutes.interview);
         },
-        onPortfolioOutline: _createPortfolioProjectFromExperience,
       ),
       masterResume: MasterResumeShellHost(
         workspace: _masterWorkspace,
@@ -709,14 +668,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
         onApplyResult: _applyResult,
         onSnack: _snack,
       ),
-      portfolio: PortfolioShellHost(
-        location: widget.location,
-        section: _section,
-        enabled: !isGenerating,
-        onSendPrompt: _sendProgrammatic,
-        onApplyResult: _applyResult,
-        onSnack: _snack,
-      ),
     );
   }
 
@@ -726,7 +677,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       text: text,
       currentLocation: widget.location,
       masterTabIndex: _masterWorkspace.currentTabIndex,
-      portfolioLinkedExperienceIds: _portfolioLinkedExperienceIds,
       availableExperiences: _savedExperiences,
     );
     if (plan.isEmpty) {
@@ -760,22 +710,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
           ref.read(careerDraftProvider.notifier).setExperienceDraft(
                 plan.experienceDraft!,
               );
-        }
-      case ChatApplyTarget.portfolioOutline:
-        if (plan.portfolioProject != null) {
-          final PortfolioProject project = plan.portfolioProject!;
-          await ref.read(portfolioProjectsProvider.notifier).save(project);
-          if (!mounted) {
-            return;
-          }
-          await PortfolioOutlineDialogs.showEdit(
-            context: context,
-            project: project,
-            availableExperiences: _savedExperiences,
-            onSave: (PortfolioProject next) async {
-              await ref.read(portfolioProjectsProvider.notifier).save(next);
-            },
-          );
         }
       case ChatApplyTarget.chatInput:
         setState(() {
@@ -815,7 +749,6 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       text: text,
       interviewSourceExperienceIds: _interviewSelectedExperienceIdList,
       masterTabIndex: _masterWorkspace.currentTabIndex,
-      portfolioLinkedExperienceIds: _portfolioLinkedExperienceIds,
     );
     _applyResult(
       await _chatSaveExecutor.execute(

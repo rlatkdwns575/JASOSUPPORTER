@@ -6,17 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('ShellActionResult marks error results', () {
     const ShellActionResult result = ShellActionResult(
-      snack: '포트폴리오 개요 저장 실패: 요청에 실패했습니다.',
+      snack: '지원 기록 저장 실패: 요청에 실패했습니다.',
       isError: true,
     );
     expect(result.isError, isTrue);
     expect(result.hasSnack, isTrue);
   });
 
-  test('actionErrorMessage formats portfolio save failures', () {
+  test('actionErrorMessage formats save failures', () {
     expect(
-      actionErrorMessage('포트폴리오 개요 저장 실패', ApiException(503, '{"detail":"busy"}')),
-      contains('포트폴리오 개요 저장 실패'),
+      actionErrorMessage('지원 기록 저장 실패', ApiException(503, '{"detail":"busy"}')),
+      contains('지원 기록 저장 실패'),
     );
   });
 }

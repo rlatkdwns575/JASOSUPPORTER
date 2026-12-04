@@ -6,7 +6,6 @@ void main() {
   test('coachActionLabelsFor covers all modes', () {
     expect(coachActionLabelsFor(AssistantMode.experienceSpec).save, contains('경험'));
     expect(coachActionLabelsFor(AssistantMode.masterResume).apply, contains('초안'));
-    expect(coachActionLabelsFor(AssistantMode.portfolio).save, contains('개요'));
     expect(coachActionLabelsFor(AssistantMode.interview).apply, contains('답변'));
   });
 

@@ -67,13 +67,7 @@ final GoRouter appRouter = GoRouter(
         ),
         GoRoute(
           path: '/portfolio',
-          builder: (BuildContext context, GoRouterState state) => const SizedBox.shrink(),
-          routes: [
-            GoRoute(
-              path: 'preview/:id',
-              builder: (BuildContext context, GoRouterState state) => const SizedBox.shrink(),
-            ),
-          ],
+          redirect: (BuildContext context, GoRouterState state) => '/experience',
         ),
         GoRoute(
           path: '/interview',

@@ -1,7 +1,7 @@
 import 'package:chatgptmini/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// 경험·스펙 입력 필드 공통 스타일.
+/// 경험·스펙 입력 필드 공통 스타일 (고용 페이지형 soft fill).
 InputDecoration experienceFieldDecoration({
   required String label,
   String? hint,
@@ -11,25 +11,26 @@ InputDecoration experienceFieldDecoration({
     hintText: hint,
     floatingLabelBehavior: FloatingLabelBehavior.auto,
     filled: true,
-    fillColor: AppColors.surface,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    fillColor: AppColors.surfaceContainerLow,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.sm),
+      borderSide: BorderSide.none,
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.sm),
-      borderSide: const BorderSide(color: AppColors.outlineVariant),
+      borderSide: BorderSide.none,
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.sm),
-      borderSide: const BorderSide(color: AppColors.experience, width: 1.4),
+      borderSide: const BorderSide(color: AppColors.onSurface, width: 1.2),
     ),
     hintStyle: const TextStyle(
-      fontSize: 13.5,
+      fontSize: 13,
       color: AppColors.onSurfaceVariant,
     ),
     labelStyle: const TextStyle(
-      fontSize: 13.5,
+      fontSize: 13,
       fontWeight: FontWeight.w600,
       color: AppColors.onSurfaceVariant,
     ),

@@ -4,13 +4,14 @@ import 'package:chatgptmini/features/experience/contest/contest_input_shell.dart
 import 'package:chatgptmini/features/experience/contest/contest_star_fields.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// 공모전 전용 입력 화면.
+/// 공모전 전용 입력 화면 (고용 페이지형).
 class ContestEntryContestInputPanel extends StatefulWidget {
   const ContestEntryContestInputPanel({
     super.key,
@@ -30,7 +31,6 @@ class _ContestEntryContestInputPanelState
     extends State<ContestEntryContestInputPanel> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _organizer = TextEditingController();
-  final TextEditingController _participation = TextEditingController();
   final TextEditingController _role = TextEditingController();
   final TextEditingController _outcome = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
@@ -40,6 +40,8 @@ class _ContestEntryContestInputPanelState
   final TextEditingController _result = TextEditingController();
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
+  String _participation = '팀';
+  String _stage = '제출';
   DateTime? _start;
   DateTime? _end;
 
@@ -47,7 +49,6 @@ class _ContestEntryContestInputPanelState
   void dispose() {
     _name.dispose();
     _organizer.dispose();
-    _participation.dispose();
     _role.dispose();
     _outcome.dispose();
     _evidenceLinks.dispose();
@@ -58,6 +59,12 @@ class _ContestEntryContestInputPanelState
     _learned.dispose();
     _competencyTags.dispose();
     super.dispose();
+  }
+
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String line = '참가: $_participation · 단계: $_stage';
+    return base.isEmpty ? line : '$line\n$base';
   }
 
   @override
@@ -78,13 +85,13 @@ class _ContestEntryContestInputPanelState
       buildExperience: () => ContestExperienceFactory.contestEntry(
         contestName: _name.text,
         organizer: _organizer.text,
-        participation: _participation.text,
+        participation: _participation,
         role: _role.text,
-        outcome: _outcome.text,
+        outcome: _outcome.text.trim().isEmpty ? _stage : _outcome.text,
         evidenceRaw: _evidenceLinks.text,
         start: _start,
         end: _end,
-        situation: _situation.text,
+        situation: _composedSituation,
         task: _task.text,
         action: _action.text,
         result: _result.text,
@@ -95,7 +102,7 @@ class _ContestEntryContestInputPanelState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '공모전',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -107,23 +114,28 @@ class _ContestEntryContestInputPanelState
                   ),
                 ),
                 const SizedBox(height: 10),
-                ExperienceFormRow(
-                  children: [
-                    TextField(
-                      controller: _organizer,
-                      decoration: contestFieldDecoration(
-                        label: '주최·주관 (선택)',
-                        hint: '예: OO재단',
-                      ),
-                    ),
-                    TextField(
-                      controller: _participation,
-                      decoration: contestFieldDecoration(
-                        label: '참가 형태',
-                        hint: '예: 팀, 개인',
-                      ),
-                    ),
-                  ],
+                TextField(
+                  controller: _organizer,
+                  decoration: contestFieldDecoration(
+                    label: '주최·주관 (선택)',
+                    hint: '예: OO재단',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '참가 형태',
+                  options: const ['팀', '개인'],
+                  value: _participation,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _participation = v),
+                ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '진행 단계',
+                  options: const ['준비', '제출', '본선', '결과'],
+                  value: _stage,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _stage = v),
                 ),
                 const SizedBox(height: 10),
                 ExperienceFormRow(
@@ -139,7 +151,7 @@ class _ContestEntryContestInputPanelState
                       controller: _outcome,
                       decoration: contestFieldDecoration(
                         label: '결과 (선택)',
-                        hint: '예: 본선, 미수상, 장려상',
+                        hint: '예: 장려상, 미수상',
                       ),
                     ),
                   ],
@@ -154,6 +166,8 @@ class _ContestEntryContestInputPanelState
               end: _end,
               enabled: widget.enabled,
               sectionLabel: '',
+              startLabel: '시작',
+              endLabel: '종료',
               onStartChanged: (DateTime? d) => setState(() => _start = d),
               onEndChanged: (DateTime? d) => setState(() => _end = d),
               onClear: () => setState(() {
@@ -163,7 +177,7 @@ class _ContestEntryContestInputPanelState
             ),
           ),
           ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '상세 내용 (STAR)',
             child: ContestStarFields(
               situation: _situation,
               task: _task,

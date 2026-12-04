@@ -6,7 +6,6 @@ import 'package:chatgptmini/features/chat/chat_flow_controller.dart';
 import 'package:chatgptmini/features/experience/experience_prompt_planner.dart';
 import 'package:chatgptmini/features/interview/interview_prompt_planner.dart';
 import 'package:chatgptmini/features/master_resume/master_essay_prompt_planner.dart';
-import 'package:chatgptmini/features/portfolio/portfolio_prompt_planner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 서버 통신용 AI 서비스. 화면에서는 직접 생성하지 않는다.
@@ -42,9 +41,4 @@ final experiencePromptPlannerProvider = Provider<ExperiencePromptPlanner>((Ref r
 /// 면접 대비 AI 프롬프트 계획.
 final interviewPromptPlannerProvider = Provider<InterviewPromptPlanner>((Ref ref) {
   return const InterviewPromptPlanner();
-});
-
-/// 포트폴리오 개요 AI 프롬프트 계획.
-final portfolioPromptPlannerProvider = Provider<PortfolioPromptPlanner>((Ref ref) {
-  return const PortfolioPromptPlanner();
 });

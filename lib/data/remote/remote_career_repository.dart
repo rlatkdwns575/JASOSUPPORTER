@@ -13,7 +13,6 @@ class RemoteCareerRepository
         ExperienceRepository,
         SpecItemRepository,
         MasterEssayRepository,
-        PortfolioProjectRepository,
         ApplicationRecordRepository,
         InterviewAnswerRepository {
   RemoteCareerRepository({ApiClient? apiClient}) : _api = apiClient ?? ApiClient();
@@ -113,23 +112,6 @@ class RemoteCareerRepository
   @override
   Future<void> deleteEssayVersion(String id) async {
     await _api.delete('/essay-versions/$id');
-  }
-
-  // --- Portfolio projects ---
-  @override
-  Future<List<PortfolioProject>> listPortfolioProjects() async {
-    final Object? raw = await _api.getJson('/portfolio-projects');
-    return _asList(raw).map(PortfolioProject.fromJson).toList(growable: false);
-  }
-
-  @override
-  Future<void> savePortfolioProject(PortfolioProject project) async {
-    await _api.postJson('/portfolio-projects', project.toJson());
-  }
-
-  @override
-  Future<void> deletePortfolioProject(String id) async {
-    await _api.delete('/portfolio-projects/$id');
   }
 
   // --- Application records ---

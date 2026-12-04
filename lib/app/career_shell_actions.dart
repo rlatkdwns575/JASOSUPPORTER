@@ -8,10 +8,9 @@ import 'package:chatgptmini/domain/models/career_artifacts.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/domain/models/spec_item.dart';
 import 'package:chatgptmini/features/experience/experience_copy_factory.dart';
-import 'package:chatgptmini/features/portfolio/portfolio_project_factory.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 셸에서 쓰는 경험·포트폴리오·지원·초안 저장 액션.
+/// 셸에서 쓰는 경험·지원·초안 저장 액션.
 ///
 /// UI(snack/다이얼로그)는 호출부 책임이다.
 class CareerShellActions {
@@ -78,48 +77,6 @@ class CareerShellActions {
       return const ShellActionResult(navigateTo: AppRoutes.experienceComplete);
     } catch (e) {
       return ShellActionResult(snack: actionErrorMessage('경험 카드 저장 실패', e));
-    }
-  }
-
-  Future<ShellActionResult> createPortfolioFromExperience(Experience experience) async {
-    try {
-      final PortfolioProject project =
-          PortfolioProjectFactory.fromExperience(experience);
-      await ref.read(portfolioProjectsProvider.notifier).save(project);
-      return ShellActionResult(
-        snack: '포트폴리오 개요를 저장했습니다.',
-        navigateTo: AppRoutes.portfolio,
-        editPortfolio: project,
-      );
-    } catch (e) {
-      return ShellActionResult(
-        snack: actionErrorMessage('포트폴리오 개요 저장 실패', e),
-        isError: true,
-      );
-    }
-  }
-
-  Future<ShellActionResult> deletePortfolioProject(String id) async {
-    try {
-      await ref.read(portfolioProjectsProvider.notifier).delete(id);
-      return const ShellActionResult(snack: '포트폴리오 프로젝트를 삭제했습니다.');
-    } catch (e) {
-      return ShellActionResult(
-        snack: actionErrorMessage('포트폴리오 프로젝트 삭제 실패', e),
-        isError: true,
-      );
-    }
-  }
-
-  Future<ShellActionResult> savePortfolioProject(PortfolioProject project) async {
-    try {
-      await ref.read(portfolioProjectsProvider.notifier).save(project);
-      return const ShellActionResult(snack: '포트폴리오 개요를 저장했습니다.');
-    } catch (e) {
-      return ShellActionResult(
-        snack: actionErrorMessage('포트폴리오 개요 저장 실패', e),
-        isError: true,
-      );
     }
   }
 

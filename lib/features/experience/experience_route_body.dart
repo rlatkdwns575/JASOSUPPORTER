@@ -18,8 +18,8 @@ class ExperienceRouteBody extends StatelessWidget {
     required this.pendingSpecs,
     required this.lastSavedCount,
     required this.enabled,
-    required this.onOpenCategory,
     required this.onOpenExperience,
+    required this.onOpenHubItem,
     required this.onConfirmSave,
     required this.onGoExperienceList,
     required this.onApplyEssay,
@@ -28,7 +28,6 @@ class ExperienceRouteBody extends StatelessWidget {
     required this.onEditExperience,
     required this.onUseForEssay,
     required this.onInterviewFromExperience,
-    required this.onPortfolioOutline,
     required this.onBackFromDetail,
     required this.onBackFromConfirm,
     this.onEditPendingExperience,
@@ -44,8 +43,8 @@ class ExperienceRouteBody extends StatelessWidget {
   final List<SpecItem> pendingSpecs;
   final int lastSavedCount;
   final bool enabled;
-  final ValueChanged<ExperienceCategory> onOpenCategory;
   final ValueChanged<Experience> onOpenExperience;
+  final ValueChanged<String> onOpenHubItem;
   final VoidCallback onConfirmSave;
   final VoidCallback onGoExperienceList;
   final VoidCallback onApplyEssay;
@@ -54,7 +53,6 @@ class ExperienceRouteBody extends StatelessWidget {
   final ValueChanged<Experience> onEditExperience;
   final ValueChanged<Experience> onUseForEssay;
   final ValueChanged<Experience> onInterviewFromExperience;
-  final ValueChanged<Experience> onPortfolioOutline;
   final VoidCallback onBackFromDetail;
   final VoidCallback onBackFromConfirm;
   final ValueChanged<Experience>? onEditPendingExperience;
@@ -120,7 +118,6 @@ class ExperienceRouteBody extends StatelessWidget {
                 onEdit: () => onEditExperience(experience),
                 onUseForEssay: () => onUseForEssay(experience),
                 onInterview: () => onInterviewFromExperience(experience),
-                onPortfolioOutline: () => onPortfolioOutline(experience),
                 onBack: onBackFromDetail,
               ),
       );
@@ -132,7 +129,7 @@ class ExperienceRouteBody extends StatelessWidget {
       ExperienceHubPanel(
         experiences: experiences,
         specCount: specCount,
-        onOpenCategory: onOpenCategory,
+        onOpenHubItem: onOpenHubItem,
         onOpenExperience: onOpenExperience,
       ),
     );

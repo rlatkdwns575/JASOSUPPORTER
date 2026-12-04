@@ -19,7 +19,6 @@ class ExperienceLibraryPanel extends StatefulWidget {
     required this.onDuplicate,
     required this.onUseForEssay,
     this.onInterviewFromExperience,
-    this.onPortfolioOutline,
   });
 
   final List<Experience> experiences;
@@ -31,7 +30,6 @@ class ExperienceLibraryPanel extends StatefulWidget {
   final ValueChanged<Experience> onDuplicate;
   final ValueChanged<Experience> onUseForEssay;
   final ValueChanged<Experience>? onInterviewFromExperience;
-  final ValueChanged<Experience>? onPortfolioOutline;
 
   @override
   State<ExperienceLibraryPanel> createState() => _ExperienceLibraryPanelState();
@@ -148,7 +146,6 @@ class _ExperienceLibraryPanelState extends State<ExperienceLibraryPanel> {
                     onDuplicate: widget.onDuplicate,
                     onUseForEssay: widget.onUseForEssay,
                     onInterviewFromExperience: widget.onInterviewFromExperience,
-                    onPortfolioOutline: widget.onPortfolioOutline,
                   );
                 },
               ),
@@ -168,7 +165,6 @@ class _ExperienceLibraryCard extends StatelessWidget {
     required this.onDuplicate,
     required this.onUseForEssay,
     this.onInterviewFromExperience,
-    this.onPortfolioOutline,
   });
 
   final Experience experience;
@@ -178,7 +174,6 @@ class _ExperienceLibraryCard extends StatelessWidget {
   final ValueChanged<Experience> onDuplicate;
   final ValueChanged<Experience> onUseForEssay;
   final ValueChanged<Experience>? onInterviewFromExperience;
-  final ValueChanged<Experience>? onPortfolioOutline;
 
   @override
   Widget build(BuildContext context) {
@@ -290,13 +285,6 @@ class _ExperienceLibraryCard extends StatelessWidget {
                       : null,
                   icon: const Icon(Icons.record_voice_over_outlined, size: 16),
                   label: const Text("면접"),
-                ),
-              if (onPortfolioOutline != null)
-                TextButton.icon(
-                  onPressed:
-                      enabled ? () => onPortfolioOutline!(experience) : null,
-                  icon: const Icon(Icons.layers_outlined, size: 16),
-                  label: const Text("포트폴리오"),
                 ),
               TextButton.icon(
                 onPressed: enabled ? () => onDelete(experience) : null,

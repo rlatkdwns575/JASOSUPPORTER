@@ -7,7 +7,6 @@ abstract final class AppRoutes {
   static const String experienceConfirm = '/experience/confirm';
   static const String experienceComplete = '/experience/complete';
   static const String masterResume = '/master-resume';
-  static const String portfolio = '/portfolio';
   static const String interview = '/interview';
   static const String interviewQuestion = '/interview/question';
   static const String interviewAnswer = '/interview/answer';
@@ -21,8 +20,6 @@ abstract final class AppRoutes {
       '$experienceForm?category=$categoryQuery&subtype=$subtypeQuery';
 
   static String experienceDetail(String id) => '$experience/detail/$id';
-
-  static String portfolioPreview(String id) => '$portfolio/preview/$id';
 
   static String interviewSaved(String id) => '$interview/saved/$id';
 }

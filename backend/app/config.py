@@ -7,6 +7,21 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_JWT_SECRET = "dev-change-me-jaso-supporter"
+# DEPLOY.md: 프로덕션 JWT_SECRET 은 32자+ 랜덤.
+MIN_JWT_SECRET_LENGTH = 32
+# .env.example / railway 템플릿에 자주 남는 플레이스홀더.
+WEAK_JWT_PLACEHOLDERS = frozenset(
+    {
+        DEFAULT_JWT_SECRET,
+        "반드시_긴_랜덤_문자열로_교체",
+        "REPLACE_WITH_LONG_RANDOM_SECRET",
+        "change-me",
+        "changeme",
+        "secret",
+        "jwt-secret",
+        "your-secret-here",
+    }
+)
 
 
 def normalize_database_url(url: str) -> str:
@@ -41,12 +56,13 @@ class Settings(BaseSettings):
     rag_top_k: int = 5
     log_level: str = "INFO"
 
-    jwt_secret: str = "dev-change-me-jaso-supporter"
+    jwt_secret: str = DEFAULT_JWT_SECRET
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24 * 7
     auth_required: bool = False
 
     DEFAULT_JWT_SECRET: ClassVar[str] = DEFAULT_JWT_SECRET
+    MIN_JWT_SECRET_LENGTH: ClassVar[int] = MIN_JWT_SECRET_LENGTH
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -57,12 +73,36 @@ class Settings(BaseSettings):
 
     @property
     def jwt_secret_is_default(self) -> bool:
+        """기본·플레이스홀더·짧은 비밀키면 True. /health jwtSecretConfigured 에 사용."""
         secret = self.jwt_secret.strip()
-        return not secret or secret == DEFAULT_JWT_SECRET or len(secret) < 16
+        if not secret:
+            return True
+        if secret in WEAK_JWT_PLACEHOLDERS:
+            return True
+        if len(secret) < MIN_JWT_SECRET_LENGTH:
+            return True
+        return False
+
+    def assert_secure_auth_config(self) -> None:
+        """AUTH_REQUIRED=true 이면 약한 JWT_SECRET 으로 기동하지 못하게 한다."""
+        if not self.auth_required:
+            return
+        if self.jwt_secret_is_default:
+            raise RuntimeError(
+                "AUTH_REQUIRED=true 인데 JWT_SECRET 이 기본값·플레이스홀더이거나 "
+                f"{MIN_JWT_SECRET_LENGTH}자 미만입니다. "
+                "Railway Variables / backend/.env 에서 긴 랜덤 비밀키로 교체하세요."
+            )
 
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def cors_is_open(self) -> bool:
+        """`*` 또는 비어 있으면 모든 origin 허용."""
+        origins = self.cors_origin_list
+        return not origins or origins == ["*"]
 
     @property
     def ollama_enabled(self) -> bool:

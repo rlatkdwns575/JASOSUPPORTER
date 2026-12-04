@@ -2,9 +2,7 @@ import 'package:chatgptmini/core/theme/app_colors.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// STAR + 배운 점 공통 입력 블록.
-///
-/// 동일 높이 스택 + 글자 배지로 한 블록처럼 보이게 한다.
+/// STAR + 배운 점 짧은 입력 블록 (고용형 밀도).
 class ExperienceStarFields extends StatelessWidget {
   const ExperienceStarFields({
     super.key,
@@ -23,8 +21,8 @@ class ExperienceStarFields extends StatelessWidget {
   final TextEditingController learned;
   final StarFieldHints hints;
 
-  static const int _minLines = 3;
-  static const int _maxLines = 6;
+  static const int _minLines = 2;
+  static const int _maxLines = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -37,28 +35,28 @@ class ExperienceStarFields extends StatelessWidget {
           controller: situation,
           hint: hints.situation,
         ),
-        const Divider(height: 16, thickness: 1, color: AppColors.outlineVariant),
+        const Divider(height: 14, thickness: 1, color: AppColors.outlineVariant),
         _StarRow(
           badge: 'T',
           title: '과제',
           controller: task,
           hint: hints.task,
         ),
-        const Divider(height: 16, thickness: 1, color: AppColors.outlineVariant),
+        const Divider(height: 14, thickness: 1, color: AppColors.outlineVariant),
         _StarRow(
           badge: 'A',
           title: '행동',
           controller: action,
           hint: hints.action,
         ),
-        const Divider(height: 16, thickness: 1, color: AppColors.outlineVariant),
+        const Divider(height: 14, thickness: 1, color: AppColors.outlineVariant),
         _StarRow(
           badge: 'R',
           title: '성과',
           controller: result,
           hint: hints.result,
         ),
-        const Divider(height: 16, thickness: 1, color: AppColors.outlineVariant),
+        const Divider(height: 14, thickness: 1, color: AppColors.outlineVariant),
         _StarRow(
           badge: '배움',
           title: '배운 점',
@@ -118,40 +116,41 @@ class _StarRow extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 13.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: AppColors.onSurface,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         TextField(
           controller: controller,
           minLines: ExperienceStarFields._minLines,
           maxLines: ExperienceStarFields._maxLines,
-          style: const TextStyle(fontSize: 14.5, height: 1.45),
+          style: const TextStyle(fontSize: 14, height: 1.4),
           decoration: InputDecoration(
             hintText: hint,
             floatingLabelBehavior: FloatingLabelBehavior.never,
             filled: true,
-            fillColor: AppColors.surface,
+            fillColor: AppColors.surfaceContainerLow,
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.sm),
+              borderSide: BorderSide.none,
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.sm),
-              borderSide: const BorderSide(color: AppColors.outlineVariant),
+              borderSide: BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.sm),
               borderSide:
-                  const BorderSide(color: AppColors.experience, width: 1.4),
+                  const BorderSide(color: AppColors.onSurface, width: 1.2),
             ),
             hintStyle: const TextStyle(
-              fontSize: 13.5,
+              fontSize: 13,
               color: AppColors.onSurfaceVariant,
             ),
           ),

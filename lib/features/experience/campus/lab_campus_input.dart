@@ -4,13 +4,14 @@ import 'package:chatgptmini/features/experience/campus/campus_input_shell.dart';
 import 'package:chatgptmini/features/experience/campus/campus_star_fields.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
-/// 연구실 전용 입력 화면.
+/// 연구실 전용 입력 화면 (고용 페이지형).
 class LabCampusInputPanel extends StatefulWidget {
   const LabCampusInputPanel({
     super.key,
@@ -28,7 +29,7 @@ class LabCampusInputPanel extends StatefulWidget {
 class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _professor = TextEditingController();
-  final TextEditingController _role = TextEditingController();
+  final TextEditingController _roleDetail = TextEditingController();
   final TextEditingController _topic = TextEditingController();
   final TextEditingController _situation = TextEditingController();
   final TextEditingController _task = TextEditingController();
@@ -37,14 +38,27 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
   final TextEditingController _learned = TextEditingController();
   final TextEditingController _competencyTags = TextEditingController();
   final TextEditingController _evidenceLinks = TextEditingController();
+  String _roleType = '학부연구생';
+  String _status = '참여중';
   DateTime? _start;
   DateTime? _end;
+
+  String get _composedRole {
+    final String detail = _roleDetail.text.trim();
+    return detail.isEmpty ? _roleType : '$_roleType · $detail';
+  }
+
+  String get _composedSituation {
+    final String base = _situation.text.trim();
+    final String line = '참여형태: $_roleType · 상태: $_status';
+    return base.isEmpty ? line : '$line\n$base';
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _professor.dispose();
-    _role.dispose();
+    _roleDetail.dispose();
     _topic.dispose();
     _situation.dispose();
     _task.dispose();
@@ -74,11 +88,11 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
       buildExperience: () => CampusExperienceFactory.lab(
         labName: _name.text,
         professor: _professor.text,
-        role: _role.text,
+        role: _composedRole,
         researchTopic: _topic.text,
         start: _start,
-        end: _end,
-        situation: _situation.text,
+        end: _status == '참여중' ? null : _end,
+        situation: _composedSituation,
         task: _task.text,
         action: _action.text,
         result: _result.text,
@@ -90,10 +104,18 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '연구실',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                ExperienceSegmentedControl(
+                  label: '참여 형태',
+                  options: const ['학부연구생', '대학원생', '인턴', '기타'],
+                  value: _roleType,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _roleType = v),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _name,
                   decoration: campusFieldDecoration(
@@ -112,10 +134,10 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
                       ),
                     ),
                     TextField(
-                      controller: _role,
+                      controller: _roleDetail,
                       decoration: campusFieldDecoration(
-                        label: '역할 · 참여 형태',
-                        hint: '예: 학부연구생, 실험 담당',
+                        label: '담당 (선택)',
+                        hint: '예: 실험·데이터 정리',
                       ),
                     ),
                   ],
@@ -128,6 +150,19 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
                     hint: '예: 추천 시스템, 센서 데이터 분석',
                   ),
                 ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '참여상태',
+                  options: const ['참여중', '종료'],
+                  value: _status,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() {
+                    _status = v;
+                    if (v == '참여중') {
+                      _end = null;
+                    }
+                  }),
+                ),
               ],
             ),
           ),
@@ -138,8 +173,12 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
               end: _end,
               enabled: widget.enabled,
               sectionLabel: '',
+              startLabel: '시작',
+              endLabel: _status == '종료' ? '종료' : '종료(선택)',
               onStartChanged: (DateTime? d) => setState(() => _start = d),
-              onEndChanged: (DateTime? d) => setState(() => _end = d),
+              onEndChanged: _status == '종료'
+                  ? (DateTime? d) => setState(() => _end = d)
+                  : (_) {},
               onClear: () => setState(() {
                 _start = null;
                 _end = null;
@@ -147,7 +186,7 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
             ),
           ),
           ExperienceFormSection(
-            title: '경험 내용 (STAR)',
+            title: '상세 내용 (STAR)',
             child: CampusStarFields(
               situation: _situation,
               task: _task,

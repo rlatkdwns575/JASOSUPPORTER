@@ -1,6 +1,6 @@
 import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/spec/item_factory.dart';
 import 'package:chatgptmini/features/experience/spec/spec_gpa_fields.dart';
@@ -8,7 +8,7 @@ import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
 
-/// 대학원 스펙 전용 입력 화면.
+/// 대학원 스펙 전용 입력 화면 (고용 페이지형).
 class GradSchoolSpecInputPanel extends StatefulWidget {
   const GradSchoolSpecInputPanel({
     super.key,
@@ -27,25 +27,33 @@ class GradSchoolSpecInputPanel extends StatefulWidget {
 class _GradSchoolSpecInputPanelState extends State<GradSchoolSpecInputPanel> {
   final TextEditingController _school = TextEditingController();
   final TextEditingController _major = TextEditingController();
+  final TextEditingController _region = TextEditingController();
   final TextEditingController _research = TextEditingController();
-  final TextEditingController _courses = TextEditingController();
   final TextEditingController _gpaScore = TextEditingController();
   final TextEditingController _gpaOther = TextEditingController();
   String _degree = '석사';
-  String _status = '재학';
+  String _status = '졸업';
+  String _admission = '입학';
+  String _campus = '본교';
   String _gpaFullMark = '4.5';
   DateTime? _start;
   DateTime? _end;
 
-  static const List<String> _degreeOptions = ['석사', '박사', '석·박 통합'];
-  static const List<String> _statusOptions = ['재학', '휴학', '수료', '졸업'];
+  static const List<String> _statusOptions = [
+    '졸업',
+    '졸업예정',
+    '수료',
+    '중퇴',
+    '휴학',
+    '재학',
+  ];
 
   @override
   void dispose() {
     _school.dispose();
     _major.dispose();
+    _region.dispose();
     _research.dispose();
-    _courses.dispose();
     _gpaScore.dispose();
     _gpaOther.dispose();
     super.dispose();
@@ -67,10 +75,10 @@ class _GradSchoolSpecInputPanelState extends State<GradSchoolSpecInputPanel> {
       onQueueSpecs: widget.onQueueSpecs,
       validate: () {
         if (_school.text.trim().isEmpty) {
-          return '대학원(학교)명을 입력해 주세요.';
+          return '학교명을 입력해 주세요.';
         }
         if (_major.text.trim().isEmpty) {
-          return '전공·연구 분야를 입력해 주세요.';
+          return '전공을 입력해 주세요.';
         }
         if (_gpaFullMark == '기타' &&
             _gpaScore.text.trim().isNotEmpty &&
@@ -86,11 +94,12 @@ class _GradSchoolSpecInputPanelState extends State<GradSchoolSpecInputPanel> {
             schoolName: _school.text,
             detail: [
               _degree,
+              _campus,
+              if (_region.text.trim().isNotEmpty) _region.text.trim(),
               _major.text.trim(),
+              _admission,
               if (_research.text.trim().isNotEmpty)
                 '연구 ${_research.text.trim()}',
-              if (_courses.text.trim().isNotEmpty)
-                '수업 ${_courses.text.trim()}',
             ].join(' · '),
             status: _status,
             start: _start,
@@ -107,117 +116,130 @@ class _GradSchoolSpecInputPanelState extends State<GradSchoolSpecInputPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '학위구분',
+            child: ExperienceSegmentedControl(
+              label: '학위구분',
+              requiredMark: true,
+              options: const ['석사', '박사'],
+              value: _degree,
+              enabled: widget.enabled,
+              onChanged: (String v) => setState(() => _degree = v),
+            ),
+          ),
+          ExperienceFormSection(
+            title: '학교정보',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: _school,
                   decoration: specFieldDecoration(
-                    label: '대학원·학교명',
-                    hint: '예: OO대학교 대학원',
+                    label: '학교명',
+                    hint: '학교명을 입력해 주세요',
                   ),
-                ),
-                const SizedBox(height: 10),
-                ExperienceFormRow(
-                  children: [
-                    DropdownButtonFormField<String>(
-                      initialValue: _degree,
-                      decoration: specFieldDecoration(label: '과정'),
-                      items: [
-                        for (final String opt in _degreeOptions)
-                          DropdownMenuItem<String>(
-                            value: opt,
-                            child: Text(opt),
-                          ),
-                      ],
-                      onChanged: widget.enabled
-                          ? (String? v) {
-                              if (v != null) {
-                                setState(() => _degree = v);
-                              }
-                            }
-                          : null,
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: _status,
-                      decoration: specFieldDecoration(label: '상태'),
-                      items: [
-                        for (final String opt in _statusOptions)
-                          DropdownMenuItem<String>(
-                            value: opt,
-                            child: Text(opt),
-                          ),
-                      ],
-                      onChanged: widget.enabled
-                          ? (String? v) {
-                              if (v != null) {
-                                setState(() => _status = v);
-                              }
-                            }
-                          : null,
-                    ),
-                  ],
                 ),
                 const SizedBox(height: 10),
                 TextField(
-                  controller: _major,
+                  controller: _region,
                   decoration: specFieldDecoration(
-                    label: '전공·연구 분야',
-                    hint: '예: 인공지능학과, 데이터사이언스',
+                    label: '학교소재지',
+                    hint: '예: 서울',
                   ),
+                ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '캠퍼스',
+                  options: const ['본교', '분교'],
+                  value: _campus,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _campus = v),
                 ),
               ],
             ),
           ),
           ExperienceFormSection(
-            title: '기간',
-            child: PeriodRangeFields(
-              start: _start,
-              end: _end,
-              enabled: widget.enabled,
-              sectionLabel: '',
-              startLabel: '입학 (yy.mm)',
-              endLabel: '졸업/현재 (yy.mm)',
-              onStartChanged: (DateTime? v) => setState(() => _start = v),
-              onEndChanged: (DateTime? v) => setState(() => _end = v),
-              onClear: () => setState(() {
-                _start = null;
-                _end = null;
-              }),
+            title: '재학기간',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PeriodRangeFields(
+                  start: _start,
+                  end: _end,
+                  enabled: widget.enabled,
+                  sectionLabel: '',
+                  startLabel: '입학일',
+                  endLabel: '졸업일',
+                  onStartChanged: (DateTime? v) => setState(() => _start = v),
+                  onEndChanged: (DateTime? v) => setState(() => _end = v),
+                  onClear: () => setState(() {
+                    _start = null;
+                    _end = null;
+                  }),
+                ),
+                const SizedBox(height: 8),
+                PeriodShortcutChips(
+                  start: _start,
+                  enabled: widget.enabled,
+                  shortcuts: const [
+                    PeriodShortcut.oneSemester,
+                    PeriodShortcut.oneYear,
+                    PeriodShortcut.twoYears,
+                  ],
+                  onApplyEnd: (DateTime end) => setState(() => _end = end),
+                ),
+              ],
             ),
           ),
           ExperienceFormSection(
-            title: '세부 정보',
+            title: '졸업·입학',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ExperienceSegmentedControl(
+                  label: '졸업구분',
+                  requiredMark: true,
+                  options: _statusOptions,
+                  value: _status,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _status = v),
+                ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '입학구분',
+                  requiredMark: true,
+                  options: const ['입학', '편입'],
+                  value: _admission,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() => _admission = v),
+                ),
+              ],
+            ),
+          ),
+          ExperienceFormSection(
+            title: '전공 · 학점',
+            bottomSpacing: 0,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
-                  controller: _research,
-                  minLines: 3,
-                  maxLines: 5,
+                  controller: _major,
                   decoration: specFieldDecoration(
-                    label: '연구 주제 (선택)',
-                    hint: '예: 추천 시스템, NLP',
+                    label: '전공',
+                    hint: '예: 인공지능학과',
                   ),
                 ),
                 const SizedBox(height: 10),
                 TextField(
-                  controller: _courses,
-                  minLines: 3,
-                  maxLines: 5,
+                  controller: _research,
                   decoration: specFieldDecoration(
-                    label: '주요 수업 (선택)',
-                    hint: '예: 심층학습, 통계추론',
+                    label: '연구 주제 (선택)',
+                    hint: '예: 추천 시스템',
                   ),
                 ),
+                const SizedBox(height: 12),
+                gpaFields,
               ],
             ),
-          ),
-          ExperienceFormSection(
-            title: '학점',
-            bottomSpacing: 0,
-            child: gpaFields,
           ),
         ],
       ),

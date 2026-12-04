@@ -8,6 +8,10 @@ void main() {
       backendHealthBannerMessage(hasError: true),
       contains('백엔드에 연결할 수 없습니다'),
     );
+    expect(
+      backendHealthBannerKind(hasError: true),
+      BackendHealthBannerKind.backendDown,
+    );
   });
 
   test('backendHealthBannerMessage warns when ollama not ready', () {
@@ -51,11 +55,24 @@ void main() {
           ollamaConfigured: true,
         ),
       ),
-      contains('JWT_SECRET'),
+      allOf(contains('JWT_SECRET'), contains('32자')),
     );
   });
 
-  test('backendHealthBannerMessage warns when ollama unreachable', () {
+  test('backendHealthBannerMessage guides Start/Stop when ollama unreachable', () {
+    expect(
+      backendHealthBannerKind(
+        health: const BackendHealth(
+          status: 'ok',
+          geminiEnabled: false,
+          authRequired: false,
+          llmProvider: 'ollama',
+          ollamaConfigured: true,
+          ollamaReachable: false,
+        ),
+      ),
+      BackendHealthBannerKind.ollamaUnreachable,
+    );
     expect(
       backendHealthBannerMessage(
         health: const BackendHealth(
@@ -67,7 +84,7 @@ void main() {
           ollamaReachable: false,
         ),
       ),
-      contains('RunPod'),
+      allOf(contains('Start'), contains('Stop')),
     );
   });
 

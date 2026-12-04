@@ -9,7 +9,6 @@ void main() {
       '/experience/form?category=campus&subtype=club',
     );
     expect(AppRoutes.experienceDetail('exp_1'), '/experience/detail/exp_1');
-    expect(AppRoutes.portfolioPreview('p1'), '/portfolio/preview/p1');
     expect(AppRoutes.interviewSaved('i1'), '/interview/saved/i1');
   });
 }

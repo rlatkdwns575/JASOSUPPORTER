@@ -1,13 +1,14 @@
 import 'package:chatgptmini/domain/models/spec_item.dart';
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:chatgptmini/features/experience/experience_form_section.dart';
+import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/spec/item_factory.dart';
 import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
 
-/// 봉사 스펙 전용 입력 화면.
+/// 봉사 스펙 전용 입력 화면 (고용 페이지형).
 class VolunteerSpecInputPanel extends StatefulWidget {
   const VolunteerSpecInputPanel({
     super.key,
@@ -28,6 +29,7 @@ class _VolunteerSpecInputPanelState extends State<VolunteerSpecInputPanel> {
   final TextEditingController _activity = TextEditingController();
   final TextEditingController _hours = TextEditingController();
   final TextEditingController _note = TextEditingController();
+  String _status = '종료';
   DateTime? _start;
   DateTime? _end;
 
@@ -48,7 +50,7 @@ class _VolunteerSpecInputPanelState extends State<VolunteerSpecInputPanel> {
       onQueueSpecs: widget.onQueueSpecs,
       validate: () {
         if (_organization.text.trim().isEmpty) {
-          return '봉사 기관·활동명을 입력해 주세요.';
+          return '기관·활동명을 입력해 주세요.';
         }
         return null;
       },
@@ -57,24 +59,27 @@ class _VolunteerSpecInputPanelState extends State<VolunteerSpecInputPanel> {
           organizationOrTitle: _organization.text,
           activity: _activity.text,
           hours: _hours.text,
-          note: _note.text,
+          note: [
+            '상태: $_status',
+            if (_note.text.trim().isNotEmpty) _note.text.trim(),
+          ].join(' · '),
           start: _start,
-          end: _end,
+          end: _status == '활동중' ? null : _end,
         ),
       ],
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ExperienceFormSection(
-            title: '기본 정보',
+            title: '봉사활동',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: _organization,
                   decoration: specFieldDecoration(
-                    label: '봉사 기관·활동명',
-                    hint: '예: OO복지관, 헌혈 봉사',
+                    label: '기관·활동명',
+                    hint: '기관·활동명을 입력해 주세요',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -83,18 +88,31 @@ class _VolunteerSpecInputPanelState extends State<VolunteerSpecInputPanel> {
                     TextField(
                       controller: _activity,
                       decoration: specFieldDecoration(
-                        label: '활동 내용 (선택)',
-                        hint: '예: 학습 멘토링, 환경 정화',
+                        label: '활동 내용',
+                        hint: '예: 학습 멘토링',
                       ),
                     ),
                     TextField(
                       controller: _hours,
                       decoration: specFieldDecoration(
-                        label: '누적 시간 (선택)',
+                        label: '누적 시간',
                         hint: '예: 120시간',
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                ExperienceSegmentedControl(
+                  label: '활동상태',
+                  options: const ['활동중', '종료'],
+                  value: _status,
+                  enabled: widget.enabled,
+                  onChanged: (String v) => setState(() {
+                    _status = v;
+                    if (v == '활동중') {
+                      _end = null;
+                    }
+                  }),
                 ),
               ],
             ),
@@ -106,10 +124,12 @@ class _VolunteerSpecInputPanelState extends State<VolunteerSpecInputPanel> {
               end: _end,
               enabled: widget.enabled,
               sectionLabel: '',
-              startLabel: '시작 (yy.mm)',
-              endLabel: '종료 (yy.mm)',
+              startLabel: '시작',
+              endLabel: _status == '종료' ? '종료' : '종료(선택)',
               onStartChanged: (DateTime? v) => setState(() => _start = v),
-              onEndChanged: (DateTime? v) => setState(() => _end = v),
+              onEndChanged: _status == '종료'
+                  ? (DateTime? v) => setState(() => _end = v)
+                  : (_) {},
               onClear: () => setState(() {
                 _start = null;
                 _end = null;
@@ -121,8 +141,6 @@ class _VolunteerSpecInputPanelState extends State<VolunteerSpecInputPanel> {
             bottomSpacing: 0,
             child: TextField(
               controller: _note,
-              minLines: 3,
-              maxLines: 3,
               decoration: specFieldDecoration(
                 label: '메모 (선택)',
                 hint: '역할, 증빙 위치 등',

@@ -25,15 +25,17 @@ Flutter
 3. 확인:
    ```bash
    bash deploy/check_ollama.sh https://<runpod> https://<railway>
-   # 또는 앱 설정 → 서버 상태 새로고침 → "Ollama 연결: 가능"
+   # 또는 앱 설정 → «상태 새로고침» → AI 연결: «가능 · AI 사용 가능»
    ```
-4. Flutter에서 자소서/채팅 사용
+4. Flutter에서 자소서/채팅 사용  
+   (홈에 AI 불가 배너가 뜨면 «가이드»로 설정 화면의 Start/Stop 안내를 연다)
 
 ### 다 쓴 뒤 (Stop) — 중요
 
 1. RunPod 콘솔 → Pod **Stop**
 2. Stop 안 하면 **시간당 GPU 요금이 계속** 청구됨
 3. Railway는 그대로 두어도 됨 (경험·로그인·CRUD는 동작, AI만 불가)
+4. 앱 설정 **AI · RunPod 가이드**에도 동일 순서가 표시됨
 
 ### URL이 바뀌었을 때
 
@@ -118,9 +120,9 @@ uvicorn app.main:app --host 0.0.0.0 --port ${PORT}
 | `OLLAMA_MODEL` | `jaso-coach` 또는 `qwen2.5:7b-instruct` |
 | `OLLAMA_ALLOWED_MODELS` | `jaso-coach,qwen2.5:7b-instruct` |
 | `OLLAMA_TIMEOUT_SEC` | `300` |
-| `JWT_SECRET` | 32자+ 랜덤 (필수) |
+| `JWT_SECRET` | 32자+ 랜덤 (필수). `AUTH_REQUIRED=true` 인데 기본값·플레이스홀더·짧은 값이면 **기동 거부** |
 | `AUTH_REQUIRED` | `true` |
-| `CORS_ORIGINS` | Flutter Web origin 또는 앱이 쓰는 출처 (`*` 금지) |
+| `CORS_ORIGINS` | Windows/데스크톱은 `*` 유지 가능. Flutter Web이면 실제 origin으로 제한 |
 | `LOG_LEVEL` | `INFO` |
 
 ### 2-4. 배포 후 확인
@@ -132,18 +134,27 @@ curl https://<railway-app>/health
 curl https://<railway-app>/models
 ```
 
-기대 `/health` 필드: `llmProvider=ollama`, `localModel`, `authRequired=true`, `jwtSecretConfigured=true`
+기대 `/health` 필드: `llmProvider=ollama`, `localModel`, `authRequired=true`, `jwtSecretConfigured=true`, `corsOpen`(Web이면 `false` 권장)
 
 ---
 
 ## 3) Flutter 클라이언트
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://<railway-app>
+flutter run --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
 ```
 
-릴리즈 빌드에도 동일한 `API_BASE_URL`을 넣습니다.  
+또는 Cursor/VS Code에서 **JasoSupporter (Railway)** / **Railway release** 런치 구성 사용 (`.vscode/launch.json`).
+
+릴리즈 빌드에도 동일한 `API_BASE_URL`을 **반드시** `--dart-define` 으로 넣습니다.
+
+```bash
+flutter build windows --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
+```
+
 `AUTH_REQUIRED=true`이면 설정 화면에서 **회원가입/로그인** 필수입니다.
+
+주기 점검: `python scripts/check_release_config.py` · [`docs/RELEASE_CHECKLIST.md`](../docs/RELEASE_CHECKLIST.md)
 
 ---
 
@@ -175,8 +186,8 @@ docker run --rm -p 8000:8000 \
 ## 5) 보안 체크리스트
 
 - [ ] `.env` / Railway Variables에 비밀키 — Git 커밋 금지
-- [ ] `JWT_SECRET` 기본값(`dev-change-me-jaso-supporter`) 사용 금지
-- [ ] `AUTH_REQUIRED=true`
+- [ ] `JWT_SECRET` 기본값(`dev-change-me-jaso-supporter`)·플레이스홀더·32자 미만 사용 금지
+- [ ] `AUTH_REQUIRED=true` (이 조합에서 약한 `JWT_SECRET` 이면 API가 시작되지 않음)
 - [ ] `CORS_ORIGINS=*` 금지
 - [ ] RunPod Ollama URL 노출 최소화
 - [ ] 프로덕션 DB는 SQLite 말고 Postgres
@@ -189,7 +200,8 @@ docker run --rm -p 8000:8000 \
 |------|------|
 | `/chat` 타임아웃 | RunPod Pod On? `OLLAMA_TIMEOUT_SEC`? 모델 pull 완료? |
 | DB 연결 실패 | `DATABASE_URL` / `psycopg` / Railway private network |
-| `jwtSecretConfigured=false` | `JWT_SECRET` 길이·값 교체 |
+| `jwtSecretConfigured=false` | `JWT_SECRET` 을 32자+ 랜덤으로 교체 |
+| 서버 기동 실패 (`JWT_SECRET`) | `AUTH_REQUIRED=true` + 약한 비밀키 → Variables에서 교체 후 재배포 |
 | CORS 오류 | Flutter Web origin을 `CORS_ORIGINS`에 추가 |
 | SSE 중 끊김 | Railway/프록시 idle timeout, Ollama 응답 지연 |
 

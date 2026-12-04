@@ -63,7 +63,6 @@ AI may:
 - Suggest stronger structure and deductive (two-gak) openings.
 - Surface strengths, insights, and differentiation angles grounded in provided facts.
 - Recommend which provided experience fits which essay question.
-- Convert a project-like experience into portfolio copy.
 - Create interview answers using provided facts.
 - Identify weak or missing evidence.
 
@@ -74,7 +73,6 @@ Every generated artifact should be traceable to one or more `Experience` records
 Examples:
 
 - Master essay Q3 references `experienceIds: ["exp_2024_hackathon"]`
-- Portfolio project references `experienceIds: ["exp_bootcamp_final_project"]`
 - Interview answer references `experienceIds: ["exp_parttime_conflict"]`
 
 ## Prompt Builder Requirements

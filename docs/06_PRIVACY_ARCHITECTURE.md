@@ -27,7 +27,7 @@ JasoSupporter는 사용자 경력 데이터를 **로컬 DB가 Source of Truth**�
 
 - SoT: 로컬 SQLite Experience 카드
 - 주입: 선택 ID → 카드 사실 텍스트 → 프롬프트
-- 자소서·포트폴리오 전문은 외부 인덱스에 올리지 않음
+- 자소서·제출본 전문은 외부 인덱스에 올리지 않음
 
 ## 환경 변수
 

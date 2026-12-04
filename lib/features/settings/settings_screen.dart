@@ -1,5 +1,4 @@
 import 'package:chatgptmini/core/config/app_config.dart';
-import 'package:chatgptmini/core/config/user_identity.dart';
 import 'package:chatgptmini/core/theme/app_colors.dart';
 import 'package:chatgptmini/core/utils/api_error_message.dart';
 import 'package:chatgptmini/core/utils/auth_form_validator.dart';
@@ -8,10 +7,11 @@ import 'package:chatgptmini/core/widgets/app_components.dart';
 import 'package:chatgptmini/data/providers/auth_provider.dart';
 import 'package:chatgptmini/data/providers/backend_health_provider.dart';
 import 'package:chatgptmini/domain/models/backend_health.dart';
+import 'package:chatgptmini/features/home/backend_health_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// S01 설정. 서버 API·인증·데이터 내보내기·개인정보(RAG) 안내.
+/// S01 설정. 계정 · 최소 연결 상태 · 내보내기만 노출.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({
     super.key,
@@ -126,15 +126,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       padding: const EdgeInsets.all(28),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: 640),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
                 '설정',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.onSurface),
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.onSurface,
+                ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
+              const BackendHealthBanner(),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,8 +151,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(height: 12),
                     if (auth.isLoggedIn) ...[
                       _InfoRow(label: '이메일', value: auth.email ?? '-'),
-                      const Divider(height: 22, color: AppColors.outlineVariant),
-                      _InfoRow(label: 'User ID', value: auth.userId ?? '-'),
                       const SizedBox(height: 12),
                       Align(
                         alignment: Alignment.centerLeft,
@@ -185,7 +188,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           suffixIcon: IconButton(
                             tooltip: _obscurePassword ? '비밀번호 보기' : '비밀번호 숨기기',
                             onPressed: () {
-                              setState(() => _obscurePassword = !_obscurePassword);
+                              setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              );
                             },
                             icon: Icon(
                               _obscurePassword
@@ -200,7 +205,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const SizedBox(height: 8),
                         Text(
                           _authError!,
-                          style: const TextStyle(color: AppColors.error, fontSize: 12.5),
+                          style: const TextStyle(
+                            color: AppColors.error,
+                            fontSize: 12.5,
+                          ),
                         ),
                       ],
                       const SizedBox(height: 12),
@@ -241,49 +249,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SectionHeader(
-                      title: '백엔드 연결',
+                      title: '연결',
                       icon: Icons.cloud_outlined,
                     ),
                     const SizedBox(height: 12),
-                    _InfoRow(label: 'API Base URL', value: AppConfig.apiBaseUrl),
+                    _InfoRow(label: 'API', value: AppConfig.apiBaseUrl),
                     const Divider(height: 22, color: AppColors.outlineVariant),
                     _InfoRow(
-                      label: '인증 모드',
-                      value: auth.isLoggedIn ? 'JWT Bearer' : 'Soft X-User-Id',
+                      label: 'API 출처',
+                      value: AppConfig.apiBaseUrlSourceLabel,
                     ),
-                    const Divider(height: 22, color: AppColors.outlineVariant),
-                    _InfoRow(label: '로컬 Soft ID', value: UserIdentity.forRequest),
-                    const Divider(height: 22, color: AppColors.outlineVariant),
-                    const _InfoRow(
-                      label: 'API 키',
-                      value: '클라이언트에 노출하지 않습니다.',
-                    ),
+                    if (AppConfig.releaseApiConfigHint != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        AppConfig.releaseApiConfigHint!.softWrapWords(),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.45,
+                          color: AppColors.warning,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                     const Divider(height: 22, color: AppColors.outlineVariant),
                     health.when(
                       loading: () => const _InfoRow(
-                        label: '서버 상태',
+                        label: '서버',
                         value: '확인 중...',
                       ),
                       error: (Object error, StackTrace _) => _InfoRow(
-                        label: '서버 상태',
+                        label: '서버',
                         value: '연결 실패 · ${apiErrorMessage(error)}',
                       ),
                       data: (BackendHealth data) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _InfoRow(label: '서버 상태', value: data.statusLabel),
-                          const Divider(height: 22, color: AppColors.outlineVariant),
-                          _InfoRow(label: 'AI 제공', value: data.llmProviderLabel),
-                          const Divider(height: 22, color: AppColors.outlineVariant),
-                          _InfoRow(label: '모델', value: data.localModel ?? 'jaso-coach'),
-                          const Divider(height: 22, color: AppColors.outlineVariant),
-                          _InfoRow(label: 'Ollama 연결', value: data.ollamaReachableLabel),
-                          const Divider(height: 22, color: AppColors.outlineVariant),
-                          _InfoRow(label: '서버 인증', value: data.authRequiredLabel),
-                          const Divider(height: 22, color: AppColors.outlineVariant),
+                          _InfoRow(label: '서버', value: data.statusLabel),
+                          const Divider(
+                            height: 22,
+                            color: AppColors.outlineVariant,
+                          ),
                           _InfoRow(
-                            label: 'JWT Secret',
-                            value: data.jwtSecretConfigured ? '설정됨' : '기본값 (변경 필요)',
+                            label: 'CORS',
+                            value: data.corsLabel,
+                          ),
+                          const Divider(
+                            height: 22,
+                            color: AppColors.outlineVariant,
+                          ),
+                          _InfoRow(
+                            label: 'AI 엔진',
+                            value: data.llmProviderLabel,
+                          ),
+                          const Divider(
+                            height: 22,
+                            color: AppColors.outlineVariant,
+                          ),
+                          _InfoRow(
+                            label: 'AI 연결',
+                            value: data.ollamaReachableLabel,
                           ),
                         ],
                       ),
@@ -292,10 +316,81 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: OutlinedButton.icon(
-                        onPressed: () => ref.invalidate(backendHealthProvider),
+                        onPressed: () =>
+                            ref.invalidate(backendHealthProvider),
                         icon: const Icon(Icons.refresh, size: 18),
-                        label: const Text('서버 상태 새로고침'),
+                        label: const Text('상태 새로고침'),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SectionHeader(
+                      title: 'AI · RunPod 가이드',
+                      icon: Icons.memory_outlined,
+                      accent: AppColors.coaching,
+                    ),
+                    const SizedBox(height: 10),
+                    health.when(
+                      loading: () => const Text(
+                        '서버 상태를 확인하는 중…',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                      error: (_, __) => Text(
+                        'API에 연결되지 않아 AI 상태를 확인할 수 없습니다.'
+                            .softWrapWords(),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.45,
+                          color: AppColors.error,
+                        ),
+                      ),
+                      data: (BackendHealth data) => Text(
+                        data.runPodGuideStatusLine.softWrapWords(),
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.45,
+                          color: data.ollamaReachable == false
+                              ? AppColors.warning
+                              : AppColors.onSurfaceVariant,
+                          fontWeight: data.ollamaReachable == false
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const _GuideStep(
+                      index: '1',
+                      title: '쓰기 전 · Start',
+                      body:
+                          'RunPod 콘솔에서 Pod를 Start/Resume 하고 1~3분 기다린 뒤 '
+                          '위에서 «상태 새로고침»을 눌러 AI 연결이 «가능»인지 확인합니다.',
+                    ),
+                    const SizedBox(height: 10),
+                    const _GuideStep(
+                      index: '2',
+                      title: '사용',
+                      body:
+                          '경험·자소서·면접 화면의 챗봇으로 코칭을 받습니다. '
+                          'AI는 선택한 경험 사실만 근거로 답합니다.',
+                    ),
+                    const SizedBox(height: 10),
+                    const _GuideStep(
+                      index: '3',
+                      title: '끝나면 · Stop',
+                      body:
+                          'RunPod 콘솔에서 Pod를 Stop 합니다. '
+                          'Stop하지 않으면 GPU 요금이 계속 청구됩니다. '
+                          'Railway API는 그대로 두어도 됩니다.',
                     ),
                   ],
                 ),
@@ -310,16 +405,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       icon: Icons.storage_outlined,
                     ),
                     const SizedBox(height: 12),
-                    _InfoRow(label: '경험 카드', value: '${widget.experienceCount}개'),
+                    _InfoRow(
+                      label: '경험',
+                      value: '${widget.experienceCount}개',
+                    ),
                     const Divider(height: 22, color: AppColors.outlineVariant),
                     _InfoRow(label: '스펙', value: '${widget.specCount}개'),
-                    const Divider(height: 22, color: AppColors.outlineVariant),
-                    _InfoRow(label: '면접 답변', value: '${widget.interviewAnswerCount}개'),
-                    const Divider(height: 22, color: AppColors.outlineVariant),
-                    const _InfoRow(
-                      label: '코치 채팅',
-                      value: '서버 chat-rooms에 모드별로 저장됩니다.',
-                    ),
                     const SizedBox(height: 14),
                     Align(
                       alignment: Alignment.centerLeft,
@@ -332,50 +423,73 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              AppCard(
-                backgroundColor: AppColors.coachingTint.withValues(alpha: 0.55),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SectionHeader(
-                      title: '개인정보·경험 컨텍스트',
-                      icon: Icons.privacy_tip_outlined,
-                      accent: AppColors.coaching,
-                      accentTint: AppColors.surface,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'AI는 선택한 Experience 카드(또는 최근 경험) 사실만 근거로 답합니다. '
-                      '추론은 Ollama(예: RunPod)를 사용합니다. '
-                      '비용을 줄이려면 AI 사용 후에 RunPod Pod를 Stop 하세요. '
-                      'Pod가 꺼져 있으면 설정 화면의 Ollama 연결이 ‘불가’로 표시됩니다.'
-                          .softWrapWords(),
-                      style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.onSurface),
-                    ),
-                  ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GuideStep extends StatelessWidget {
+  const _GuideStep({
+    required this.index,
+    required this.title,
+    required this.body,
+  });
+
+  final String index;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 22,
+          height: 22,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: AppColors.coachingTint,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            index,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppColors.coaching,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.onSurface,
                 ),
               ),
-              const SizedBox(height: 16),
-              const AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionHeader(title: '앱 정보', icon: Icons.info_outline),
-                    SizedBox(height: 12),
-                    _InfoRow(
-                      label: 'JasoSupporter',
-                      value: '취업 준비 워크스페이스',
-                    ),
-                    Divider(height: 22, color: AppColors.outlineVariant),
-                    _InfoRow(label: '테마', value: '블루 계열 Material 3 / ProductSans'),
-                  ],
+              const SizedBox(height: 2),
+              Text(
+                body.softWrapWords(),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  height: 1.45,
+                  color: AppColors.onSurfaceVariant,
                 ),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -392,7 +506,7 @@ class _InfoRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 140,
+          width: 72,
           child: Text(
             label,
             style: const TextStyle(

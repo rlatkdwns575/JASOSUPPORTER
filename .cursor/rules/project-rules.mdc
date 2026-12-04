@@ -44,9 +44,10 @@ Screen → Provider/Controller → Repository/AiService → ApiClient → FastAP
 
 연결:
 - MasterEssay → usedExperienceIds
-- PortfolioOutline → sourceExperienceIds
 - ApplicationRecord → usedEssayIds, usedExperienceIds
 - InterviewAnswer → experienceIds
+
+포트폴리오(PortfolioOutline/Project)는 제품 비범위. 코드·API에서 재도입하지 않는다.
 
 ## 작업 보고
 
