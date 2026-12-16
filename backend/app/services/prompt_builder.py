@@ -21,7 +21,7 @@ LANGUAGE_RULE = (
 
 BALANCE_STYLE = "jaso-balance"
 
-# 같은 기본 모델 위의 작성 관점. id는 이후 LoRA 어댑터 이름과 같다.
+# jaso-coach 가중치 4개. id는 Ollama 모델 태그다.
 COACH_STYLE_BLOCKS = {
     BALANCE_STYLE: (
         "[작성 관점: 균형]\n"

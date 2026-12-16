@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/data/providers/coach_prefs_provider.dart';
 import 'package:jasosupporter/core/theme/app_colors.dart';
 import 'package:jasosupporter/core/utils/string_extensions.dart';
 import 'package:jasosupporter/core/widgets/app_components.dart';
@@ -58,7 +59,7 @@ class _LocalOllamaPanelState extends ConsumerState<LocalOllamaPanel> {
               const SizedBox(height: AppSpacing.md),
             ],
             const Text(
-              '코칭은 Windows 앱에서 이 PC의 Ollama로 동작합니다.',
+              'JasoSupporter는 Windows 전용 앱입니다. Android에서는 사용할 수 없습니다.',
               style: TextStyle(
                 fontSize: 13,
                 height: 1.45,
@@ -151,8 +152,12 @@ class _LocalOllamaPanelState extends ConsumerState<LocalOllamaPanel> {
               selected: state.selectedModel == option.id,
               pull: state.pull,
               busy: busy,
-              onUse: () => notifier.useModel(option.id),
+              onUse: () {
+                notifier.useModel(option.id);
+                ref.read(selectedCoachStyleProvider.notifier).select(option.id);
+              },
               onDownload: () => notifier.downloadModel(option.id),
+              allowDownload: LocalOllamaConfig.registryPull,
             ),
             if (option != LocalOllamaConfig.catalog.last) const Divider(height: 18, color: AppColors.outlineVariant),
           ],
@@ -183,6 +188,7 @@ class _ModelRow extends StatelessWidget {
     required this.busy,
     required this.onUse,
     required this.onDownload,
+    required this.allowDownload,
   });
 
   final LocalOllamaModelOption option;
@@ -192,6 +198,7 @@ class _ModelRow extends StatelessWidget {
   final bool busy;
   final VoidCallback onUse;
   final VoidCallback onDownload;
+  final bool allowDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -236,6 +243,7 @@ class _ModelRow extends StatelessWidget {
               fraction: fraction,
               onUse: onUse,
               onDownload: onDownload,
+              allowDownload: allowDownload,
             ),
           ],
         ),
@@ -265,6 +273,7 @@ class _ModelAction extends StatelessWidget {
     required this.fraction,
     required this.onUse,
     required this.onDownload,
+    required this.allowDownload,
   });
 
   final bool ready;
@@ -274,6 +283,7 @@ class _ModelAction extends StatelessWidget {
   final double? fraction;
   final VoidCallback onUse;
   final VoidCallback onDownload;
+  final bool allowDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -304,6 +314,16 @@ class _ModelAction extends StatelessWidget {
         ),
       );
     }
+    if (!allowDownload) {
+      return const Text(
+        '학습 후 이 PC에 둡니다',
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.onSurfaceVariant,
+        ),
+      );
+    }
     return FilledButton(
       onPressed: busy ? null : onDownload,
       child: const Text('받기'),
@@ -315,10 +335,10 @@ class _HardwareSpecTable extends StatelessWidget {
   const _HardwareSpecTable();
 
   static const List<(String, String)> _rows = <(String, String)>[
-    ('모델', LocalOllamaConfig.specModel),
-    ('용량', LocalOllamaConfig.specSize),
-    ('메모리', LocalOllamaConfig.specMemory),
-    ('그래픽', LocalOllamaConfig.specGpu),
+    ('이름', LocalOllamaConfig.specModel),
+    ('구성', LocalOllamaConfig.specSize),
+    ('실행', LocalOllamaConfig.specMemory),
+    ('대상', LocalOllamaConfig.specGpu),
   ];
 
   @override

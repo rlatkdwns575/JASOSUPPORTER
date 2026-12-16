@@ -28,7 +28,7 @@ Experience
 - AI는 사용자가 입력·선택한 Experience만 근거로 답한다
 - 클라우드 생성 LLM(Gemini 등)은 제품 경로에서 사용하지 않음
 - Chat-first: 좌측 내비 · 중앙 작업 · 우측 AI 패널
-- Windows 로컬 코칭 모델은 `qwen3.8:27b`입니다. 메모리 32GB 이상 또는 외장 GPU VRAM 16GB 이상을 권장하고, 내장 그래픽은 발열과 끊김이 큽니다.
+- 앱은 Windows 전용입니다. 코칭은 이 PC Ollama의 `jaso-coach` 가중치 4개(`jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan`) 중 고른 하나를 사용합니다.
 
 ## 관련 문서
 

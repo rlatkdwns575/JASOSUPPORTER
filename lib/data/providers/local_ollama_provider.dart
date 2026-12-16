@@ -92,7 +92,7 @@ class LocalOllamaSetupNotifier extends Notifier<LocalOllamaSetupState> {
       serving: serving,
       runtimeDir: current.runtimeDir,
       modelsDir: current.modelsDir,
-      selectedModel: selected,
+      selectedModel: preferredLocalModel(selected),
       installedModels: installed,
       error: error,
       clearError: error == null,

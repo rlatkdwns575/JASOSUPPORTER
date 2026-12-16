@@ -52,38 +52,48 @@ void main() {
     expect(ollamaModelInstalled(names, 'qwen2.5:1.5b-instruct'), isFalse);
   });
 
-  test('an uninstalled preference uses the catalog model already on disk', () {
+  test('a missing weight is not replaced by another installed model', () {
     expect(
       preferInstalledCatalogModel(
-        preferred: 'qwen2.5:7b-instruct',
-        installed: <String>['qwen3.8:27b'],
+        preferred: 'jaso-insight',
+        installed: <String>['qwen3.8:27b', 'jaso-balance'],
       ),
-      'qwen3.8:27b',
+      'jaso-insight',
     );
     expect(
       preferInstalledCatalogModel(
         preferred: 'qwen3.8:27b',
-        installed: <String>['qwen3.8:27b'],
+        installed: <String>['qwen3.8:27b', 'jaso-evidence'],
       ),
-      'qwen3.8:27b',
+      'jaso-balance',
     );
   });
 
-  test('retired local models move to Qwen 3.8 27B', () {
-    expect(preferredLocalModel(''), 'qwen3.8:27b');
-    expect(preferredLocalModel('qwen2.5:7b-instruct'), 'qwen3.8:27b');
-    expect(preferredLocalModel('qwen3:8b'), 'qwen3.8:27b');
-    expect(preferredLocalModel('qwen3.8:27b'), 'qwen3.8:27b');
+  test('retired local models move to the default weight', () {
+    expect(preferredLocalModel(''), 'jaso-balance');
+    expect(preferredLocalModel('qwen2.5:7b-instruct'), 'jaso-balance');
+    expect(preferredLocalModel('qwen3:8b'), 'jaso-balance');
+    expect(preferredLocalModel('qwen3.8:27b'), 'jaso-balance');
+    expect(preferredLocalModel('jaso-scan'), 'jaso-scan');
   });
 
-  test('a saved catalog model is used instead of the server name', () {
+  test('the selected weight is the generation model', () {
+    expect(
+      resolveLocalGenerationModel(
+        requested: 'qwen3.8:27b',
+        saved: 'jaso-balance',
+        serverSuggested: 'jaso-coach',
+        coachStyle: 'jaso-insight',
+      ),
+      'jaso-insight',
+    );
     expect(
       resolveLocalGenerationModel(
         requested: 'jaso-coach',
         saved: 'qwen3.8:27b',
-        serverSuggested: 'jaso-coach',
+        serverSuggested: 'qwen2.5:7b-instruct',
       ),
-      'qwen3.8:27b',
+      'jaso-balance',
     );
   });
 }

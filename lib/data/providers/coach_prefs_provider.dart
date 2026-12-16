@@ -4,7 +4,7 @@ import 'package:jasosupporter/domain/models/coach_style.dart';
 import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 코치 패널에서 고른 작성 관점. 생성 모델 이름과는 따로 둔다.
+/// 코치 패널에서 고른 jaso-coach 가중치. 이 id로 Ollama를 호출한다.
 class SelectedCoachStyleNotifier extends Notifier<String> {
   @override
   String build() => CoachStyle.balanceId;

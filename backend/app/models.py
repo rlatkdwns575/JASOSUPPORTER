@@ -69,7 +69,7 @@ class ChatRequest(CamelModel):
     attachments: list[ChatAttachment] = []
     # 선택 Ollama 모델. 비어 있거나 허용 목록 밖이면 서버 기본값 사용.
     model: str = Field(default="", max_length=80)
-    # 작성 관점 id. 비어 있거나 모르는 값이면 jaso-balance.
+    # jaso-coach 가중치 id. 비어 있거나 모르는 값이면 jaso-balance.
     coach_style: str = Field(default="", max_length=40)
 
     @model_validator(mode="after")

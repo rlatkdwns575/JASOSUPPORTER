@@ -2,9 +2,9 @@
 
 취업 준비생이 경험·스펙을 구조화하고 마스터 자소서·면접·지원 기록으로 재사용하는 Flutter + FastAPI 워크스페이스입니다.
 
-패키지 이름은 `jasosupporter`이고, 창에 보이는 이름은 **JasoSupporter**입니다.
+패키지 이름은 `jasosupporter`이고, 창에 보이는 이름은 **JasoSupporter**입니다. 이 앱은 Windows 전용이며 Android에서는 사용할 수 없습니다.
 
-Windows 앱은 이 PC의 Ollama `qwen3.8:27b`로 코칭 문장을 만듭니다. FastAPI는 프롬프트를 만들고 경험·자소서·면접·지원 기록을 저장합니다. 서버가 직접 생성할 때는 Ollama `jaso-coach`를 사용합니다.
+코칭은 이 PC의 Ollama가 `jaso-coach` 가중치를 실행합니다. `jaso-coach`는 `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan` 네 개를 묶은 이름입니다. FastAPI는 프롬프트를 만들고 경험·자소서·면접·지원 기록을 저장합니다.
 
 학습·Gold 데이터는 형제 레포 [jasosupporter-ml](../jasosupporter-ml)에서 수행합니다.
 
@@ -14,7 +14,7 @@ Windows 앱은 이 PC의 Ollama `qwen3.8:27b`로 코칭 문장을 만듭니다. 
 |------|------|
 | Experience | 사실 창고 (STAR-like). 자소서 문장 아님 |
 | Master Essay | Q1–Q6 두괄식 5단. 선택 경험 사실만 인용 |
-| 추론 | Windows는 이 PC의 `qwen3.8:27b`. 서버 생성은 `jaso-coach` |
+| 추론 | Windows에서 고른 `jaso-coach` 가중치 |
 | 학습 | `jasosupporter-ml` QLoRA → `ollama create jaso-coach` |
 
 ## 아키텍처
@@ -24,28 +24,26 @@ Flutter (Riverpod)
   → ApiClient (JWT Bearer 또는 soft X-User-Id)
   → FastAPI (프롬프트, CRUD, 채팅방)
 Windows 코칭
-  → 이 PC의 Ollama `qwen3.8:27b` (127.0.0.1:11434)
-서버가 직접 생성할 때
-  → Ollama `jaso-coach`
+  → 이 PC의 Ollama 가중치 하나
+     jaso-balance / jaso-evidence / jaso-insight / jaso-scan
 ```
 
 | 구분 | 담당 |
 |------|------|
-| Windows 코칭 모델 | 이 PC의 Ollama `qwen3.8:27b` |
-| 서버 생성 모델 | `jaso-coach` (ML 레포에서 학습·create) |
+| Windows 코칭 | 이 PC의 Ollama. 묶음 이름 `jaso-coach` |
 | 시스템 프롬프트·경험 컨텍스트 | 서버가 선택한 경험 카드로 조합 |
 | 커리어 데이터·채팅방 | 서버 DB |
 | JWT 세션 | OS 보안 저장소. 플러그인을 쓸 수 없으면 SharedPreferences |
 
 ## 실행
 
-### 0) 서버용 Ollama (`jaso-coach`)
+### 0) 이 PC의 Ollama (`jaso-coach`)
 
 ```bash
 # Ollama 설치 후
 ollama serve
 # 학습·create: jasosupporter-ml README 참고
-ollama list   # jaso-coach 확인
+ollama list   # jaso-balance, jaso-evidence, jaso-insight, jaso-scan 확인
 ```
 
 CUDA 오류가 나면 CPU/Vulkan으로 `OLLAMA_HOST=127.0.0.1:11435 ollama serve` 후  
@@ -76,11 +74,14 @@ docker compose up -d
 
 ### Windows 앱의 로컬 모델
 
-Windows 앱은 이 PC의 Ollama로 코칭합니다. 기본 모델은 `qwen3.8:27b`입니다.
+Windows 앱만 코칭합니다. 모델은 Qwen에 QLoRA를 적용한 가중치 4개이고, 묶음 이름은 `jaso-coach`입니다.
 
-- 모델 용량 약 18GB
-- 메모리 32GB 이상, 또는 외장 GPU VRAM 16GB 이상
-- 내장 그래픽은 발열과 끊김이 커서 권장하지 않습니다. 메모리 16GB와 Iris Xe는 그 아래에 해당합니다.
+- `jaso-balance`
+- `jaso-evidence`
+- `jaso-insight`
+- `jaso-scan`
+
+학습으로 이 PC에 만들기 전에는 그 가중치로 생성하지 않습니다. 다른 모델로 대신 생성하지 않습니다.
 
 ### 2) Flutter
 

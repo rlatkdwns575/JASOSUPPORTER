@@ -1,4 +1,5 @@
 import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/core/config/local_ollama_preferences.dart';
 import 'package:jasosupporter/data/providers/coach_prefs_provider.dart';
 import 'package:jasosupporter/data/providers/gemini_models_provider.dart';
 import 'package:jasosupporter/data/services/assistant_prompts.dart';
@@ -142,6 +143,7 @@ class _AppChatCoachHostState extends ConsumerState<AppChatCoachHost> {
       onModelChanged: (String id) {
         if (useCoachStyles) {
           ref.read(selectedCoachStyleProvider.notifier).select(id);
+          LocalOllamaPreferences.writeModel(id);
           return;
         }
         _userPickedModel = true;

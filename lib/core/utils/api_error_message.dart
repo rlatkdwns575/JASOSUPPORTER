@@ -7,7 +7,7 @@ import 'package:jasosupporter/data/services/api_client.dart';
 /// API 오류를 사용자에게 보여줄 한국어 메시지로 변환한다.
 String apiErrorMessage(Object error) {
   if (error is CoachingRequiresWindowsApp) {
-    return 'AI 코칭은 Windows 앱에서 이 PC의 Ollama로 동작합니다.';
+    return 'JasoSupporter는 Windows 전용 앱입니다. Android에서는 사용할 수 없습니다.';
   }
   if (error is LocalOllamaUnavailable) {
     final String? detail = error.detail?.trim();

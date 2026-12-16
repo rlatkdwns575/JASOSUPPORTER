@@ -88,13 +88,13 @@ class LocalOllamaAiService implements AiService {
     if (prompt.isEmpty) {
       throw StateError('프롬프트를 받지 못했습니다.');
     }
-    final String resolvedModel = await _modelOnDisk(
-      resolveLocalGenerationModel(
-        requested: model,
-        saved: await _readModel(),
-        serverSuggested: '${raw['model'] ?? ''}',
-      ),
+    final String resolvedModel = resolveLocalGenerationModel(
+      requested: model,
+      saved: await _readModel(),
+      serverSuggested: '${raw['model'] ?? ''}',
+      coachStyle: coachStyle,
     );
+    await _requireInstalled(resolvedModel);
 
     final http.Request request =
         http.Request(
@@ -124,9 +124,7 @@ class LocalOllamaAiService implements AiService {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final String body = await response.stream.bytesToString();
       if (body.contains('not found')) {
-        throw LocalOllamaUnavailable(
-          '모델 $resolvedModel 이 없습니다. 설정에서 이 모델을 받아 주세요.',
-        );
+        throw LocalOllamaUnavailable(_missingWeightMessage(resolvedModel));
       }
       throw LocalOllamaUnavailable();
     }
@@ -140,23 +138,30 @@ class LocalOllamaAiService implements AiService {
     }
   }
 
-  /// 기본 모델을 받는 동안에는 이미 있는 모델로 코칭한다.
-  Future<String> _modelOnDisk(String preferred) async {
+  /// 고른 가중치가 이 PC에 없으면 다른 모델로 넘기지 않는다.
+  Future<void> _requireInstalled(String modelId) async {
+    final http.Response tags;
     try {
-      final http.Response tags = await _http
+      tags = await _http
           .get(Uri.parse('${LocalOllamaConfig.baseUrl}/api/tags'))
           .timeout(const Duration(seconds: 2));
-      if (tags.statusCode < 200 || tags.statusCode >= 300) {
-        return preferred;
-      }
-      return preferInstalledCatalogModel(
-        preferred: preferred,
-        installed: ollamaInstalledModelNames(jsonDecode(tags.body)),
-      );
+    } on TimeoutException {
+      throw const LocalOllamaUnavailable();
     } catch (_) {
-      return preferred;
+      throw const LocalOllamaUnavailable();
+    }
+    if (tags.statusCode < 200 || tags.statusCode >= 300) {
+      throw const LocalOllamaUnavailable();
+    }
+    final List<String> installed = ollamaInstalledModelNames(jsonDecode(tags.body));
+    if (!ollamaModelInstalled(installed, modelId)) {
+      throw LocalOllamaUnavailable(_missingWeightMessage(modelId));
     }
   }
+}
+
+String _missingWeightMessage(String modelId) {
+  return '이 PC에 학습 가중치 $modelId 가 없습니다. 다른 모델로 대신 생성하지 않습니다.';
 }
 
 /// 웹에서는 생성하지 않고 Windows 앱을 안내한다.

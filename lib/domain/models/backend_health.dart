@@ -94,8 +94,8 @@ class BackendHealth {
     if (ollamaReachable == true) {
       return '서버에도 모델이 연결되어 있습니다. Windows 앱은 이 PC의 Ollama를 사용합니다.';
     }
-    return 'Windows 앱이 이 PC의 Ollama로 코칭합니다. '
-        '모델은 qwen3.8:27b 입니다.';
+    return 'Windows 앱이 이 PC의 Ollama에서 jaso-coach 가중치를 고릅니다. '
+        '없는 가중치는 다른 모델로 대신하지 않습니다.';
   }
 
   String get cloudAiLabel => '비활성 — Ollama만 사용';

@@ -1,6 +1,6 @@
 import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 
-/// 같은 기본 모델 위의 작성 관점. id는 이후 Gold·QLoRA 어댑터 이름이다.
+/// jaso-coach 묶음의 QLoRA 가중치. id는 이 PC Ollama 모델 태그다.
 class CoachStyle {
   const CoachStyle({
     required this.id,

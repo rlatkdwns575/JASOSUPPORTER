@@ -21,14 +21,22 @@ class LocalOllamaConfig {
 
   static const String baseUrl = 'http://127.0.0.1:11434';
 
-  /// Windows 코칭 기본 모델. Qwen 2.5는 중국어로 바뀌고, Qwen 3 8B는 기호만 출력한다.
-  static const String model = 'qwen3.8:27b';
+  /// 묶음 이름 jaso-coach의 기본 가중치.
+  static const String model = 'jaso-balance';
 
-  static const String specModel = 'Qwen 3.8 27B';
-  static const String specSize = '약 18GB';
-  static const String specMemory = '32GB 이상';
-  static const String specGpu = '외장 GPU, VRAM 16GB 이상';
-  static const String specNote = '내장 그래픽은 발열과 끊김이 큽니다. 메모리 16GB와 Iris Xe는 권장보다 낮습니다.';
+  static const String familyName = 'jaso-coach';
+
+  /// 공개 레지스트리에서 받지 않는다. 학습 뒤 이 PC에서 만든다.
+  static const bool registryPull = false;
+
+  static const String specModel = 'jaso-coach';
+  static const String specSize = '가중치 4개';
+  static const String specMemory = '이 PC의 Ollama';
+  static const String specGpu = 'Windows 전용';
+  static const String specNote =
+      'jaso-coach는 jaso-balance, jaso-evidence, jaso-insight, jaso-scan을 묶은 이름입니다. '
+      '고른 가중치가 이 PC에 있을 때만 코칭합니다. '
+      '없으면 다른 모델로 대신 생성하지 않습니다. Android에서는 사용할 수 없습니다.';
 
   /// Ollama에 붙이는 시스템 지시. 생성 모델이 바뀌어도 한국어를 유지한다.
   static const String koreanOnlySystem =
@@ -39,10 +47,28 @@ class LocalOllamaConfig {
 
   static const List<LocalOllamaModelOption> catalog = <LocalOllamaModelOption>[
     LocalOllamaModelOption(
-      id: model,
-      label: specModel,
-      sizeLabel: specSize,
-      memoryLabel: specMemory,
+      id: 'jaso-balance',
+      label: 'jaso-balance',
+      sizeLabel: 'Qwen + QLoRA',
+      memoryLabel: familyName,
+    ),
+    LocalOllamaModelOption(
+      id: 'jaso-evidence',
+      label: 'jaso-evidence',
+      sizeLabel: 'Qwen + QLoRA',
+      memoryLabel: familyName,
+    ),
+    LocalOllamaModelOption(
+      id: 'jaso-insight',
+      label: 'jaso-insight',
+      sizeLabel: 'Qwen + QLoRA',
+      memoryLabel: familyName,
+    ),
+    LocalOllamaModelOption(
+      id: 'jaso-scan',
+      label: 'jaso-scan',
+      sizeLabel: 'Qwen + QLoRA',
+      memoryLabel: familyName,
     ),
   ];
 
@@ -64,21 +90,18 @@ String preferredLocalModel(String saved) {
   return LocalOllamaConfig.model;
 }
 
-/// 코칭에 쓸 로컬 모델. 서버가 다른 이름을 돌려줘도 목록에 있는 선택을 우선한다.
+/// 코칭에 쓸 가중치. 목록에 있는 id만 쓰고, 없으면 jaso-balance다.
 String resolveLocalGenerationModel({
   required String requested,
   required String saved,
   required String serverSuggested,
+  String coachStyle = '',
 }) {
-  for (final String candidate in <String>[requested, saved, serverSuggested]) {
+  for (final String candidate in <String>[coachStyle, requested, saved, serverSuggested]) {
     final String id = candidate.trim();
     if (LocalOllamaConfig.isCatalogModel(id)) {
       return id;
     }
-  }
-  final String server = serverSuggested.trim();
-  if (server.isNotEmpty) {
-    return server;
   }
   return LocalOllamaConfig.model;
 }

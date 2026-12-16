@@ -120,20 +120,19 @@ bool ollamaModelInstalled(List<String> names, String modelId) {
   );
 }
 
-/// 고른 모델이 아직 없으면, 이미 받아 둔 목록 모델을 쓴다.
+/// 고른 가중치가 목록에 있으면 그 id를 유지한다. 다른 설치 모델로 바꾸지 않는다.
 String preferInstalledCatalogModel({
   required String preferred,
   required List<String> installed,
 }) {
-  if (ollamaModelInstalled(installed, preferred)) {
-    return preferred;
+  final String id = preferred.trim();
+  if (LocalOllamaConfig.isCatalogModel(id)) {
+    return id;
   }
-  for (final LocalOllamaModelOption option in LocalOllamaConfig.catalog) {
-    if (ollamaModelInstalled(installed, option.id)) {
-      return option.id;
-    }
+  if (ollamaModelInstalled(installed, LocalOllamaConfig.model)) {
+    return LocalOllamaConfig.model;
   }
-  return preferred;
+  return LocalOllamaConfig.model;
 }
 
 /// 이 PC의 Ollama 실행 환경. 프로그램과 모델은 앱과 같은 드라이브에 둔다.

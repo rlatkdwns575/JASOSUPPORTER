@@ -10,9 +10,7 @@ python scripts/check_release_config.py
 
 - [ ] 릴리즈 빌드에 API URL을 주입한다.
   ```bash
-  flutter build apk --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
   flutter build windows --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
-  flutter build web --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
   ```
 - [ ] Cursor/VS Code에서는 **JasoSupporter (Railway release)** 런치 구성을 사용한다.
 - [ ] 앱 설정 → **API 출처** 가 `dart-define` 인지 확인한다.
