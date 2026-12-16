@@ -15,7 +15,7 @@
 | Experience | 사실 창고 (STAR-like). 자소서 문장 아님 |
 | Master Essay | Q1–Q6 두괄식 5단. 선택 경험 사실만 인용 |
 | 추론 | Windows에서 고른 `jaso-coach` 가중치 |
-| 학습 | `jasosupporter-ml` QLoRA → `ollama create jaso-coach` |
+| 학습 | `jasosupporter-ml` QLoRA → 이 PC Ollama에 가중치 4개 등록 |
 
 ## 아키텍처
 

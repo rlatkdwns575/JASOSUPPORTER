@@ -1,9 +1,8 @@
 # Training moved to the sibling repo jasosupporter-ml
 #
-#   cd ../jasosupporter-ml
-#   python -m sft.train_qlora --config configs/qlora_baseline.yaml
-#   cd ollama && ollama create jaso-coach -f Modelfile
+# Train the four QLoRA weights there, then register them on this PC's Ollama:
+#   jaso-balance, jaso-evidence, jaso-insight, jaso-scan
 #
-# Then set backend/.env:
-#   LLM_PROVIDER=ollama
-#   OLLAMA_MODEL=jaso-coach
+# jaso-coach is the family name, not an Ollama tag.
+# The Windows app calls those local tags. Do not copy the weights into this repo.
+# RunPod is not the training path for this app.

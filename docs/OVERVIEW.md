@@ -9,7 +9,7 @@
 | 레포 | 역할 |
 |------|------|
 | `JASOSUPPORTER` | 제품 UI/API. JWT·CRUD·RAG·SSE 채팅 |
-| `jasosupporter-ml` | Gold 합성, QLoRA 학습, `ollama create jaso-coach` |
+| `jasosupporter-ml` | Gold 합성, QLoRA 학습 후 이 PC Ollama에 가중치 4개 등록 |
 
 ## 핵심 데이터 흐름
 
