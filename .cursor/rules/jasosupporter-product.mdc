@@ -114,8 +114,9 @@ AI는 사용자가 입력·선택한 Experience만 근거로 답한다.
 
 ## 기술 스택
 
-- Flutter(Dart) + Riverpod + go_router
-- FastAPI 백엔드 (LLM·임베딩·RAG·CRUD)
+- Flutter(Dart) + Riverpod + go_router. Windows 전용
+- 코칭은 이 PC Ollama의 가중치 4개. 묶음 이름은 `jaso-coach`이고, 가중치 파일은 이 저장소에 두지 않는다
+- FastAPI는 프롬프트·저장·로그인을 맡는다
 - API Key는 서버 `.env`만. 클라이언트 비노출
 - 화면 → Provider → Repository/AiService → ApiClient → FastAPI
 

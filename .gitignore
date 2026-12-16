@@ -25,7 +25,6 @@ migrate_working_dir/
 
 # Flutter/Dart/Pub related
 **/doc/api/
-**/ios/Flutter/.last_build_id
 .dart_tool/
 .flutter-plugins-dependencies
 .pub-cache/
@@ -46,9 +45,12 @@ assets/.env
 # eval live reports (local baseline)
 backend/eval/reports/
 
-# Local Ollama on D: (installer, binaries, models). Do not commit.
-/tools/ollama/
-/tools/ollama-models/
-/tools/ollama-tmp/
-/tools/flutter-tmp/
-/tools/OllamaSetup.exe
+# Local caches and this PC's toolchain. Not part of the app.
+/.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.sqlite3
+/tools/
