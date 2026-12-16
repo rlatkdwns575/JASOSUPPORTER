@@ -41,11 +41,11 @@ class ExperienceInputChrome extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 760),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.md),
-                border: Border.all(color: AppColors.outlineVariant),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                border: Border.all(color: AppColors.outline),
               ),
               child: Row(
                 children: [
@@ -53,12 +53,12 @@ class ExperienceInputChrome extends StatelessWidget {
                     tooltip: backLabel,
                     onPressed: canEdit ? onBack : null,
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.experienceTint,
-                      foregroundColor: AppColors.experience,
+                      backgroundColor: AppColors.primaryContainer,
+                      foregroundColor: AppColors.onPrimaryContainer,
                     ),
                     icon: const Icon(Icons.arrow_back, size: 20),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +77,7 @@ class ExperienceInputChrome extends StatelessWidget {
                             Icon(
                               categoryIcon,
                               size: 14,
-                              color: AppColors.experience,
+                              color: AppColors.onPrimaryContainer,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -85,7 +85,7 @@ class ExperienceInputChrome extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.experience,
+                                color: AppColors.onPrimaryContainer,
                               ),
                             ),
                           ],
@@ -96,8 +96,8 @@ class ExperienceInputChrome extends StatelessWidget {
                   const SizedBox(width: 8),
                   FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.experience,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,
@@ -114,18 +114,18 @@ class ExperienceInputChrome extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.lg),
         Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(AppRadii.md),
-                border: Border.all(color: AppColors.outlineVariant),
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                border: Border.all(color: AppColors.outline),
               ),
               child: IgnorePointer(
                 ignoring: !canEdit,

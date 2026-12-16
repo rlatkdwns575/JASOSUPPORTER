@@ -7,6 +7,7 @@ import 'package:chatgptmini/features/experience/spec/item_factory.dart';
 import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 어학 성적 스펙 전용 입력 화면 (고용 페이지형).
 class LanguageSpecInputPanel extends StatefulWidget {
@@ -112,7 +113,7 @@ class _LanguageSpecInputPanelState extends State<LanguageSpecInputPanel> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(

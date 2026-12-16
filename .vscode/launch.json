@@ -21,6 +21,26 @@
       ]
     },
     {
+      "name": "JasoSupporter (Windows, Railway)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "windows",
+      "args": [
+        "--dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app"
+      ]
+    },
+    {
+      "name": "JasoSupporter (Windows, localhost)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "windows",
+      "args": [
+        "--dart-define=API_BASE_URL=http://localhost:8000"
+      ]
+    },
+    {
       "name": "JasoSupporter (localhost)",
       "request": "launch",
       "type": "dart",

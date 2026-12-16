@@ -7,6 +7,7 @@ import 'package:chatgptmini/features/experience/spec/item_factory.dart';
 import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 자격증 스펙 전용 입력 화면 (고용 페이지형).
 class CertificateSpecInputPanel extends StatefulWidget {
@@ -115,7 +116,7 @@ class _CertificateSpecInputPanelState extends State<CertificateSpecInputPanel> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(
@@ -134,7 +135,7 @@ class _CertificateSpecInputPanelState extends State<CertificateSpecInputPanel> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _number,
                   decoration: specFieldDecoration(

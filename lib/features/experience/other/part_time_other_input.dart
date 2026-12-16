@@ -9,6 +9,7 @@ import 'package:chatgptmini/features/experience/other/other_star_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 아르바이트 전용 입력 화면.
 class PartTimeOtherInputPanel extends StatefulWidget {
@@ -99,7 +100,7 @@ class _PartTimeOtherInputPanelState extends State<PartTimeOtherInputPanel> {
                     hint: '예: 카페 아르바이트, 매장 스태프',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(

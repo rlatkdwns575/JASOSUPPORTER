@@ -23,7 +23,7 @@ void main() {
     final String message = apiErrorMessage(
       ApiException(401, '{"detail":"Invalid or expired token"}'),
     );
-    expect(message, '로그인이 만료되었거나 인증이 필요합니다. 설정에서 다시 로그인해 주세요.');
+    expect(message, '로그인이 필요합니다. 다시 로그인해 주세요.');
   });
 
   test('apiErrorMessage keeps login credential detail', () {

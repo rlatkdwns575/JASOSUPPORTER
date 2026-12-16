@@ -2,6 +2,7 @@ import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/core/theme/app_colors.dart';
 import 'package:chatgptmini/core/widgets/app_components.dart';
 import 'package:chatgptmini/features/experience/experience_hub_panel.dart';
+import 'package:chatgptmini/features/experience/experience_nav.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -19,14 +20,13 @@ class ExperienceSubtypePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<ExperienceSubtype> subtypes =
-        ExperienceSubtypeCopy.forCategory(category);
+    final List<ExperienceSubtype> subtypes = ExperienceSubtypeCopy.forCategory(category);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadii.md),
@@ -35,16 +35,15 @@ class ExperienceSubtypePicker extends StatelessWidget {
           child: Row(
             children: [
               IconButton(
-                tooltip: '경험 정리로 돌아가기',
-                onPressed:
-                    enabled ? () => context.go(AppRoutes.experience) : null,
+                tooltip: ExperienceNav.backToHubLabel,
+                onPressed: enabled ? () => ExperienceNav.goHub(context) : null,
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.experienceTint,
-                  foregroundColor: AppColors.experience,
+                  backgroundColor: AppColors.primaryContainer,
+                  foregroundColor: AppColors.onPrimaryContainer,
                 ),
                 icon: const Icon(Icons.arrow_back, size: 20),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +70,7 @@ class ExperienceSubtypePicker extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.lg),
         for (final ExperienceSubtype subtype in subtypes) ...[
           Material(
             color: Colors.transparent,
@@ -80,13 +79,13 @@ class ExperienceSubtypePicker extends StatelessWidget {
               onTap: !enabled
                   ? null
                   : () => context.go(
-                        AppRoutes.experienceFormSubtype(
-                          category.queryValue,
-                          subtype.queryValue,
-                        ),
+                      AppRoutes.experienceFormSubtype(
+                        category.queryValue,
+                        subtype.queryValue,
                       ),
+                    ),
               child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(AppRadii.md),
@@ -96,8 +95,8 @@ class ExperienceSubtypePicker extends StatelessWidget {
                   children: [
                     AccentIconChip(
                       icon: subtype.icon,
-                      color: AppColors.experience,
-                      tint: AppColors.experienceTint,
+                      color: AppColors.onPrimaryContainer,
+                      tint: AppColors.primaryContainer,
                       size: 40,
                     ),
                     const SizedBox(width: 12),

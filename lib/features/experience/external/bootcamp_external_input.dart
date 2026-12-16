@@ -10,6 +10,7 @@ import 'package:chatgptmini/features/experience/external/external_star_fields.da
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 교육이수(부트캠프) 전용 입력 화면 (고용 페이지형).
 class BootcampExternalInputPanel extends StatefulWidget {
@@ -111,7 +112,7 @@ class _BootcampExternalInputPanelState
                     hint: '과정명을 입력해 주세요',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(

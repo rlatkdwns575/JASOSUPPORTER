@@ -1,6 +1,4 @@
 import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/core/widgets/app_brand_mark.dart';
 import 'package:chatgptmini/core/widgets/app_components.dart';
 import 'package:chatgptmini/core/widgets/markdown_text.dart';
 import 'package:chatgptmini/data/services/assistant_prompts.dart';
@@ -100,20 +98,13 @@ class ChatMessageList extends StatelessWidget {
               ? UserChatBubble(text: messages[i].text, bubbleMaxWidth: bubbleMaxWidth)
               : AssistantChatBubble(
                   text: messages[i].text,
-                  bubbleMaxWidth: bubbleMaxWidth,
                   showActions: messages[i].text.trim().isNotEmpty,
                   applyLabel: applyLabel,
                   copyLabel: copyLabel,
                   saveLabel: saveLabel,
-                  onApply: onApplyAssistantText == null
-                      ? null
-                      : () => onApplyAssistantText!(messages[i].text),
-                  onCopy: onCopyAssistantText == null
-                      ? null
-                      : () => onCopyAssistantText!(messages[i].text),
-                  onSave: onSaveAssistantText == null
-                      ? null
-                      : () => onSaveAssistantText!(messages[i].text),
+                  onApply: onApplyAssistantText == null ? null : () => onApplyAssistantText!(messages[i].text),
+                  onCopy: onCopyAssistantText == null ? null : () => onCopyAssistantText!(messages[i].text),
+                  onSave: onSaveAssistantText == null ? null : () => onSaveAssistantText!(messages[i].text),
                 ),
       ],
     );
@@ -136,16 +127,15 @@ class UserChatBubble extends StatelessWidget {
       alignment: Alignment.centerRight,
       child: Container(
         constraints: BoxConstraints(maxWidth: bubbleMaxWidth),
-        padding: AppChatStyle.bubblePadding,
-        margin: AppChatStyle.bubbleMargin,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        margin: const EdgeInsets.fromLTRB(32, 6, 16, 6),
         decoration: BoxDecoration(
-          color: AppColors.primaryContainer.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(AppChatStyle.bubbleRadius),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
+          color: AppColors.primaryContainer,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
         child: SelectableText(
-          text.softWrapWords(),
-          style: AppChatStyle.body.copyWith(color: AppColors.onPrimaryContainer),
+          text,
+          style: AppChatStyle.body.copyWith(color: AppColors.onSurface),
         ),
       ),
     );
@@ -156,7 +146,6 @@ class AssistantChatBubble extends StatelessWidget {
   const AssistantChatBubble({
     super.key,
     required this.text,
-    required this.bubbleMaxWidth,
     this.showActions = false,
     this.onApply,
     this.onCopy,
@@ -167,7 +156,6 @@ class AssistantChatBubble extends StatelessWidget {
   });
 
   final String text;
-  final double bubbleMaxWidth;
   final bool showActions;
   final VoidCallback? onApply;
   final VoidCallback? onCopy;
@@ -178,95 +166,63 @@ class AssistantChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: AppChatStyle.bubbleMargin,
-        constraints: BoxConstraints(maxWidth: bubbleMaxWidth),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AppBrandMark(size: 26),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('코치', style: AppChatStyle.caption),
+          const SizedBox(height: 4),
+          text.isEmpty
+              ? Text(
+                  '답변을 생성하는 중입니다...',
+                  style: AppChatStyle.hint,
+                )
+              : MarkdownText(
+                  text,
+                  baseStyle: AppChatStyle.body.copyWith(height: 1.5),
+                ),
+          if (showActions) ...[
+            const SizedBox(height: 4),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
                 children: [
-                  text.isEmpty
-                      ? Text(
-                          '답변을 생성하는 중입니다...',
-                          style: AppChatStyle.hint,
-                        )
-                      : MarkdownText(
-                          text,
-                          baseStyle: AppChatStyle.body.copyWith(height: 1.5),
-                        ),
-                  if (showActions) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        if (onApply != null)
-                          _ChatActionButton(
-                            icon: Icons.assignment_returned_outlined,
-                            label: applyLabel,
-                            onPressed: onApply!,
-                          ),
-                        if (onCopy != null)
-                          _ChatActionButton(
-                            icon: Icons.copy_outlined,
-                            label: copyLabel,
-                            onPressed: onCopy!,
-                          ),
-                        if (onSave != null)
-                          _ChatActionButton(
-                            icon: Icons.history_edu_outlined,
-                            label: saveLabel,
-                            onPressed: onSave!,
-                          ),
-                      ],
-                    ),
-                  ],
+                  if (onApply != null) _ChatTextAction(label: applyLabel, onPressed: onApply!),
+                  if (onCopy != null) _ChatTextAction(label: copyLabel, onPressed: onCopy!),
+                  if (onSave != null) _ChatTextAction(label: saveLabel, onPressed: onSave!),
                 ],
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _ChatActionButton extends StatelessWidget {
-  const _ChatActionButton({
-    required this.icon,
+class _ChatTextAction extends StatelessWidget {
+  const _ChatTextAction({
     required this.label,
     required this.onPressed,
   });
 
-  final IconData icon;
   final String label;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
+    return TextButton(
       onPressed: onPressed,
-      icon: Icon(icon, size: 14),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
+      style: TextButton.styleFrom(
         foregroundColor: AppColors.onSurfaceVariant,
-        side: AppChatStyle.hairline,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         visualDensity: VisualDensity.compact,
         textStyle: AppChatStyle.caption.copyWith(fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.sm),
-        ),
       ),
+      child: Text(label),
     );
   }
 }

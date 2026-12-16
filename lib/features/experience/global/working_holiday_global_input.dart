@@ -10,6 +10,7 @@ import 'package:chatgptmini/features/experience/global/global_star_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 워킹홀리데이 전용 입력 화면 (고용 페이지형).
 class WorkingHolidayGlobalInputPanel extends StatefulWidget {
@@ -122,7 +123,7 @@ class _WorkingHolidayGlobalInputPanelState
                     hint: '예: 캐나다 밴쿠버',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(
@@ -141,7 +142,7 @@ class _WorkingHolidayGlobalInputPanelState
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _language,
                   decoration: globalFieldDecoration(

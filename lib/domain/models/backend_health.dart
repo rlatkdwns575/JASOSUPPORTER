@@ -18,11 +18,13 @@ class BackendHealth {
   final bool geminiEnabled;
   final bool authRequired;
   final bool jwtSecretConfigured;
+
   /// null = 구버전 서버. true = CORS `*`(또는 비어 있음).
   final bool? corsOpen;
   final String? genaiSdk;
   final String llmProvider;
   final bool ollamaConfigured;
+
   /// null = 서버가 필드를 안 보냄(구버전). true/false = 프로브 결과.
   final bool? ollamaReachable;
   final bool cloudAiEnabled;
@@ -42,9 +44,7 @@ class BackendHealth {
       genaiSdk: json['genaiSdk']?.toString(),
       llmProvider: json['llmProvider']?.toString() ?? 'ollama',
       ollamaConfigured: json['ollamaConfigured'] != false,
-      ollamaReachable: json.containsKey('ollamaReachable')
-          ? json['ollamaReachable'] == true
-          : null,
+      ollamaReachable: json.containsKey('ollamaReachable') ? json['ollamaReachable'] == true : null,
       cloudAiEnabled: json['cloudAiEnabled'] == true,
       localModel: json['localModel']?.toString(),
     );
@@ -86,21 +86,16 @@ class BackendHealth {
     if (ollamaReachable!) {
       return '가능 · AI 사용 가능';
     }
-    return '불가 · RunPod Pod Start 필요';
+    return '이 PC의 Ollama를 확인해 주세요';
   }
 
-  /// 설정 화면 RunPod 가이드에 쓸 짧은 상태 한 줄.
+  /// 설정 화면 로컬 Ollama 안내 한 줄.
   String get runPodGuideStatusLine {
-    if (!isLocalLlm || !ollamaConfigured) {
-      return '서버 OLLAMA_* 설정을 확인하세요.';
-    }
     if (ollamaReachable == true) {
-      return 'AI 연결됨. 작업이 끝나면 RunPod에서 Pod를 Stop 하세요.';
+      return '서버에도 모델이 연결되어 있습니다. Windows 앱은 이 PC의 Ollama를 사용합니다.';
     }
-    if (ollamaReachable == false) {
-      return 'AI 끊김. RunPod 콘솔에서 Pod를 Start → 1~3분 대기 → 상태 새로고침.';
-    }
-    return 'AI 상태를 아직 확인하지 못했습니다. «상태 새로고침»을 눌러 주세요.';
+    return 'Windows 앱이 이 PC의 Ollama로 코칭합니다. '
+        '모델은 qwen3.8:27b 입니다.';
   }
 
   String get cloudAiLabel => '비활성 — Ollama만 사용';

@@ -136,28 +136,22 @@ ChatCoachMeta settingsMutedCoachMeta() {
   final String text = latestAssistantText?.trim() ?? '';
   return switch (mode) {
     AssistantMode.experienceSpec => (
-        apply: '경험 확인에 적용',
-        copy: '클립보드에 복사',
-        save: '경험 카드로 저장',
-      ),
+      apply: '경험 확인에 적용',
+      copy: '클립보드에 복사',
+      save: '경험 카드로 저장',
+    ),
     AssistantMode.masterResume => (
-        apply: text.isNotEmpty &&
-                (text.contains('id:') ||
-                    (text.contains('추천') && text.contains('경험')))
-            ? '문항 경험에 적용'
-            : '초안에 적용',
-        copy: '클립보드에 복사',
-        save: '새 버전으로 저장',
-      ),
+      apply: text.isNotEmpty && (text.contains('id:') || (text.contains('추천') && text.contains('경험')))
+          ? '문항 경험에 적용'
+          : '초안에 적용',
+      copy: '클립보드에 복사',
+      save: '새 버전으로 저장',
+    ),
     AssistantMode.interview => (
-        apply: InterviewQuestionParser.looksLikeQuestionList(text)
-            ? '질문 목록에 적용'
-            : '답변에 반영',
-        copy: '클립보드에 복사',
-        save: InterviewQuestionParser.looksLikeQuestionList(text)
-            ? '질문 목록 저장'
-            : '면접 답변 저장',
-      ),
+      apply: InterviewQuestionParser.looksLikeQuestionList(text) ? '질문 목록에 적용' : '답변에 반영',
+      copy: '클립보드에 복사',
+      save: InterviewQuestionParser.looksLikeQuestionList(text) ? '질문 목록 저장' : '면접 답변 저장',
+    ),
   };
 }
 
@@ -171,40 +165,139 @@ String coachHintForMode(AssistantMode mode) {
 }
 
 /// Sidebar 바깥에서 쓰는 작업 영역: 본문 | AI 챗봇(고정 폭).
-class ChatFirstShell extends StatelessWidget {
+///
+/// 본문이 480px 이상 남으면 코치를 옆에 둔다.
+/// 그보다 좁을 때만 오른쪽 버튼으로 연다.
+class ChatFirstShell extends StatefulWidget {
   const ChatFirstShell({
     super.key,
     required this.workBody,
     required this.coachPanel,
     this.chatWidth = 360,
+    this.showCoach = true,
   });
 
   final Widget workBody;
   final Widget coachPanel;
   final double chatWidth;
 
+  /// 설정처럼 코치가 필요 없는 화면은 본문만 둔다.
+  final bool showCoach;
+
+  static const double minWorkWidth = 480;
+
+  @override
+  State<ChatFirstShell> createState() => _ChatFirstShellState();
+}
+
+class _ChatFirstShellState extends State<ChatFirstShell> {
+  bool _coachOpen = false;
+
   @override
   Widget build(BuildContext context) {
+    if (!widget.showCoach) {
+      return ClipRect(child: widget.workBody);
+    }
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints cons) {
-        final bool stackChat = cons.maxWidth < 980;
-        if (stackChat) {
-          return Column(
+        final bool sideBySide = cons.maxWidth >= widget.chatWidth + ChatFirstShell.minWorkWidth;
+        if (sideBySide) {
+          return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: 5, child: workBody),
-              Expanded(flex: 4, child: coachPanel),
+              Expanded(child: ClipRect(child: widget.workBody)),
+              SizedBox(
+                width: widget.chatWidth,
+                child: ClipRect(child: widget.coachPanel),
+              ),
             ],
           );
         }
+        if (!_coachOpen) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: ClipRect(child: widget.workBody)),
+              _CoachEdgeButton(
+                tooltip: 'AI 코칭 열기',
+                icon: Icons.auto_awesome,
+                onPressed: () => setState(() => _coachOpen = true),
+              ),
+            ],
+          );
+        }
+        final double openedCoachW = math.min(
+          widget.chatWidth,
+          math.max(280, cons.maxWidth - 280),
+        );
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: workBody),
-            SizedBox(width: chatWidth, child: coachPanel),
+            Expanded(child: ClipRect(child: widget.workBody)),
+            SizedBox(
+              width: openedCoachW,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  border: Border(
+                    left: BorderSide(color: AppColors.outlineVariant),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        tooltip: 'AI 코칭 닫기',
+                        onPressed: () => setState(() => _coachOpen = false),
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+                    ),
+                    Expanded(child: ClipRect(child: widget.coachPanel)),
+                  ],
+                ),
+              ),
+            ),
           ],
         );
       },
+    );
+  }
+}
+
+class _CoachEdgeButton extends StatelessWidget {
+  const _CoachEdgeButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(left: BorderSide(color: AppColors.outlineVariant)),
+      ),
+      child: SizedBox(
+        width: 44,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: IconButton(
+              tooltip: tooltip,
+              onPressed: onPressed,
+              icon: Icon(icon, size: 18, color: AppColors.primary),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -271,9 +364,9 @@ class ChatCoachPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: meta.tint,
-        border: const Border(left: BorderSide(color: AppColors.outlineVariant)),
+      decoration: const BoxDecoration(
+        color: AppColors.scaffold,
+        border: Border(left: BorderSide(color: AppColors.outlineVariant)),
       ),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints cons) {
@@ -292,7 +385,6 @@ class ChatCoachPanel extends StatelessWidget {
                   ),
                   child: Text(meta.mutedHint!, style: AppChatStyle.meta),
                 ),
-              if (!meta.muted && meta.chips.isNotEmpty && !tight) _buildChips(),
               Expanded(
                 child: Stack(
                   alignment: Alignment.center,
@@ -320,6 +412,7 @@ class ChatCoachPanel extends StatelessWidget {
                   ],
                 ),
               ),
+              if (!meta.muted && meta.chips.isNotEmpty && !tight) _buildChips(),
               if (!meta.muted)
                 ChatComposer(
                   controller: inputController,
@@ -351,45 +444,28 @@ class ChatCoachPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppChatStyle.panelInset,
-        12,
+        AppSpacing.md,
         AppChatStyle.panelInset,
-        10,
+        AppSpacing.md,
       ),
       decoration: const BoxDecoration(
+        color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppChatStyle.border)),
       ),
       child: Row(
         children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: meta.accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-            ),
-            child: Icon(Icons.auto_awesome, size: 16, color: meta.accent),
-          ),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('AI 코칭', style: AppChatStyle.title),
+                const Text('코칭', style: AppChatStyle.title),
                 const SizedBox(height: 2),
                 Text(
                   meta.modeLabel,
-                  style: AppChatStyle.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: meta.accent,
-                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppChatStyle.caption,
                 ),
-                if (!meta.muted) ...[
-                  const SizedBox(height: 1),
-                  Text(
-                    GeminiModelOption.displayLabel(selectedModelId),
-                    style: AppChatStyle.caption,
-                  ),
-                ],
               ],
             ),
           ),
@@ -397,7 +473,7 @@ class ChatCoachPanel extends StatelessWidget {
             StatusPill(
               label: selectionStatusLabel!.trim(),
               icon: Icons.fact_check_outlined,
-              color: meta.accent,
+              color: AppColors.primary,
             ),
         ],
       ),
@@ -405,31 +481,28 @@ class ChatCoachPanel extends StatelessWidget {
   }
 
   Widget _buildChips() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppChatStyle.panelInset,
-        8,
-        AppChatStyle.panelInset,
-        4,
-      ),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final ChatCoachChip chip in meta.chips)
-            ActionChip(
-              label: Text(
-                chip.label,
-                style: AppChatStyle.chip.copyWith(color: meta.accent),
-              ),
-              backgroundColor: AppColors.surface,
-              side: BorderSide(color: meta.accent.withValues(alpha: 0.28)),
-              onPressed: isGenerating ? null : chip.onTap,
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppChatStyle.panelInset),
+        itemCount: meta.chips.length,
+        separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+        itemBuilder: (BuildContext context, int index) {
+          final ChatCoachChip chip = meta.chips[index];
+          return ActionChip(
+            label: Text(chip.label, style: AppChatStyle.chip),
+            backgroundColor: AppColors.surface,
+            side: const BorderSide(color: AppColors.outline),
+            onPressed: isGenerating ? null : chip.onTap,
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.lg),
             ),
-        ],
+          );
+        },
       ),
     );
   }

@@ -10,6 +10,7 @@ import 'package:chatgptmini/features/experience/external/external_star_fields.da
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 직장경력(인턴십) 전용 입력 화면 (고용 페이지형).
 class InternshipExternalInputPanel extends StatefulWidget {
@@ -209,7 +210,7 @@ class _InternshipExternalInputPanelState
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(
@@ -229,7 +230,7 @@ class _InternshipExternalInputPanelState
                   ],
                 ),
                 if (leftJob) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: _leaveReason,
                     decoration: externalFieldDecoration(

@@ -10,6 +10,7 @@ import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 학내외활동(동아리) 전용 입력 화면 (고용 페이지형).
 class ClubCampusInputPanel extends StatefulWidget {
@@ -118,7 +119,7 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
                     hint: '활동명을 입력해 주세요',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(
@@ -137,7 +138,7 @@ class _ClubCampusInputPanelState extends State<ClubCampusInputPanel> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _scale,
                   decoration: campusFieldDecoration(

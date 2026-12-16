@@ -1,9 +1,8 @@
-import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/features/experience/experience_input_chrome.dart';
+import 'package:chatgptmini/features/experience/experience_nav.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 export 'package:chatgptmini/features/experience/experience_field_style.dart'
     show externalFieldDecoration;
@@ -77,8 +76,8 @@ class _ExternalInputShellState extends State<ExternalInputShell> {
       title: subtype.title,
       categoryLabel: '교외 활동',
       categoryIcon: Icons.work_outline,
-      backLabel: '세부 유형으로 돌아가기',
-      onBack: () => context.go(AppRoutes.experienceFormCategory('external')),
+      backLabel: ExperienceNav.backToHubLabel,
+      onBack: () => ExperienceNav.goHub(context),
       form: widget.form,
       onSubmit: _save,
       submitLabel:

@@ -134,6 +134,33 @@ def test_master_essay_and_version_delete(
     )
 
 
+def test_chat_prompt_includes_experience_without_ollama(
+    client: TestClient, user_headers: dict[str, str], monkeypatch
+) -> None:
+    def fail_if_called(*_args, **_kwargs):
+        raise AssertionError("Ollama는 /chat/prompt 에서 호출되면 안 됩니다.")
+
+    monkeypatch.setattr(
+        "app.routers.chat.resolve_provider_for_request",
+        fail_if_called,
+    )
+    client.post("/experiences", json=_experience("exp_prompt_1"), headers=user_headers)
+    response = client.post(
+        "/chat/prompt",
+        json={
+            "mode": "masterResume",
+            "messages": [{"role": "user", "text": "이 경험으로 초안"}],
+            "targetJob": "백엔드 엔지니어",
+            "selectedExperienceIds": ["exp_prompt_1"],
+        },
+        headers=user_headers,
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert "부트캠프 최종 프로젝트" in body["prompt"]
+    assert body["model"]
+
+
 def test_chat_sse_shape(client: TestClient, user_headers: dict[str, str]) -> None:
     client.post("/experiences", json=_experience("exp_chat_1"), headers=user_headers)
     body = {

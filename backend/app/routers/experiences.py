@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from .. import store
 from ..deps import get_user_id
 from ..models import Experience
+from ..security import RejectedInput, checked_doc_id
 
 router = APIRouter(prefix="/experiences", tags=["experiences"])
 
@@ -26,9 +27,12 @@ def get_experience(experience_id: str, user_id: str = Depends(get_user_id)) -> d
 def save_experience(payload: Experience, user_id: str = Depends(get_user_id)) -> dict:
     if not payload.id.strip():
         raise HTTPException(status_code=400, detail="Experience id is required")
+    try:
+        doc_id = checked_doc_id(payload.id)
+    except RejectedInput as exc:
+        raise HTTPException(status_code=400, detail=exc.detail) from exc
     data = payload.model_dump(by_alias=True)
-    store.upsert(store.KIND_EXPERIENCE, user_id, payload.id, data)
-    return data
+    return store.upsert(store.KIND_EXPERIENCE, user_id, doc_id, data)
 
 
 @router.delete("/{experience_id}")

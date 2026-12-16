@@ -19,12 +19,15 @@ class CareerDataLoadingBanner extends ConsumerWidget {
     }
 
     return const Padding(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, 0),
       child: Material(
         color: AppColors.experienceTint,
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        borderRadius: BorderRadius.all(Radius.circular(AppRadii.lg)),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.md,
+          ),
           child: Row(
             children: [
               SizedBox(
@@ -32,7 +35,7 @@ class CareerDataLoadingBanner extends ConsumerWidget {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              SizedBox(width: 10),
+              SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
                   '경력 데이터를 불러오는 중입니다…',

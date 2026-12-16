@@ -17,6 +17,7 @@ class ChatTurn {
     required this.selectedExperienceIds,
     required this.attachments,
     this.model = '',
+    this.coachStyle = '',
   });
 
   final ChatMessage userMessage;
@@ -27,6 +28,7 @@ class ChatTurn {
   final List<String> selectedExperienceIds;
   final List<AiBinaryPart> attachments;
   final String model;
+  final String coachStyle;
 }
 
 class ChatFlowController {
@@ -45,6 +47,7 @@ class ChatFlowController {
     required String targetJob,
     List<String> selectedExperienceIds = const [],
     String model = '',
+    String coachStyle = '',
   }) {
     final String main = mainText.trim();
     final String attachment = attachmentText.trim();
@@ -72,6 +75,7 @@ class ChatFlowController {
       targetJob: targetJob,
       selectedExperienceIds: selectedExperienceIds,
       model: model,
+      coachStyle: coachStyle,
     );
   }
 
@@ -84,6 +88,7 @@ class ChatFlowController {
     required String targetJob,
     List<String> selectedExperienceIds = const [],
     String model = '',
+    String coachStyle = '',
   }) {
     return _createTurn(
       mode: mode,
@@ -94,6 +99,7 @@ class ChatFlowController {
       targetJob: targetJob,
       selectedExperienceIds: selectedExperienceIds,
       model: model,
+      coachStyle: coachStyle,
     );
   }
 
@@ -106,6 +112,7 @@ class ChatFlowController {
       selectedExperienceIds: turn.selectedExperienceIds,
       attachments: turn.attachments,
       model: turn.model,
+      coachStyle: turn.coachStyle,
     );
   }
 
@@ -129,6 +136,7 @@ class ChatFlowController {
     required String targetJob,
     required List<String> selectedExperienceIds,
     String model = '',
+    String coachStyle = '',
   }) {
     final ChatMessage userMessage = ChatMessage(
       isMe: true,
@@ -138,8 +146,7 @@ class ChatFlowController {
 
     final List<AiChatMessage> history = [
       for (final ChatMessage chat in [...currentChats, userMessage])
-        if (chat.text.trim().isNotEmpty)
-          AiChatMessage(role: chat.isMe ? 'user' : 'assistant', text: chat.text),
+        if (chat.text.trim().isNotEmpty) AiChatMessage(role: chat.isMe ? 'user' : 'assistant', text: chat.text),
     ];
 
     return ChatTurn(
@@ -150,6 +157,7 @@ class ChatFlowController {
       targetJob: targetJob,
       selectedExperienceIds: selectedExperienceIds,
       model: model,
+      coachStyle: coachStyle,
       attachments: attachments
           .map(
             (PickedAttachment attachment) => AiBinaryPart(

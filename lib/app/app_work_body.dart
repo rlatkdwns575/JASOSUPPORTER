@@ -1,8 +1,10 @@
+import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/app/app_section.dart';
 import 'package:chatgptmini/domain/models/career_artifacts.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/domain/models/spec_item.dart';
 import 'package:chatgptmini/features/experience/experience_route_body.dart';
+import 'package:chatgptmini/features/application_tracker/job_postings_panel.dart';
 import 'package:chatgptmini/features/home/home_dashboard.dart';
 import 'package:chatgptmini/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,8 @@ class AppWorkBody extends StatelessWidget {
     required this.onNavigate,
     required this.onAddExperience,
     required this.onExportExperiences,
+    required this.targetJobController,
+    required this.onSaveTargetJob,
     required this.onOpenExperience,
     required this.onOpenHubItem,
     required this.onConfirmSave,
@@ -61,6 +65,8 @@ class AppWorkBody extends StatelessWidget {
   final ValueChanged<String> onNavigate;
   final VoidCallback onAddExperience;
   final VoidCallback onExportExperiences;
+  final TextEditingController targetJobController;
+  final Future<void> Function() onSaveTargetJob;
   final ValueChanged<Experience> onOpenExperience;
   final ValueChanged<String> onOpenHubItem;
   final VoidCallback onConfirmSave;
@@ -104,6 +110,9 @@ class AppWorkBody extends StatelessWidget {
           specCount: specCount,
           interviewAnswerCount: interviewAnswerCount,
           onExportExperiences: onExportExperiences,
+          targetJobController: targetJobController,
+          onSaveTargetJob: onSaveTargetJob,
+          enabled: enabled,
         );
       case AppSection.experience:
         return ExperienceRouteBody(
@@ -130,6 +139,11 @@ class AppWorkBody extends StatelessWidget {
           onBackFromConfirm: onBackFromConfirm,
           onEditPendingExperience: onEditPendingExperience,
           onEditPendingSpec: onEditPendingSpec,
+        );
+      case AppSection.jobs:
+        return JobPostingsPanel(
+          records: applicationRecords,
+          onOpenApplications: () => onNavigate(AppRoutes.applications),
         );
       case AppSection.applications:
         return _withHeader(applicationsWorkspace);

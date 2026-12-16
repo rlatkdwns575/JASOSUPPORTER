@@ -25,8 +25,8 @@ void main() {
     expect(health.isLocalLlm, isTrue);
     expect(health.llmProviderLabel, contains('Ollama'));
     expect(health.ollamaReachable, isFalse);
-    expect(health.ollamaReachableLabel, contains('Start'));
-    expect(health.runPodGuideStatusLine, contains('Start'));
+    expect(health.ollamaReachableLabel, contains('Ollama'));
+    expect(health.runPodGuideStatusLine, contains('Ollama'));
     expect(health.cloudAiLabel, contains('Ollama'));
   });
 

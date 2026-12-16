@@ -63,15 +63,15 @@ class SpecSummarySection extends StatelessWidget {
               style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant, height: 1.35),
             ),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.lg),
         ],
         if (list.isEmpty)
           Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: compact ? 12 : 18),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: compact ? 12 : 16),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               border: Border.all(color: AppColors.outlineVariant),
             ),
             child: Text(
@@ -95,14 +95,14 @@ class SpecSummarySection extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: FilledButton.tonal(
               style: FilledButton.styleFrom(
-                foregroundColor: AppColors.experience,
-                backgroundColor: AppColors.experienceTint,
+                foregroundColor: AppColors.onPrimaryContainer,
+                backgroundColor: AppColors.primaryContainer,
                 padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 12 : 14,
+                  horizontal: compact ? 12 : 16,
                   vertical: compact ? 8 : 12,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                 ),
               ),
               onPressed: onAdd,
@@ -120,7 +120,7 @@ class SpecSummarySection extends StatelessWidget {
     return AppCard(
       elevated: false,
       borderColor: AppColors.outlineVariant,
-      padding: EdgeInsets.fromLTRB(18, compact ? 12 : 16, 18, compact ? 12 : 16),
+      padding: EdgeInsets.fromLTRB(16, compact ? 12 : 16, 16, compact ? 12 : 16),
       child: body,
     );
   }
@@ -142,17 +142,15 @@ class _SpecSummaryTile extends StatelessWidget {
     final bool isCert = item.type == SpecItemType.certificate;
     final String badge = isCert ? "자격증" : item.title;
     final String body = isCert
-        ? (item.issuedAt.trim().isEmpty
-            ? item.title
-            : "${item.title}  ·  취득 ${item.issuedAt.trim()}")
+        ? (item.issuedAt.trim().isEmpty ? item.title : "${item.title}  ·  취득 ${item.issuedAt.trim()}")
         : item.value;
 
     if (compact) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadii.md),
           border: Border.all(color: AppColors.outlineVariant),
         ),
         child: Row(
@@ -186,7 +184,7 @@ class _SpecSummaryTile extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12, 12, onDelete == null ? 12 : 4, 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Row(
@@ -199,15 +197,15 @@ class _SpecSummaryTile extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.experienceTint,
-                    borderRadius: BorderRadius.circular(6),
+                    color: AppColors.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadii.lg),
                   ),
                   child: Text(
                     badge,
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.experience,
+                      color: AppColors.onPrimaryContainer,
                     ),
                   ),
                 ),
@@ -230,7 +228,7 @@ class _SpecSummaryTile extends StatelessWidget {
             IconButton(
               tooltip: "삭제",
               onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
+              icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.onSurfaceVariant),
             ),
         ],
       ),

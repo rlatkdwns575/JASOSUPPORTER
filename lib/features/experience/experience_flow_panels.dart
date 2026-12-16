@@ -32,11 +32,15 @@ class ExperienceConfirmPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<ExperienceStarIssue> issues = ExperienceStarValidator.issuesFor(experiences);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+      padding: AppSpacing.pagePadding,
       children: [
         const Text(
-          'STAR 확인',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.onSurface),
+          '저장 전에 상황·과제·행동·성과·배운 점이 빠지지 않았는지 확인합니다.',
+          style: TextStyle(
+            fontSize: 13,
+            color: AppColors.onSurfaceVariant,
+            height: 1.4,
+          ),
         ),
         if (issues.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -47,7 +51,7 @@ class ExperienceConfirmPanel extends StatelessWidget {
               children: [
                 const Text(
                   '보완하면 더 좋은 카드',
-                  style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.warning),
+                  style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.onSurface),
                 ),
                 const SizedBox(height: 8),
                 for (final ExperienceStarIssue issue in issues)
@@ -91,7 +95,11 @@ class ExperienceConfirmPanel extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       ExperienceStarValidator.missingMessages(experience).join(' · '),
-                      style: const TextStyle(fontSize: 12, color: AppColors.warning, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -101,13 +109,11 @@ class ExperienceConfirmPanel extends StatelessWidget {
                   _StarLine(label: '성과', value: experience.result),
                   _StarLine(label: '배운 점', value: experience.learned),
                   if (onEditExperience != null) ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.md),
                     Align(
                       alignment: Alignment.centerRight,
                       child: OutlinedButton.icon(
-                        onPressed: enabled
-                            ? () => onEditExperience!(experience)
-                            : null,
+                        onPressed: enabled ? () => onEditExperience!(experience) : null,
                         icon: const Icon(Icons.edit_outlined, size: 16),
                         label: const Text('이 카드 수정'),
                       ),
@@ -149,15 +155,17 @@ class ExperienceConfirmPanel extends StatelessWidget {
               ),
             ),
         ],
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
-            OutlinedButton(
+            OutlinedButton.icon(
               onPressed: enabled ? onBack : null,
-              child: const Text('입력으로'),
+              icon: const Icon(Icons.arrow_back, size: 16),
+              label: const Text('경험 정리로'),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.md),
             FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
               onPressed: enabled && (experiences.isNotEmpty || specItems.isNotEmpty) ? onConfirmSave : null,
               icon: const Icon(Icons.check, size: 18),
               label: Text(issues.isEmpty ? '확인 후 저장' : '부족해도 저장'),
@@ -192,7 +200,7 @@ class ExperienceCompletePanel extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Padding(
-          padding: const EdgeInsets.all(28),
+          padding: AppSpacing.pagePadding,
           child: AppCard(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -200,29 +208,52 @@ class ExperienceCompletePanel extends StatelessWidget {
               children: [
                 const AccentIconChip(
                   icon: Icons.check_circle_outline,
-                  color: AppColors.success,
-                  tint: Color(0xFFDCFCE7),
+                  color: AppColors.primary,
+                  tint: AppColors.primaryContainer,
                   size: 48,
                 ),
                 const SizedBox(height: 16),
                 const Text(
                   '경험 카드가 저장되었습니다',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.onSurface,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '$savedCount개 항목을 저장했습니다.',
-                  style: const TextStyle(fontSize: 13.5, color: AppColors.onSurfaceVariant, height: 1.45),
+                  '$savedCount개 항목을 저장했습니다. 자소서·면접에 바로 연결할 수 있습니다.',
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    color: AppColors.onSurfaceVariant,
+                    height: 1.45,
+                  ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.blockGap),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    FilledButton(onPressed: onApplyEssay, child: const Text('자소서에 적용')),
-                    OutlinedButton(onPressed: onInterview, child: const Text('면접 질문 생성')),
-                    OutlinedButton(onPressed: onAddAnother, child: const Text('다른 경험 추가')),
-                    TextButton(onPressed: onGoList, child: const Text('목록으로')),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                      ),
+                      onPressed: onApplyEssay,
+                      child: const Text('자소서에 적용'),
+                    ),
+                    OutlinedButton(
+                      onPressed: onInterview,
+                      child: const Text('면접 질문 생성'),
+                    ),
+                    OutlinedButton(
+                      onPressed: onAddAnother,
+                      child: const Text('다른 경험 추가'),
+                    ),
+                    TextButton(
+                      onPressed: onGoList,
+                      child: const Text('경험 정리로'),
+                    ),
                   ],
                 ),
               ],
@@ -256,18 +287,20 @@ class ExperienceDetailPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+      padding: AppSpacing.pagePadding,
       children: [
         Row(
           children: [
-            IconButton(onPressed: onBack, icon: const Icon(Icons.arrow_back)),
-            const SizedBox(width: 4),
-            const Expanded(
-              child: Text(
-                '경험 상세',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+            IconButton(
+              tooltip: '경험 정리로 돌아가기',
+              onPressed: onBack,
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimaryContainer,
               ),
+              icon: const Icon(Icons.arrow_back, size: 20),
             ),
+            const Spacer(),
             OutlinedButton.icon(
               onPressed: enabled ? onEdit : null,
               icon: const Icon(Icons.edit_outlined, size: 16),
@@ -303,7 +336,7 @@ class ExperienceDetailPanel extends StatelessWidget {
                     for (final String tag in experience.competencyTags)
                       Chip(
                         label: Text(tag, style: const TextStyle(fontSize: 11.5)),
-                        backgroundColor: AppColors.experienceTint,
+                        backgroundColor: AppColors.primaryContainer,
                         visualDensity: VisualDensity.compact,
                       ),
                   ],
@@ -318,7 +351,7 @@ class ExperienceDetailPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('STAR', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.md),
               _StarLine(label: '상황', value: experience.situation),
               _StarLine(label: '과제', value: experience.task),
               _StarLine(label: '행동', value: experience.action),
@@ -343,13 +376,13 @@ class ExperienceDetailPanel extends StatelessWidget {
                   const Text('근거 링크', style: TextStyle(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   for (final String link in experience.evidenceLinks)
-                    Text(link, style: const TextStyle(color: AppColors.experience)),
+                    Text(link, style: const TextStyle(color: AppColors.primary)),
                 ],
               ],
             ),
           ),
         ],
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpacing.lg),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -373,11 +406,14 @@ class _StarLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final String body = value.trim().isEmpty ? '(미입력)' : value.trim();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.experience)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.onSurfaceVariant),
+          ),
           const SizedBox(height: 2),
           Text(body.softWrapWords(), style: const TextStyle(fontSize: 13.5, height: 1.4)),
         ],

@@ -95,10 +95,8 @@ class _StarRow extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 28),
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
-                color: softBadge
-                    ? AppColors.surfaceContainer
-                    : AppColors.experienceTint,
-                borderRadius: BorderRadius.circular(6),
+                color: softBadge ? AppColors.surfaceContainer : AppColors.primaryContainer,
+                borderRadius: BorderRadius.circular(AppRadii.lg),
               ),
               child: Text(
                 badge,
@@ -106,9 +104,7 @@ class _StarRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
-                  color: softBadge
-                      ? AppColors.onSurfaceVariant
-                      : AppColors.experience,
+                  color: softBadge ? AppColors.onSurfaceVariant : AppColors.onPrimaryContainer,
                 ),
               ),
             ),
@@ -134,8 +130,7 @@ class _StarRow extends StatelessWidget {
             floatingLabelBehavior: FloatingLabelBehavior.never,
             filled: true,
             fillColor: AppColors.surfaceContainerLow,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.sm),
               borderSide: BorderSide.none,
@@ -146,8 +141,7 @@ class _StarRow extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.sm),
-              borderSide:
-                  const BorderSide(color: AppColors.onSurface, width: 1.2),
+              borderSide: const BorderSide(color: AppColors.onSurface, width: 1.2),
             ),
             hintStyle: const TextStyle(
               fontSize: 13,

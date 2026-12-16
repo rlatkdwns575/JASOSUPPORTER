@@ -9,6 +9,7 @@ import 'package:chatgptmini/features/experience/other/other_star_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 개인적 경험 전용 입력 화면.
 class PersonalOtherInputPanel extends StatefulWidget {
@@ -102,7 +103,7 @@ class _PersonalOtherInputPanelState extends State<PersonalOtherInputPanel> {
                     hint: '예: 봉사활동, 개인 프로젝트',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(
@@ -121,7 +122,7 @@ class _PersonalOtherInputPanelState extends State<PersonalOtherInputPanel> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _memo,
                   minLines: 3,

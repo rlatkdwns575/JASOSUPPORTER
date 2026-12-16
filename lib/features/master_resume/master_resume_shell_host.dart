@@ -16,7 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 마스터 자소서 워크스페이스 + 저장/프롬프트 배선.
-class MasterResumeShellHost extends ConsumerWidget {
+class MasterResumeShellHost extends ConsumerStatefulWidget {
   const MasterResumeShellHost({
     super.key,
     required this.workspace,
@@ -33,6 +33,48 @@ class MasterResumeShellHost extends ConsumerWidget {
   final void Function(ShellActionResult result) onApplyResult;
   final ValueChanged<String> onSnack;
 
+  @override
+  ConsumerState<MasterResumeShellHost> createState() =>
+      _MasterResumeShellHostState();
+}
+
+class _MasterResumeShellHostState extends ConsumerState<MasterResumeShellHost> {
+  bool _hydratedTargetJob = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _hydrateTargetJob());
+  }
+
+  Future<void> _hydrateTargetJob() async {
+    if (_hydratedTargetJob || !mounted) {
+      return;
+    }
+    if (widget.workspace.targetJobText.isNotEmpty) {
+      _hydratedTargetJob = true;
+      return;
+    }
+    try {
+      final String? stored =
+          await ref.read(careerShellActionsProvider).loadStoredTargetJob();
+      if (!mounted || stored == null || stored.isEmpty) {
+        _hydratedTargetJob = true;
+        return;
+      }
+      if (widget.workspace.targetJobText.isEmpty) {
+        widget.workspace.targetJob.text = stored;
+      }
+    } catch (_) {
+      // hydrate 실패는 무시 — 사용자가 다시 설정할 수 있다.
+    } finally {
+      _hydratedTargetJob = true;
+      if (mounted) {
+        setState(() {});
+      }
+    }
+  }
+
   void _runPlan(
     MasterEssayPromptPlan plan, {
     List<String> selectedExperienceIds = const [],
@@ -41,16 +83,16 @@ class MasterResumeShellHost extends ConsumerWidget {
       canSend: plan.canSend,
       prompt: plan.prompt,
       errorMessage: plan.errorMessage,
-      onError: onSnack,
+      onError: widget.onSnack,
     );
     if (prompt == null) {
       return;
     }
-    onSendPrompt(prompt, selectedExperienceIds: selectedExperienceIds);
+    widget.onSendPrompt(prompt, selectedExperienceIds: selectedExperienceIds);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final MasterEssayPromptPlanner planner =
         ref.read(masterEssayPromptPlannerProvider);
     final CareerShellActions actions = ref.read(careerShellActionsProvider);
@@ -60,17 +102,16 @@ class MasterResumeShellHost extends ConsumerWidget {
         ref.watch(essayVersionCountsProvider).value ?? const <int, int>{};
 
     return MasterResumeWorkspace(
-      tabController: workspace.tabController,
-      qControllers: workspace.qControllers,
-      fullDraftController: workspace.fullDraft,
-      targetJobController: workspace.targetJob,
+      tabController: widget.workspace.tabController,
+      qControllers: widget.workspace.qControllers,
+      fullDraftController: widget.workspace.fullDraft,
+      targetJobController: widget.workspace.targetJob,
       availableExperiences: experiences,
       savedVersionCounts: versionCounts,
-      enabled: enabled,
+      enabled: widget.enabled,
       onAiForQuestion: (int index0Based, List<String> selectedExperienceIds) {
-        // 선택 경험의 사실 주입은 서버 RAG가 selectedExperienceIds로 처리한다.
         _runPlan(
-          workspace.questionDraftPlan(
+          widget.workspace.questionDraftPlan(
             planner: planner,
             index0Based: index0Based,
             selectedExperienceIds: selectedExperienceIds,
@@ -82,7 +123,7 @@ class MasterResumeShellHost extends ConsumerWidget {
         _runPlan(
           planner.experienceMatch(
             index0Based: index0Based,
-            targetJob: workspace.targetJobText,
+            targetJob: widget.workspace.targetJobText,
             experiences: [
               for (final Experience e in experiences)
                 ExperienceSummaryLine(
@@ -98,7 +139,7 @@ class MasterResumeShellHost extends ConsumerWidget {
       },
       onAiFullReview: () {
         _runPlan(
-          workspace.fullReviewPlan(planner: planner),
+          widget.workspace.fullReviewPlan(planner: planner),
           selectedExperienceIds:
               ref.read(masterEssaySelectionProvider.notifier).allSelectedIds,
         );
@@ -108,12 +149,12 @@ class MasterResumeShellHost extends ConsumerWidget {
         String body,
         List<String> selectedExperienceIds,
       ) async {
-        onApplyResult(
+        widget.onApplyResult(
           await actions.saveMasterEssayVersion(
             tabIndex: tabIndex,
             body: body,
             selectedExperienceIds: selectedExperienceIds,
-            targetJob: workspace.targetJobText,
+            targetJob: widget.workspace.targetJobText,
           ),
         );
       },
@@ -125,7 +166,7 @@ class MasterResumeShellHost extends ConsumerWidget {
             return null;
           }
           if (versions.isEmpty) {
-            onSnack('불러올 저장 버전이 없습니다.');
+            widget.onSnack('불러올 저장 버전이 없습니다.');
             return null;
           }
           final EssayVersionPickerResult? result =
@@ -137,15 +178,17 @@ class MasterResumeShellHost extends ConsumerWidget {
             return null;
           }
           if (result.isDelete) {
-            onApplyResult(await actions.deleteEssayVersion(result.deleteId!));
+            widget.onApplyResult(
+              await actions.deleteEssayVersion(result.deleteId!),
+            );
             return null;
           }
           final EssayVersion selected = result.version!;
-          workspace.applyDraft(tabIndex: tabIndex, text: selected.body);
-          onSnack('저장된 버전을 불러왔습니다.');
+          widget.workspace.applyDraft(tabIndex: tabIndex, text: selected.body);
+          widget.onSnack('저장된 버전을 불러왔습니다.');
           return selected.sourceExperienceIds;
         } catch (e) {
-          onSnack(actionErrorMessage('자소서 버전 불러오기 실패', e));
+          widget.onSnack(actionErrorMessage('자소서 버전 불러오기 실패', e));
           return null;
         }
       },
@@ -173,7 +216,7 @@ class MasterResumeShellHost extends ConsumerWidget {
         if (confirmed != true || !context.mounted) {
           return;
         }
-        onApplyResult(await actions.deleteMasterEssayForTab(tabIndex));
+        widget.onApplyResult(await actions.deleteMasterEssayForTab(tabIndex));
       },
     );
   }

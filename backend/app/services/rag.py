@@ -9,22 +9,27 @@ from .. import store
 from ..config import get_settings
 from ..logging_config import get_logger
 from ..models import Experience
+from ..security import fence_untrusted
 
 logger = get_logger(__name__)
 
 
 def _experience_facts(exp: Experience) -> str:
-    lines = [f"- id: {exp.id}", f"  제목: {exp.title}", f"  유형: {exp.type}"]
+    lines = [
+        f"- id: {fence_untrusted(exp.id)}",
+        f"  제목: {fence_untrusted(exp.title)}",
+        f"  유형: {fence_untrusted(exp.type)}",
+    ]
     if exp.organization.strip():
-        lines.append(f"  기관/소속: {exp.organization.strip()}")
+        lines.append(f"  기관/소속: {fence_untrusted(exp.organization.strip())}")
     if exp.role.strip():
-        lines.append(f"  역할: {exp.role.strip()}")
+        lines.append(f"  역할: {fence_untrusted(exp.role.strip())}")
     if exp.situation.strip():
-        lines.append(f"  상황: {exp.situation.strip()}")
+        lines.append(f"  상황: {fence_untrusted(exp.situation.strip())}")
     if exp.action.strip():
-        lines.append(f"  행동: {exp.action.strip()}")
+        lines.append(f"  행동: {fence_untrusted(exp.action.strip())}")
     if exp.result.strip():
-        lines.append(f"  성과: {exp.result.strip()}")
+        lines.append(f"  성과: {fence_untrusted(exp.result.strip())}")
     if exp.tech_stacks:
         lines.append("  기술 스택: " + ", ".join(exp.tech_stacks))
     return "\n".join(lines)

@@ -50,3 +50,10 @@ assets/.env
 
 # eval live reports (local baseline)
 backend/eval/reports/
+
+# Local Ollama on D: (installer, binaries, models). Do not commit.
+/tools/ollama/
+/tools/ollama-models/
+/tools/ollama-tmp/
+/tools/flutter-tmp/
+/tools/OllamaSetup.exe

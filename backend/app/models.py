@@ -6,7 +6,7 @@
 
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
 
@@ -44,23 +44,49 @@ class Experience(CamelModel):
 
 class ChatMessageIn(CamelModel):
     role: str = "user"  # "user" | "assistant"
-    text: str = ""
+    text: str = Field(default="", max_length=20_000)
+
+    @field_validator("role")
+    @classmethod
+    def _known_role(cls, value: str) -> str:
+        if value not in ("user", "assistant"):
+            return "user"
+        return value
 
 
 class ChatAttachment(CamelModel):
-    name: str = ""
-    mime_type: str = ""
-    data_base64: str = ""
+    name: str = Field(default="", max_length=200)
+    mime_type: str = Field(default="", max_length=100)
+    data_base64: str = Field(default="", max_length=2_000_000)
 
 
 class ChatRequest(CamelModel):
     mode: str = "experienceSpec"  # experienceSpec | masterResume | interview
     messages: list[ChatMessageIn] = []
-    attachment_text: str = ""
-    target_job: str = ""
+    attachment_text: str = Field(default="", max_length=20_000)
+    target_job: str = Field(default="", max_length=200)
     selected_experience_ids: list[str] = []
     attachments: list[ChatAttachment] = []
     # 선택 Ollama 모델. 비어 있거나 허용 목록 밖이면 서버 기본값 사용.
+    model: str = Field(default="", max_length=80)
+    # 작성 관점 id. 비어 있거나 모르는 값이면 jaso-balance.
+    coach_style: str = Field(default="", max_length=40)
+
+    @model_validator(mode="after")
+    def _bound_lists(self) -> "ChatRequest":
+        if len(self.messages) > 40:
+            raise ValueError("메시지가 너무 많습니다.")
+        if len(self.attachments) > 3:
+            raise ValueError("첨부가 너무 많습니다.")
+        if len(self.selected_experience_ids) > 30:
+            raise ValueError("선택한 경험이 너무 많습니다.")
+        return self
+
+
+class ChatPromptResponse(CamelModel):
+    """경험 맥락이 붙은 프롬프트. 생성은 호출한 기기의 Ollama가 한다."""
+
+    prompt: str
     model: str = ""
 
 

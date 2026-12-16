@@ -39,9 +39,7 @@ class EssayVersionPickerDialog {
               separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (BuildContext itemCtx, int index) {
                 final EssayVersion version = sorted[index];
-                final String preview = version.body.length > 80
-                    ? '${version.body.substring(0, 80)}...'
-                    : version.body;
+                final String preview = version.body.length > 80 ? '${version.body.substring(0, 80)}...' : version.body;
                 return ListTile(
                   title: Text(
                     _formatDateTime(version.createdAt),
@@ -49,8 +47,7 @@ class EssayVersionPickerDialog {
                   ),
                   subtitle: Text(
                     [
-                      if (version.sourceExperienceIds.isNotEmpty)
-                        '연결 경험: ${version.sourceExperienceIds.join(', ')}',
+                      if (version.sourceExperienceIds.isNotEmpty) '연결 경험: ${version.sourceExperienceIds.join(', ')}',
                       preview,
                     ].join('\n').softWrapWords(),
                     maxLines: 3,
@@ -58,7 +55,7 @@ class EssayVersionPickerDialog {
                   ),
                   trailing: IconButton(
                     tooltip: '버전 삭제',
-                    icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                    icon: const Icon(Icons.delete_outline, color: AppColors.onSurfaceVariant),
                     onPressed: () async {
                       final bool? confirmed = await showDialog<bool>(
                         context: itemCtx,

@@ -2,22 +2,23 @@
 
 ## Design Direction
 
-JasoSupporter should feel practical, calm, and trustworthy. Preserve the ProductSans font and blue/teal color direction.
+JasoSupporter should feel practical, calm, and trustworthy. Preserve ProductSans and a low-chroma steel-blue / indigo palette with linear (2–6px) corners.
 
 ## Color Direction
 
-Use the shared app palette rather than Material default purple tones.
+Use shared tokens in `lib/core/theme/app_colors.dart` (Notion steel blue + Linear indigo, light reinterpretation).
 
-Current palette source:
+| Role | Hex |
+|------|-----|
+| Scaffold | `#F5F7FB` |
+| Surface | `#FFFFFF` |
+| Text / Muted | `#1E293B` / `#64748B` |
+| Primary / Experience | `#2F6BBE` / tint `#EAF1FA` |
+| Master essay | `#5A63C7` / tint `#EEF0FB` |
+| Interview / AI | `#6B5F9A` / tint `#F1EFF7` |
+| Applications | `#A67C3D` / tint `#F7F1E6` |
 
-- `lib/core/theme/app_colors.dart`
-
-Preferred colors:
-
-- Primary: deep blue/teal
-- Surface: light slate/blue gray
-- Borders: muted slate
-- Error: standard red only for errors
+Prefer 1px outline over soft card shadows. Card / chip radius: 2–6.
 
 ## Language
 
@@ -45,6 +46,11 @@ The app should guide users from raw inputs to reusable cards:
 - Repeated items such as certificates, club activities, contests, internships, projects, and training should support multiple entries.
 - Empty categories should not force users to type `없음`.
 
+## Master Essay UX
+
+- Set **지원 희망 직무** once; afterward show a read-only summary at the top with an edit action.
+- Question tabs stay focused on draft / version / experience selection.
+
 ## AI Action UX
 
 AI actions should make it clear what will happen:
@@ -58,9 +64,11 @@ AI output should be easy to apply back to a structured artifact, not only copied
 
 ## Layout Guidance
 
+Chat-first shell: left nav (240) · center work · right AI panel (360).
+
 - Keep split-pane behavior for productivity.
 - Avoid overlay panels that block writing.
-- Prefer side panels or resizable panels for tips and references.
+- Prefer side panels for tips and references.
 - Keep chat visible as a support area, not the only workspace.
 
 ## Export UX
@@ -69,6 +77,5 @@ Exports should clearly indicate source:
 
 - Experience summary
 - Master essay version
-- Portfolio project
 - Interview answer
 - Application record

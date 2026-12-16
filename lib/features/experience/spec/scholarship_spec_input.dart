@@ -6,6 +6,7 @@ import 'package:chatgptmini/features/experience/spec/item_factory.dart';
 import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 장학 스펙 전용 입력 화면.
 class ScholarshipSpecInputPanel extends StatefulWidget {
@@ -77,7 +78,7 @@ class _ScholarshipSpecInputPanelState extends State<ScholarshipSpecInputPanel> {
                     hint: '예: 성적우수장학, 교내 장학금',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(

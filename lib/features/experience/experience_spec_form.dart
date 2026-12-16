@@ -59,7 +59,7 @@ class ExperienceSpecForm extends StatelessWidget {
 
     if (subtype == null || subtype.category != focus) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
         child: ExperienceSubtypePicker(
           category: focus,
           enabled: enabled,
@@ -70,7 +70,7 @@ class ExperienceSpecForm extends StatelessWidget {
     final SpecAddKind? specKind = SpecAddKind.fromSubtype(subtype);
     if (specKind != null) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
         child: SpecSubtypeInputPanel(
           kind: specKind,
           enabled: enabled,
@@ -109,7 +109,7 @@ class ExperienceSpecForm extends StatelessWidget {
     };
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
       child: panel,
     );
   }

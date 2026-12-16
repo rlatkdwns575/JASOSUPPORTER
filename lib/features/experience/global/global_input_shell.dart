@@ -1,9 +1,8 @@
-import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/features/experience/experience_input_chrome.dart';
+import 'package:chatgptmini/features/experience/experience_nav.dart';
 import 'package:chatgptmini/features/experience/experience_subtype.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 export 'package:chatgptmini/features/experience/experience_field_style.dart'
     show globalFieldDecoration;
@@ -77,8 +76,8 @@ class _GlobalInputShellState extends State<GlobalInputShell> {
       title: subtype.title,
       categoryLabel: '글로벌 경험',
       categoryIcon: Icons.public_outlined,
-      backLabel: '세부 유형으로 돌아가기',
-      onBack: () => context.go(AppRoutes.experienceFormCategory('global')),
+      backLabel: ExperienceNav.backToHubLabel,
+      onBack: () => ExperienceNav.goHub(context),
       form: widget.form,
       onSubmit: _save,
       submitLabel:

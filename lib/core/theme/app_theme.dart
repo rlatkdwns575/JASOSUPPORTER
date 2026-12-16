@@ -40,49 +40,62 @@ abstract final class AppTheme {
           backgroundColor: scheme.primary,
           foregroundColor: scheme.onPrimary,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.sm)),
           textStyle: const TextStyle(fontFamily: "ProductSans", fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: scheme.primary,
-          side: BorderSide(color: scheme.outlineVariant),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          foregroundColor: AppColors.onSurface,
+          side: BorderSide(color: scheme.outline),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.sm)),
           textStyle: const TextStyle(fontFamily: "ProductSans", fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: scheme.primary,
+          foregroundColor: AppColors.primary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.sm)),
           textStyle: const TextStyle(fontFamily: "ProductSans", fontWeight: FontWeight.w700),
         ),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: scheme.primary,
+        labelColor: AppColors.primary,
         unselectedLabelColor: scheme.onSurfaceVariant,
-        indicatorColor: scheme.primary,
+        indicatorColor: AppColors.primary,
         dividerColor: scheme.outlineVariant,
         overlayColor: WidgetStateProperty.all(Colors.transparent),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant),
       chipTheme: ChipThemeData(
         backgroundColor: scheme.surfaceContainerHigh,
-        selectedColor: scheme.primary,
-        deleteIconColor: scheme.primary,
+        selectedColor: AppColors.primaryContainer,
+        deleteIconColor: AppColors.onSurfaceVariant,
+        checkmarkColor: AppColors.onSurface,
         labelStyle: const TextStyle(
           fontFamily: "ProductSans",
           fontSize: 12,
           color: AppColors.onSurface,
         ),
+        secondaryLabelStyle: const TextStyle(
+          fontFamily: "ProductSans",
+          fontSize: 12,
+          color: AppColors.onSurface,
+          fontWeight: FontWeight.w700,
+        ),
         side: BorderSide(color: scheme.outlineVariant),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.sm)),
       ),
       scrollbarTheme: ScrollbarThemeData(
-        thumbColor: WidgetStateProperty.all(scheme.primary.withValues(alpha: 0.35)),
+        thumbColor: WidgetStateProperty.all(AppColors.outline),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -114,6 +127,7 @@ abstract final class AppTheme {
           );
         }),
         hintStyle: TextStyle(color: scheme.outline, fontFamily: "ProductSans"),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.sm),
           borderSide: BorderSide(color: scheme.outlineVariant),

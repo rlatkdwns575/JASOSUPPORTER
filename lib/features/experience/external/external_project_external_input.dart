@@ -11,6 +11,7 @@ import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 외부 프로젝트 전용 입력 화면 (고용 페이지형).
 class ExternalProjectExternalInputPanel extends StatefulWidget {
@@ -128,7 +129,7 @@ class _ExternalProjectExternalInputPanelState
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 PeriodRangeFields(
                   start: _start,
                   end: _end,
@@ -143,7 +144,7 @@ class _ExternalProjectExternalInputPanelState
                     _end = null;
                   }),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _role,
                   decoration: externalFieldDecoration(
@@ -166,7 +167,7 @@ class _ExternalProjectExternalInputPanelState
                             setState(() => _contribMode = v),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: TextField(
                         controller: _contribution,

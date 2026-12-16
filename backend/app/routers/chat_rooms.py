@@ -4,6 +4,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException
 
 from .. import store
 from ..deps import get_user_id
+from ..security import RejectedInput, checked_doc_id
 
 router = APIRouter(prefix="/chat-rooms", tags=["chat"])
 
@@ -12,7 +13,10 @@ def _require_id(payload: dict) -> str:
     doc_id = str(payload.get("id") or "").strip()
     if not doc_id:
         raise HTTPException(status_code=400, detail="id is required")
-    return doc_id
+    try:
+        return checked_doc_id(doc_id)
+    except RejectedInput as exc:
+        raise HTTPException(status_code=400, detail=exc.detail) from exc
 
 
 @router.get("")

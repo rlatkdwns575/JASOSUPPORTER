@@ -1,5 +1,4 @@
 import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
 import 'package:chatgptmini/core/widgets/year_month_picker.dart';
 import 'package:chatgptmini/domain/models/career_artifacts.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
@@ -47,6 +46,9 @@ class _ApplicationRecordEditorState extends State<ApplicationRecordEditor> {
   late Set<String> _linkedInterviewAnswerIds;
   DateTime? _deadline;
   bool _saving = false;
+  bool _experiencesOpen = false;
+  bool _essaysOpen = false;
+  bool _answersOpen = false;
 
   @override
   void initState() {
@@ -146,69 +148,237 @@ class _ApplicationRecordEditorState extends State<ApplicationRecordEditor> {
   }
 
   List<String> get _orphanExperienceIds {
-    final Set<String> available =
-        widget.availableExperiences.map((Experience e) => e.id).toSet();
+    final Set<String> available = widget.availableExperiences.map((Experience e) => e.id).toSet();
     return _linkedExperienceIds.where((String id) => !available.contains(id)).toList();
   }
 
   List<String> get _orphanEssayVersionIds {
-    final Set<String> available =
-        widget.availableEssayVersions.map((EssayVersion v) => v.id).toSet();
+    final Set<String> available = widget.availableEssayVersions.map((EssayVersion v) => v.id).toSet();
     return _linkedEssayVersionIds.where((String id) => !available.contains(id)).toList();
   }
 
   List<String> get _orphanInterviewAnswerIds {
-    final Set<String> available =
-        widget.availableInterviewAnswers.map((InterviewAnswer a) => a.id).toSet();
-    return _linkedInterviewAnswerIds
-        .where((String id) => !available.contains(id))
-        .toList();
+    final Set<String> available = widget.availableInterviewAnswers.map((InterviewAnswer a) => a.id).toSet();
+    return _linkedInterviewAnswerIds.where((String id) => !available.contains(id)).toList();
+  }
+
+  String _experienceSummary() {
+    final List<String> parts = _selectedExperiences
+        .map((Experience experience) {
+          final String title = experience.title.trim();
+          return title.isEmpty ? '(제목 없음)' : title;
+        })
+        .toList(growable: true);
+    if (_orphanExperienceIds.isNotEmpty) {
+      parts.add('삭제된 경험 ${_orphanExperienceIds.length}');
+    }
+    return parts.join(' · ');
+  }
+
+  String _essaySummary() {
+    final List<String> parts = widget.availableEssayVersions
+        .where((EssayVersion version) => _linkedEssayVersionIds.contains(version.id))
+        .map(_essayChipLabel)
+        .toList(growable: true);
+    if (_orphanEssayVersionIds.isNotEmpty) {
+      parts.add('삭제된 버전 ${_orphanEssayVersionIds.length}');
+    }
+    return parts.join(' · ');
+  }
+
+  String _interviewSummary() {
+    final List<String> parts = widget.availableInterviewAnswers
+        .where((InterviewAnswer answer) => _linkedInterviewAnswerIds.contains(answer.id))
+        .map(_interviewChipLabel)
+        .toList(growable: true);
+    if (_orphanInterviewAnswerIds.isNotEmpty) {
+      parts.add('삭제된 답변 ${_orphanInterviewAnswerIds.length}');
+    }
+    return parts.join(' · ');
+  }
+
+  InputDecoration _fieldDecoration(String label, {String? hint}) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      filled: true,
+      fillColor: AppColors.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderSide: const BorderSide(color: AppColors.outline),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderSide: const BorderSide(color: AppColors.outline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+      ),
+      labelStyle: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppColors.onSurfaceVariant,
+      ),
+    );
+  }
+
+  Widget _selectChip({
+    required bool selected,
+    required String label,
+    required ValueChanged<bool> onSelected,
+    bool muted = false,
+  }) {
+    return FilterChip(
+      selected: selected,
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      label: Text(label, overflow: TextOverflow.ellipsis),
+      labelStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: selected && !muted ? AppColors.onPrimaryContainer : AppColors.onSurface,
+      ),
+      selectedColor: muted ? AppColors.surfaceContainer : AppColors.primaryContainer,
+      backgroundColor: AppColors.surface,
+      side: BorderSide(
+        color: selected && !muted ? AppColors.primary : AppColors.outline,
+      ),
+      onSelected: onSelected,
+    );
+  }
+
+  Widget _linkSection({
+    required String label,
+    required bool open,
+    required VoidCallback onToggle,
+    required int count,
+    required String summary,
+    required bool hasItems,
+    required String emptyText,
+    required List<Widget> chips,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: hasItems ? onToggle : null,
+          borderRadius: BorderRadius.circular(AppRadii.sm),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Text(
+                  count == 0 ? label : '$label $count',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onSurface,
+                  ),
+                ),
+                const Spacer(),
+                if (hasItems)
+                  Icon(
+                    open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                    size: 20,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (!hasItems)
+          Text(
+            emptyText,
+            style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant),
+          )
+        else if (!open && summary.isNotEmpty)
+          Text(
+            summary,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant),
+          )
+        else if (open)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(spacing: 6, runSpacing: 6, children: chips),
+          ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        side: const BorderSide(color: AppColors.outline),
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
         child: Padding(
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SectionHeader(
-                title: widget.initial == null ? '지원 기록 추가' : '지원 기록 수정',
-                icon: Icons.work_outline,
-                accent: AppColors.application,
-                accentTint: AppColors.applicationTint,
+              Text(
+                widget.initial == null ? '지원 기록 추가' : '지원 기록 수정',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                  color: AppColors.onSurface,
+                ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Expanded(
                 child: ListView(
                   children: [
                     TextField(
                       controller: _company,
-                      decoration: const InputDecoration(labelText: '회사명'),
+                      cursorColor: AppColors.primary,
+                      decoration: _fieldDecoration('회사명'),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _position,
-                      decoration: const InputDecoration(labelText: '직무'),
+                      cursorColor: AppColors.primary,
+                      decoration: _fieldDecoration('직무'),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _status,
-                      decoration: const InputDecoration(labelText: '상태'),
+                      cursorColor: AppColors.primary,
+                      decoration: _fieldDecoration('상태'),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: 6,
+                      runSpacing: 6,
                       children: [
                         for (final String preset in _statusPresets)
                           ChoiceChip(
                             label: Text(preset),
                             selected: _status.text.trim() == preset,
-                            selectedColor: AppColors.applicationTint,
+                            showCheckmark: false,
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            selectedColor: AppColors.primaryContainer,
+                            backgroundColor: AppColors.surface,
+                            side: BorderSide(
+                              color: _status.text.trim() == preset ? AppColors.primary : AppColors.outline,
+                            ),
+                            labelStyle: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _status.text.trim() == preset ? AppColors.onPrimaryContainer : AppColors.onSurface,
+                            ),
                             onSelected: (bool selected) {
                               if (!selected) {
                                 return;
@@ -218,194 +388,155 @@ class _ApplicationRecordEditorState extends State<ApplicationRecordEditor> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _jobUrl,
-                      decoration: const InputDecoration(
-                        labelText: '공고 링크',
-                        hintText: 'https://',
-                      ),
+                      cursorColor: AppColors.primary,
+                      decoration: _fieldDecoration('공고 링크', hint: 'https://'),
                       keyboardType: TextInputType.url,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     YearMonthField(
                       label: '지원 마감',
                       value: _deadline,
                       helpText: '마감',
                       onChanged: (DateTime? value) => setState(() => _deadline = value),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _notes,
                       minLines: 2,
                       maxLines: 4,
-                      decoration: const InputDecoration(labelText: '메모'),
+                      cursorColor: AppColors.primary,
+                      decoration: _fieldDecoration('메모'),
                     ),
                     const SizedBox(height: 16),
-                    const Text('연결 경험', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    if (widget.availableExperiences.isEmpty)
-                      const Text(
-                        '저장된 경험이 없습니다.',
-                        style: TextStyle(color: AppColors.onSurfaceVariant),
-                      )
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final Experience e in widget.availableExperiences)
-                            FilterChip(
-                              selected: _linkedExperienceIds.contains(e.id),
-                              label: Text(
-                                [
-                                  e.title.isEmpty ? '(제목 없음)' : e.title,
-                                  if (ExperienceStarValidator.missingMessages(e).isNotEmpty)
-                                    '· STAR 보완',
-                                ].join(' '),
-                              ),
-                              selectedColor: AppColors.applicationTint,
-                              checkmarkColor: AppColors.application,
-                              onSelected: (bool selected) {
-                                setState(() {
-                                  if (selected) {
-                                    _linkedExperienceIds.add(e.id);
-                                  } else {
-                                    _linkedExperienceIds.remove(e.id);
-                                  }
-                                });
-                              },
-                            ),
-                          for (final String orphanId in _orphanExperienceIds)
-                            FilterChip(
-                              selected: true,
-                              label: Text(
-                                '삭제된 경험 · ${orphanId.length > 12 ? '${orphanId.substring(0, 12)}…' : orphanId}',
-                              ),
-                              selectedColor: AppColors.warningTint,
-                              checkmarkColor: AppColors.warning,
-                              onSelected: (bool selected) {
-                                if (!selected) {
-                                  setState(() => _linkedExperienceIds.remove(orphanId));
+                    _linkSection(
+                      label: '연결 경험',
+                      open: _experiencesOpen,
+                      onToggle: () => setState(() => _experiencesOpen = !_experiencesOpen),
+                      count: _linkedExperienceIds.length,
+                      summary: _experienceSummary(),
+                      hasItems: widget.availableExperiences.isNotEmpty || _orphanExperienceIds.isNotEmpty,
+                      emptyText: '저장된 경험이 없습니다.',
+                      chips: [
+                        for (final Experience experience in widget.availableExperiences)
+                          _selectChip(
+                            selected: _linkedExperienceIds.contains(experience.id),
+                            label: [
+                              experience.title.isEmpty ? '(제목 없음)' : experience.title,
+                              if (ExperienceStarValidator.missingMessages(experience).isNotEmpty) '· STAR 보완',
+                            ].join(' '),
+                            onSelected: (bool selected) {
+                              setState(() {
+                                if (selected) {
+                                  _linkedExperienceIds.add(experience.id);
+                                } else {
+                                  _linkedExperienceIds.remove(experience.id);
                                 }
-                              },
-                            ),
-                        ],
-                      ),
+                              });
+                            },
+                          ),
+                        for (final String orphanId in _orphanExperienceIds)
+                          _selectChip(
+                            selected: true,
+                            muted: true,
+                            label: '삭제된 경험 · ${orphanId.length > 12 ? '${orphanId.substring(0, 12)}…' : orphanId}',
+                            onSelected: (bool selected) {
+                              if (!selected) {
+                                setState(() => _linkedExperienceIds.remove(orphanId));
+                              }
+                            },
+                          ),
+                      ],
+                    ),
                     if (_selectedExperiences.isNotEmpty &&
                         ExperienceStarValidator.issuesFor(_selectedExperiences).isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.warningTint,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.warning.withValues(alpha: 0.25)),
-                        ),
-                        child: Text(
-                          'STAR 보완 필요 '
-                          '${ExperienceStarValidator.issuesFor(_selectedExperiences).length}건',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            height: 1.4,
-                            color: AppColors.onSurface,
-                          ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'STAR 보완 필요 ${ExperienceStarValidator.issuesFor(_selectedExperiences).length}건',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onSurfaceVariant,
                         ),
                       ),
                     ],
-                    const SizedBox(height: 18),
-                    const Text('연결 자소서 버전', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    if (widget.availableEssayVersions.isEmpty)
-                      const Text(
-                        '저장된 자소서 버전이 없습니다.',
-                        style: TextStyle(color: AppColors.onSurfaceVariant),
-                      )
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final EssayVersion version in widget.availableEssayVersions)
-                            FilterChip(
-                              selected: _linkedEssayVersionIds.contains(version.id),
-                              label: Text(_essayChipLabel(version)),
-                              selectedColor: AppColors.masterTint,
-                              checkmarkColor: AppColors.master,
-                              onSelected: (bool selected) {
-                                setState(() {
-                                  if (selected) {
-                                    _linkedEssayVersionIds.add(version.id);
-                                  } else {
-                                    _linkedEssayVersionIds.remove(version.id);
-                                  }
-                                });
-                              },
-                            ),
-                          for (final String orphanId in _orphanEssayVersionIds)
-                            FilterChip(
-                              selected: true,
-                              label: Text(
-                                '삭제된 버전 · ${orphanId.length > 12 ? '${orphanId.substring(0, 12)}…' : orphanId}',
-                              ),
-                              selectedColor: AppColors.warningTint,
-                              checkmarkColor: AppColors.warning,
-                              onSelected: (bool selected) {
-                                if (!selected) {
-                                  setState(() => _linkedEssayVersionIds.remove(orphanId));
+                    const SizedBox(height: 12),
+                    _linkSection(
+                      label: '연결 자소서',
+                      open: _essaysOpen,
+                      onToggle: () => setState(() => _essaysOpen = !_essaysOpen),
+                      count: _linkedEssayVersionIds.length,
+                      summary: _essaySummary(),
+                      hasItems: widget.availableEssayVersions.isNotEmpty || _orphanEssayVersionIds.isNotEmpty,
+                      emptyText: '저장된 자소서 버전이 없습니다.',
+                      chips: [
+                        for (final EssayVersion version in widget.availableEssayVersions)
+                          _selectChip(
+                            selected: _linkedEssayVersionIds.contains(version.id),
+                            label: _essayChipLabel(version),
+                            onSelected: (bool selected) {
+                              setState(() {
+                                if (selected) {
+                                  _linkedEssayVersionIds.add(version.id);
+                                } else {
+                                  _linkedEssayVersionIds.remove(version.id);
                                 }
-                              },
-                            ),
-                        ],
-                      ),
-                    const SizedBox(height: 18),
-                    const Text('연결 면접 답변', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    if (widget.availableInterviewAnswers.isEmpty)
-                      const Text(
-                        '저장된 면접 답변이 없습니다.',
-                        style: TextStyle(color: AppColors.onSurfaceVariant),
-                      )
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final InterviewAnswer answer
-                              in widget.availableInterviewAnswers)
-                            FilterChip(
-                              selected: _linkedInterviewAnswerIds.contains(answer.id),
-                              label: Text(_interviewChipLabel(answer)),
-                              selectedColor: AppColors.coachingTint,
-                              checkmarkColor: AppColors.coaching,
-                              onSelected: (bool selected) {
-                                setState(() {
-                                  if (selected) {
-                                    _linkedInterviewAnswerIds.add(answer.id);
-                                  } else {
-                                    _linkedInterviewAnswerIds.remove(answer.id);
-                                  }
-                                });
-                              },
-                            ),
-                          for (final String orphanId in _orphanInterviewAnswerIds)
-                            FilterChip(
-                              selected: true,
-                              label: Text(
-                                '삭제된 답변 · ${orphanId.length > 12 ? '${orphanId.substring(0, 12)}…' : orphanId}',
-                              ),
-                              selectedColor: AppColors.warningTint,
-                              checkmarkColor: AppColors.warning,
-                              onSelected: (bool selected) {
-                                if (!selected) {
-                                  setState(
-                                    () => _linkedInterviewAnswerIds.remove(orphanId),
-                                  );
+                              });
+                            },
+                          ),
+                        for (final String orphanId in _orphanEssayVersionIds)
+                          _selectChip(
+                            selected: true,
+                            muted: true,
+                            label: '삭제된 버전 · ${orphanId.length > 12 ? '${orphanId.substring(0, 12)}…' : orphanId}',
+                            onSelected: (bool selected) {
+                              if (!selected) {
+                                setState(() => _linkedEssayVersionIds.remove(orphanId));
+                              }
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _linkSection(
+                      label: '연결 면접',
+                      open: _answersOpen,
+                      onToggle: () => setState(() => _answersOpen = !_answersOpen),
+                      count: _linkedInterviewAnswerIds.length,
+                      summary: _interviewSummary(),
+                      hasItems: widget.availableInterviewAnswers.isNotEmpty || _orphanInterviewAnswerIds.isNotEmpty,
+                      emptyText: '저장된 면접 답변이 없습니다.',
+                      chips: [
+                        for (final InterviewAnswer answer in widget.availableInterviewAnswers)
+                          _selectChip(
+                            selected: _linkedInterviewAnswerIds.contains(answer.id),
+                            label: _interviewChipLabel(answer),
+                            onSelected: (bool selected) {
+                              setState(() {
+                                if (selected) {
+                                  _linkedInterviewAnswerIds.add(answer.id);
+                                } else {
+                                  _linkedInterviewAnswerIds.remove(answer.id);
                                 }
-                              },
-                            ),
-                        ],
-                      ),
+                              });
+                            },
+                          ),
+                        for (final String orphanId in _orphanInterviewAnswerIds)
+                          _selectChip(
+                            selected: true,
+                            muted: true,
+                            label: '삭제된 답변 · ${orphanId.length > 12 ? '${orphanId.substring(0, 12)}…' : orphanId}',
+                            onSelected: (bool selected) {
+                              if (!selected) {
+                                setState(() => _linkedInterviewAnswerIds.remove(orphanId));
+                              }
+                            },
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -419,7 +550,7 @@ class _ApplicationRecordEditorState extends State<ApplicationRecordEditor> {
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.application),
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
                     onPressed: _saving ? null : _submit,
                     child: Text(_saving ? '저장 중…' : '저장'),
                   ),

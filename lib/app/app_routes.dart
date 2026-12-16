@@ -10,8 +10,15 @@ abstract final class AppRoutes {
   static const String interview = '/interview';
   static const String interviewQuestion = '/interview/question';
   static const String interviewAnswer = '/interview/answer';
+  static const String jobs = '/jobs';
   static const String applications = '/applications';
   static const String settings = '/settings';
+  static const String auth = '/auth';
+  static const String login = '/auth/login';
+  static const String register = '/auth/register';
+
+  /// 하위 호환 · 설정 등에서 쓰던 별칭.
+  static const String authRegister = register;
 
   static String experienceFormCategory(String categoryQuery) =>
       '$experienceForm?category=$categoryQuery';

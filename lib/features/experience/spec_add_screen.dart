@@ -28,7 +28,7 @@ class _SpecAddScreenState extends State<SpecAddScreen> {
     return const ColoredBox(
       color: AppColors.scaffold,
       child: Center(
-        child: CircularProgressIndicator(color: AppColors.experience),
+        child: CircularProgressIndicator(color: AppColors.primary),
       ),
     );
   }

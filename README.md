@@ -71,6 +71,14 @@ docker compose up -d
 # .env: DATABASE_URL=postgresql+psycopg://jaso:jaso@localhost:5432/jaso_supporter
 ```
 
+### Windows 앱의 로컬 모델
+
+Windows 앱은 이 PC의 Ollama로 코칭합니다. 기본 모델은 `qwen3.8:27b`입니다.
+
+- 모델 용량 약 18GB
+- 메모리 32GB 이상, 또는 외장 GPU VRAM 16GB 이상
+- 내장 그래픽은 발열과 끊김이 커서 권장하지 않습니다. 메모리 16GB와 Iris Xe는 그 아래에 해당합니다.
+
 ### 2) Flutter
 
 ```bash

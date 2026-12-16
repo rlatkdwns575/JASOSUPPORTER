@@ -61,6 +61,15 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60 * 24 * 7
     auth_required: bool = False
 
+    # OAuth. 비밀은 .env 만. 리다이렉트는 데스크톱 앱이 받는 고정 주소.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    kakao_client_id: str = ""
+    kakao_client_secret: str = ""
+    naver_client_id: str = ""
+    naver_client_secret: str = ""
+    oauth_redirect_uri: str = "http://127.0.0.1:43821/callback"
+
     DEFAULT_JWT_SECRET: ClassVar[str] = DEFAULT_JWT_SECRET
     MIN_JWT_SECRET_LENGTH: ClassVar[int] = MIN_JWT_SECRET_LENGTH
 

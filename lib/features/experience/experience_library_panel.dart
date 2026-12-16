@@ -63,17 +63,29 @@ class _ExperienceLibraryPanelState extends State<ExperienceLibraryPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionHeader(
-            title: "저장된 경험 카드",
-            icon: Icons.inventory_2_outlined,
-            accent: AppColors.experience,
-            accentTint: AppColors.experienceTint,
-            trailing: StatusPill(
-              label: "${widget.experiences.length}개",
-              color: AppColors.experience,
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '저장된 경험 카드',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onSurface,
+                  ),
+                ),
+              ),
+              Text(
+                '${widget.experiences.length}개',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.onPrimaryContainer,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 168),
             child: SingleChildScrollView(
@@ -123,7 +135,7 @@ class _ExperienceLibraryPanelState extends State<ExperienceLibraryPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           if (filtered.isEmpty)
             const EmptyState(
               icon: Icons.inventory_2_outlined,
@@ -189,7 +201,7 @@ class _ExperienceLibraryCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Column(
@@ -198,13 +210,6 @@ class _ExperienceLibraryCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AccentIconChip(
-                icon: Icons.inventory_2_outlined,
-                color: AppColors.experience,
-                tint: AppColors.experienceTint,
-                size: 38,
-              ),
-              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,46 +256,53 @@ class _ExperienceLibraryCard extends StatelessWidget {
             ],
           ),
           if (tags.isNotEmpty) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.md),
             Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [for (final String tag in tags) AppTag(tag)],
             ),
           ],
-          const SizedBox(height: 10),
-          const Divider(height: 1, color: AppColors.outlineVariant),
-          const SizedBox(height: 4),
-          ActionBar(
+          const SizedBox(height: 8),
+          Row(
             children: [
-              TextButton.icon(
-                onPressed: enabled ? () => onEdit(experience) : null,
-                icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text("수정"),
-              ),
-              TextButton.icon(
-                onPressed: enabled ? () => onDuplicate(experience) : null,
-                icon: const Icon(Icons.copy_outlined, size: 16),
-                label: const Text("복제"),
-              ),
-              TextButton.icon(
+              TextButton(
                 onPressed: enabled ? () => onUseForEssay(experience) : null,
-                icon: const Icon(Icons.article_outlined, size: 16),
-                label: const Text("자소서에 사용"),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                child: const Text('자소서에 사용'),
               ),
-              if (onInterviewFromExperience != null)
-                TextButton.icon(
-                  onPressed: enabled
-                      ? () => onInterviewFromExperience!(experience)
-                      : null,
-                  icon: const Icon(Icons.record_voice_over_outlined, size: 16),
-                  label: const Text("면접"),
+              const Spacer(),
+              PopupMenuButton<String>(
+                enabled: enabled,
+                tooltip: '더보기',
+                color: AppColors.surface,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.sm),
+                  side: const BorderSide(color: AppColors.outline),
                 ),
-              TextButton.icon(
-                onPressed: enabled ? () => onDelete(experience) : null,
-                style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                icon: const Icon(Icons.delete_outline, size: 16),
-                label: const Text("삭제"),
+                onSelected: (String action) {
+                  switch (action) {
+                    case 'edit':
+                      onEdit(experience);
+                    case 'duplicate':
+                      onDuplicate(experience);
+                    case 'interview':
+                      onInterviewFromExperience?.call(experience);
+                    case 'delete':
+                      onDelete(experience);
+                  }
+                },
+                itemBuilder: (BuildContext context) {
+                  return [
+                    const PopupMenuItem<String>(value: 'edit', child: Text('수정')),
+                    const PopupMenuItem<String>(value: 'duplicate', child: Text('복제')),
+                    if (onInterviewFromExperience != null)
+                      const PopupMenuItem<String>(value: 'interview', child: Text('면접 질문')),
+                    const PopupMenuItem<String>(value: 'delete', child: Text('삭제')),
+                  ];
+                },
+                icon: const Icon(Icons.more_horiz_rounded, color: AppColors.onSurfaceVariant),
               ),
             ],
           ),
@@ -326,12 +338,12 @@ class _TypeBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.experienceTint,
-        borderRadius: BorderRadius.circular(6),
+        color: AppColors.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       child: Text(
         label,
-        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.experience),
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.onPrimaryContainer),
       ),
     );
   }

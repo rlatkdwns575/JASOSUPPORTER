@@ -5,11 +5,11 @@ class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = AppSpacing.cardPadding,
     this.margin,
     this.backgroundColor = AppColors.surface,
-    this.borderColor = Colors.transparent,
-    this.elevated = true,
+    this.borderColor = AppColors.outlineVariant,
+    this.elevated = false,
   });
 
   final Widget child;
@@ -30,9 +30,9 @@ class AppCard extends StatelessWidget {
         boxShadow: elevated
             ? [
                 BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
+                  color: AppColors.onSurface.withValues(alpha: 0.04),
+                  blurRadius: 6,
+                  offset: const Offset(0, 1),
                 ),
               ]
             : null,
@@ -45,7 +45,7 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// 기능별 accent 색을 담은 둥근 아이콘 칩(대시보드/헤더에서 사용).
+/// 기능별 accent 색을 담은 각진 아이콘 칩(대시보드/헤더에서 사용).
 class AccentIconChip extends StatelessWidget {
   const AccentIconChip({
     super.key,
@@ -67,9 +67,9 @@ class AccentIconChip extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: tint,
-        borderRadius: BorderRadius.circular(size * 0.3),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
-      child: Icon(icon, color: color, size: size * 0.55),
+      child: Icon(icon, color: color, size: size * 0.52),
     );
   }
 }
@@ -83,14 +83,22 @@ class AppTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 6,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Text(
         label,
-        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: Color(0xFF475569)),
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+          color: AppColors.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -112,7 +120,7 @@ class SectionHeader extends StatelessWidget {
   final IconData? icon;
   final Widget? trailing;
 
-  /// 아이콘 칩 색상(기능별 accent). 기본은 인디고 primary.
+  /// 아이콘 칩 색상(기능별 accent). 기본은 slate primary.
   final Color accent;
   final Color accentTint;
 
@@ -127,11 +135,12 @@ class SectionHeader extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               color: accentTint,
-              borderRadius: BorderRadius.circular(AppRadii.sm),
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              border: Border.all(color: AppColors.outlineVariant),
             ),
             child: Icon(icon, size: 18, color: accent),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.md),
         ],
         Expanded(
           child: Column(
@@ -147,7 +156,7 @@ class SectionHeader extends StatelessWidget {
                 ),
               ),
               if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   subtitle!,
                   style: const TextStyle(
@@ -161,7 +170,7 @@ class SectionHeader extends StatelessWidget {
           ),
         ),
         if (trailing != null) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.md),
           trailing!,
         ],
       ],
@@ -182,8 +191,8 @@ class ActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       alignment: alignment,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: children,
@@ -211,23 +220,30 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 28),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? AppSpacing.md : AppSpacing.xl,
+        ),
         child: AppCard(
-          padding: EdgeInsets.all(compact ? 14 : 20),
+          padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
           backgroundColor: AppColors.surfaceContainerLowest,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: compact ? 40 : 52,
-                height: compact ? 40 : 52,
+                width: compact ? 40 : 48,
+                height: compact ? 40 : 48,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryContainer.withValues(alpha: 0.75),
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  color: AppColors.primaryContainer,
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  border: Border.all(color: AppColors.outlineVariant),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: compact ? 22 : 28),
+                child: Icon(
+                  icon,
+                  color: AppColors.primary,
+                  size: compact ? 20 : 24,
+                ),
               ),
-              SizedBox(height: compact ? 8 : 12),
+              SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -238,7 +254,7 @@ class EmptyState extends StatelessWidget {
                   color: AppColors.onSurface,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 message,
                 textAlign: TextAlign.center,
@@ -249,7 +265,7 @@ class EmptyState extends StatelessWidget {
                 ),
               ),
               if (action != null) ...[
-                SizedBox(height: compact ? 10 : 14),
+                SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),
                 action!,
               ],
             ],
@@ -275,18 +291,21 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 6,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
             Icon(icon, size: 13, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
           ],
           Text(
             label,

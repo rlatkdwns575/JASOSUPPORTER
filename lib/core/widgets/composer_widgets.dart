@@ -50,125 +50,202 @@ class ChatComposer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<GeminiModelOption> models = modelOptions.isEmpty
-        ? GeminiModelOption.defaults
-        : modelOptions;
+    final List<GeminiModelOption> models = modelOptions.isEmpty ? GeminiModelOption.defaults : modelOptions;
     final String modelId = models.any((GeminiModelOption m) => m.id == selectedModelId)
         ? selectedModelId
         : models.first.id;
     final GeminiModelOption selectedModel = models.firstWhere(
       (GeminiModelOption m) => m.id == modelId,
     );
-    final String kindId =
-        questionKinds.any((CoachQuestionKind k) => k.id == selectedQuestionKindId)
-            ? selectedQuestionKindId
-            : questionKinds.first.id;
+    final String kindId = questionKinds.any((CoachQuestionKind k) => k.id == selectedQuestionKindId)
+        ? selectedQuestionKindId
+        : questionKinds.first.id;
     final CoachQuestionKind selectedKind = questionKinds.firstWhere(
       (CoachQuestionKind k) => k.id == kindId,
     );
-    final bool showToolbar =
-        onModelChanged != null || onQuestionKindChanged != null || onPickFiles != null;
-    final int minLines = compact ? 2 : 3;
+    final bool showToolbar = onModelChanged != null || onQuestionKindChanged != null || onPickFiles != null;
+    const int minLines = 1;
     final int maxLines = compact ? 5 : 8;
 
     return Padding(
       padding: AppChatStyle.composerOuter,
-      child: DecoratedBox(
-        decoration: AppChatStyle.composerDecoration,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (attachments.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                child: _AttachmentChipRow(
-                  attachments: attachments,
-                  isGenerating: isGenerating,
-                  onClearAttachments: onClearAttachments,
-                  onRemoveAttachment: onRemoveAttachment,
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-              child: TextField(
-                controller: controller,
-                focusNode: focusNode,
-                minLines: minLines,
-                maxLines: maxLines,
-                enabled: !isGenerating,
-                cursorColor: AppColors.primary,
-                cursorWidth: 1.2,
-                textInputAction: TextInputAction.newline,
-                style: AppChatStyle.body,
-                onSubmitted: canSend && !isGenerating ? (_) => onSend() : null,
-                decoration: InputDecoration.collapsed(
-                  hintText: hintText,
-                  hintStyle: AppChatStyle.hint,
-                ),
+      child: ListenableBuilder(
+        listenable: focusNode,
+        builder: (BuildContext context, Widget? child) {
+          final bool focused = focusNode.hasFocus;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppChatStyle.composerRadius),
+              border: Border.all(
+                color: focused ? AppColors.primary : AppChatStyle.border,
+                width: AppChatStyle.borderWidth,
               ),
             ),
-            if (showToolbar)
+            child: child,
+          );
+        },
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppChatStyle.composerRadius),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (attachments.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: _AttachmentChipRow(
+                    attachments: attachments,
+                    isGenerating: isGenerating,
+                    onClearAttachments: onClearAttachments,
+                    onRemoveAttachment: onRemoveAttachment,
+                  ),
+                ),
               Padding(
-                padding: AppChatStyle.toolbarPadding,
-                child: Row(
-                  children: [
-                    if (onQuestionKindChanged != null) ...[
-                      _ComposerMenuChip(
-                        label: selectedKind.label,
-                        enabled: !isGenerating,
-                        filled: true,
-                        items: [
-                          for (final CoachQuestionKind k in questionKinds)
-                            PopupMenuItem<String>(
-                              value: k.id,
-                              height: 40,
-                              child: Text(k.label, style: AppChatStyle.meta),
-                            ),
-                        ],
-                        onSelected: onQuestionKindChanged!,
-                      ),
-                      const SizedBox(width: 4),
-                    ],
-                    if (onModelChanged != null)
-                      Flexible(
-                        child: _ComposerMenuChip(
-                          label: selectedModel.label,
-                          enabled: !isGenerating,
-                          filled: false,
-                          items: [
-                            for (final GeminiModelOption m in models)
-                              PopupMenuItem<String>(
-                                value: m.id,
-                                height: 40,
-                                child: Text(
-                                  m.label,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppChatStyle.meta,
-                                ),
+                padding: AppChatStyle.composerFieldPadding,
+                child: TextField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  minLines: minLines,
+                  maxLines: maxLines,
+                  enabled: !isGenerating,
+                  cursorColor: AppColors.primary,
+                  cursorWidth: 1.2,
+                  cursorHeight: 16,
+                  textInputAction: TextInputAction.newline,
+                  style: AppChatStyle.body,
+                  onSubmitted: canSend && !isGenerating ? (_) => onSend() : null,
+                  decoration: InputDecoration(
+                    hintText: hintText,
+                    hintStyle: AppChatStyle.hint,
+                    isDense: true,
+                    filled: false,
+                    hoverColor: Colors.transparent,
+                    contentPadding: EdgeInsets.zero,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                  ),
+                ),
+              ),
+              if (showToolbar)
+                Padding(
+                  padding: AppChatStyle.toolbarPadding,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (onModelChanged != null)
+                              _ComposerMenuChip(
+                                label: selectedModel.label,
+                                tooltip: selectedModel.subtitle.trim().isEmpty
+                                    ? selectedModel.label
+                                    : '${selectedModel.label}\n${selectedModel.subtitle.trim()}',
+                                enabled: !isGenerating,
+                                filled: false,
+                                items: [
+                                  for (final GeminiModelOption m in models)
+                                    PopupMenuItem<String>(
+                                      value: m.id,
+                                      height: m.subtitle.trim().isEmpty ? 40 : 52,
+                                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                                      child: _ModelMenuLabel(
+                                        option: m,
+                                        selected: m.id == modelId,
+                                      ),
+                                    ),
+                                ],
+                                onSelected: onModelChanged!,
+                              ),
+                            if (onQuestionKindChanged != null)
+                              _ComposerMenuChip(
+                                label: selectedKind.label,
+                                enabled: !isGenerating,
+                                filled: true,
+                                items: [
+                                  for (final CoachQuestionKind k in questionKinds)
+                                    PopupMenuItem<String>(
+                                      value: k.id,
+                                      height: 40,
+                                      child: Text(k.label, style: AppChatStyle.meta),
+                                    ),
+                                ],
+                                onSelected: onQuestionKindChanged!,
                               ),
                           ],
-                          onSelected: onModelChanged!,
                         ),
                       ),
-                    const Spacer(),
-                    if (onPickFiles != null)
-                      _ComposerIconButton(
-                        tooltip: attachments.isNotEmpty
-                            ? '파일 첨부 (${attachments.length})'
-                            : '파일 첨부',
-                        icon: Icons.attach_file_rounded,
-                        active: attachments.isNotEmpty,
-                        onPressed: isGenerating ? null : onPickFiles,
+                      if (onPickFiles != null) ...[
+                        const SizedBox(width: 8),
+                        _ComposerIconButton(
+                          tooltip: attachments.isNotEmpty ? '파일 첨부 (${attachments.length})' : '파일 첨부',
+                          icon: Icons.attach_file_rounded,
+                          active: attachments.isNotEmpty,
+                          onPressed: isGenerating ? null : onPickFiles,
+                        ),
+                      ],
+                      const SizedBox(width: 6),
+                      _ComposerSendButton(
+                        canSend: canSend,
+                        isGenerating: isGenerating,
+                        onSend: onSend,
                       ),
-                    const SizedBox(width: 4),
-                    _ComposerSendButton(
-                      canSend: canSend,
-                      isGenerating: isGenerating,
-                      onSend: onSend,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ModelMenuLabel extends StatelessWidget {
+  const _ModelMenuLabel({
+    required this.option,
+    required this.selected,
+  });
+
+  final GeminiModelOption option;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final String description = option.subtitle.trim();
+    final Color titleColor = selected ? AppColors.onPrimaryContainer : AppColors.onSurface;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primaryContainer : null,
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              option.label,
+              overflow: TextOverflow.ellipsis,
+              style: AppChatStyle.meta.copyWith(
+                color: titleColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (description.isNotEmpty)
+              Text(
+                description,
+                overflow: TextOverflow.ellipsis,
+                style: AppChatStyle.caption.copyWith(color: titleColor),
               ),
           ],
         ),
@@ -235,9 +312,11 @@ class _ComposerMenuChip extends StatelessWidget {
     required this.filled,
     required this.items,
     required this.onSelected,
+    this.tooltip,
   });
 
   final String label;
+  final String? tooltip;
   final bool enabled;
   final bool filled;
   final List<PopupMenuEntry<String>> items;
@@ -247,7 +326,7 @@ class _ComposerMenuChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       enabled: enabled,
-      tooltip: label,
+      tooltip: tooltip ?? label,
       onSelected: onSelected,
       offset: const Offset(0, -6),
       padding: EdgeInsets.zero,
@@ -260,28 +339,24 @@ class _ComposerMenuChip extends StatelessWidget {
       shadowColor: const Color(0x140F172A),
       itemBuilder: (_) => items,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 148),
-        padding: EdgeInsets.symmetric(
-          horizontal: filled ? 9 : 5,
-          vertical: 5,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: filled ? AppColors.surfaceContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadii.pill),
-          border: filled ? null : Border.all(color: Colors.transparent),
+          borderRadius: BorderRadius.circular(AppRadii.sm),
+          border: Border.all(
+            color: filled ? Colors.transparent : AppColors.outline,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: filled ? AppChatStyle.metaStrong : AppChatStyle.meta,
-              ),
+            Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: filled ? AppChatStyle.metaStrong : AppChatStyle.meta,
             ),
-            const SizedBox(width: 1),
+            const SizedBox(width: 2),
             const Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 15,
@@ -366,8 +441,8 @@ class _ComposerSendButton extends StatelessWidget {
                   )
                 : Icon(
                     Icons.arrow_upward_rounded,
-                    size: 16,
-                    color: active ? Colors.white : AppColors.onSurfaceVariant,
+                    size: 18,
+                    color: active ? AppColors.onPrimary : AppColors.onSurfaceVariant,
                   ),
           ),
         ),

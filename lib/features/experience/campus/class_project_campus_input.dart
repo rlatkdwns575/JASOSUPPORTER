@@ -10,6 +10,7 @@ import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 수업 프로젝트 전용 입력 화면 (고용 페이지형).
 class ClassProjectCampusInputPanel extends StatefulWidget {
@@ -125,7 +126,7 @@ class _ClassProjectCampusInputPanelState
                     hint: '예: 캡스톤 웹 서비스, 팀 과제',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(

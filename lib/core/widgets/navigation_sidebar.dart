@@ -1,7 +1,9 @@
 import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/core/widgets/app_brand_mark.dart';
 import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:chatgptmini/data/providers/auth_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 사이드바 네비게이션 항목 정의.
 class NavDestinationSpec {
@@ -60,6 +62,12 @@ class NavigationSidebar extends StatelessWidget {
       accent: AppColors.coaching,
     ),
     NavDestinationSpec(
+      path: AppRoutes.jobs,
+      label: '채용 공고',
+      icon: Icons.domain_outlined,
+      accent: AppColors.primary,
+    ),
+    NavDestinationSpec(
       path: AppRoutes.applications,
       label: '지원 관리',
       icon: Icons.work_outline,
@@ -87,7 +95,7 @@ class NavigationSidebar extends StatelessWidget {
     return Container(
       width: width,
       decoration: const BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.surfaceContainerLow,
         border: Border(right: BorderSide(color: AppColors.outlineVariant)),
       ),
       child: Column(
@@ -97,7 +105,7 @@ class NavigationSidebar extends StatelessWidget {
           const SizedBox(height: 8),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 12),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               children: [
                 if (!compact)
                   const Padding(
@@ -123,12 +131,21 @@ class NavigationSidebar extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 12, vertical: 8),
-            child: _NavTile(
-              item: settingsItem,
-              active: _isActive(settingsItem.path),
-              compact: compact,
-              onTap: () => onSelect(settingsItem.path),
+            padding: EdgeInsets.fromLTRB(8, 8, 8, 12),
+            child: Column(
+              children: [
+                _NavTile(
+                  item: settingsItem,
+                  active: _isActive(settingsItem.path),
+                  compact: compact,
+                  onTap: () => onSelect(settingsItem.path),
+                ),
+                const SizedBox(height: 4),
+                _AccountFooter(
+                  compact: compact,
+                  onSelect: onSelect,
+                ),
+              ],
             ),
           ),
         ],
@@ -142,25 +159,18 @@ class NavigationSidebar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: AppColors.primaryContainer,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Center(child: AppBrandMark(size: 20)),
-          ),
+          const AppBrandMark(size: 26),
           if (!compact) ...[
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             const Expanded(
               child: Text(
                 "JasoSupporter",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
                   color: AppColors.onSurface,
                 ),
               ),
@@ -187,31 +197,34 @@ class _NavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color fg = active ? item.accent : AppColors.onSurfaceVariant;
+    final Color fg = active ? AppColors.onPrimaryContainer : AppColors.onSurfaceVariant;
     final Widget tile = Material(
-      color: active ? item.accent.withValues(alpha: 0.10) : Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      color: active ? AppColors.primaryContainer : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadii.md),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         hoverColor: AppColors.surfaceContainer,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 12, vertical: 11),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 0 : 12,
+            vertical: 8,
+          ),
           child: Row(
             mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start,
             children: [
               Icon(item.icon, size: 20, color: fg),
               if (!compact) ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
                     item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                      color: active ? AppColors.onSurface : AppColors.onSurfaceVariant,
+                      fontSize: 13.5,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                      color: fg,
                     ),
                   ),
                 ),
@@ -225,6 +238,80 @@ class _NavTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: compact ? Tooltip(message: item.label, child: tile) : tile,
+    );
+  }
+}
+
+class _AccountFooter extends ConsumerWidget {
+  const _AccountFooter({
+    required this.compact,
+    required this.onSelect,
+  });
+
+  final bool compact;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AuthState auth = ref.watch(authProvider);
+    final String email = auth.email?.trim() ?? '';
+    if (!auth.isLoggedIn || email.isEmpty) {
+      return _NavTile(
+        item: const NavDestinationSpec(
+          path: AppRoutes.login,
+          label: '로그인',
+          icon: Icons.login,
+          accent: AppColors.primary,
+        ),
+        active: false,
+        compact: compact,
+        onTap: () => onSelect(AppRoutes.login),
+      );
+    }
+
+    final String initial = email.substring(0, 1).toUpperCase();
+    final Widget mark = Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        initial,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: AppColors.onPrimaryContainer,
+        ),
+      ),
+    );
+
+    if (compact) {
+      return Tooltip(message: email, child: mark);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      child: Row(
+        children: [
+          mark,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              email,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

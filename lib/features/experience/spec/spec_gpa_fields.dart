@@ -4,6 +4,7 @@ import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/domain/models/spec_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 대학교·대학원용 학점 입력 블록.
 class SpecGpaFields extends StatelessWidget {
@@ -83,7 +84,7 @@ class SpecGpaFields extends StatelessWidget {
           ],
         ),
         if (fullMarkChoice == '기타') ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           TextField(
             controller: fullMarkOther,
             enabled: enabled,

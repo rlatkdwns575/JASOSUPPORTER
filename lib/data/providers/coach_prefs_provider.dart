@@ -1,7 +1,26 @@
 import 'package:chatgptmini/data/services/assistant_prompts.dart';
 import 'package:chatgptmini/domain/models/coach_question_kind.dart';
+import 'package:chatgptmini/domain/models/coach_style.dart';
 import 'package:chatgptmini/domain/models/gemini_model_option.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// 코치 패널에서 고른 작성 관점. 생성 모델 이름과는 따로 둔다.
+class SelectedCoachStyleNotifier extends Notifier<String> {
+  @override
+  String build() => CoachStyle.balanceId;
+
+  void select(String styleId) {
+    final String id = styleId.trim();
+    if (!CoachStyle.isKnown(id) || id == state) {
+      return;
+    }
+    state = id;
+  }
+}
+
+final selectedCoachStyleProvider = NotifierProvider<SelectedCoachStyleNotifier, String>(
+  SelectedCoachStyleNotifier.new,
+);
 
 /// 코치 패널에서 고른 Gemini 모델 id.
 class SelectedGeminiModelNotifier extends Notifier<String> {
@@ -17,8 +36,7 @@ class SelectedGeminiModelNotifier extends Notifier<String> {
   }
 }
 
-final selectedGeminiModelProvider =
-    NotifierProvider<SelectedGeminiModelNotifier, String>(
+final selectedGeminiModelProvider = NotifierProvider<SelectedGeminiModelNotifier, String>(
   SelectedGeminiModelNotifier.new,
 );
 
@@ -27,8 +45,7 @@ class CoachQuestionKindSelectionNotifier extends Notifier<Map<AssistantMode, Str
   @override
   Map<AssistantMode, String> build() {
     return {
-      for (final AssistantMode mode in AssistantMode.values)
-        mode: CoachQuestionKind.freeform.id,
+      for (final AssistantMode mode in AssistantMode.values) mode: CoachQuestionKind.freeform.id,
     };
   }
 
@@ -45,7 +62,7 @@ class CoachQuestionKindSelectionNotifier extends Notifier<Map<AssistantMode, Str
   }
 }
 
-final coachQuestionKindSelectionProvider = NotifierProvider<
-    CoachQuestionKindSelectionNotifier, Map<AssistantMode, String>>(
-  CoachQuestionKindSelectionNotifier.new,
-);
+final coachQuestionKindSelectionProvider =
+    NotifierProvider<CoachQuestionKindSelectionNotifier, Map<AssistantMode, String>>(
+      CoachQuestionKindSelectionNotifier.new,
+    );

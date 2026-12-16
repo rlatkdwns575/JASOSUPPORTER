@@ -33,7 +33,7 @@ Experience Card
 - Mode-specific prompts
 - TXT / PDF / simple DOCX export
 - PDF and image attachments
-- Korean UI with ProductSans and blue Material 3 direction
+- Korean UI with ProductSans and low-chroma steel-blue / indigo tokens (linear corners)
 
 ## Long-Term Direction
 

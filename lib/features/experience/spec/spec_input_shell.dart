@@ -1,12 +1,11 @@
-import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/core/utils/api_error_message.dart';
 import 'package:chatgptmini/data/providers/career_providers.dart';
 import 'package:chatgptmini/domain/models/spec_item.dart';
 import 'package:chatgptmini/features/experience/experience_input_chrome.dart';
+import 'package:chatgptmini/features/experience/experience_nav.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 export 'package:chatgptmini/features/experience/experience_field_style.dart'
     show specFieldDecoration;
@@ -69,7 +68,7 @@ class _SpecInputShellState extends ConsumerState<SpecInputShell> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('${widget.kind.label} 스펙을 저장했습니다.')),
       );
-      context.go(AppRoutes.experience);
+      ExperienceNav.goHub(context);
     } catch (e) {
       if (!mounted) {
         return;
@@ -91,8 +90,8 @@ class _SpecInputShellState extends ConsumerState<SpecInputShell> {
       title: kind.label,
       categoryLabel: '스펙',
       categoryIcon: Icons.school_outlined,
-      backLabel: '세부 유형으로 돌아가기',
-      onBack: () => context.go(AppRoutes.experienceFormCategory('spec')),
+      backLabel: ExperienceNav.backToHubLabel,
+      onBack: () => ExperienceNav.goHub(context),
       form: widget.form,
       onSubmit: _save,
       submitLabel:

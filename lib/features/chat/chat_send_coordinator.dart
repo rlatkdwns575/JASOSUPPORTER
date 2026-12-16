@@ -27,10 +27,11 @@ class ChatSendCoordinator {
     if (session.isGenerating) {
       return null;
     }
-    final CoachQuestionKind kind =
-        ref.read(coachQuestionKindSelectionProvider.notifier).kindFor(mode);
+    final CoachQuestionKind kind = ref.read(coachQuestionKindSelectionProvider.notifier).kindFor(mode);
     final String composedMain = kind.composeMainText(mainText);
-    final ChatTurn? turn = ref.read(chatFlowControllerProvider).createUserTurn(
+    final ChatTurn? turn = ref
+        .read(chatFlowControllerProvider)
+        .createUserTurn(
           mode: mode,
           currentChats: session.roomFor(mode).chats,
           mainText: composedMain,
@@ -39,6 +40,7 @@ class ChatSendCoordinator {
           targetJob: targetJob,
           selectedExperienceIds: selectedExperienceIds,
           model: ref.read(selectedGeminiModelProvider),
+          coachStyle: ref.read(selectedCoachStyleProvider),
         );
     if (turn == null) {
       return null;
@@ -58,7 +60,9 @@ class ChatSendCoordinator {
     if (session.isGenerating) {
       return null;
     }
-    final ChatTurn turn = ref.read(chatFlowControllerProvider).createProgrammaticTurn(
+    final ChatTurn turn = ref
+        .read(chatFlowControllerProvider)
+        .createProgrammaticTurn(
           mode: mode,
           currentChats: session.roomFor(mode).chats,
           chatBubbleText: chatBubbleText,
@@ -67,13 +71,16 @@ class ChatSendCoordinator {
           targetJob: targetJob,
           selectedExperienceIds: selectedExperienceIds,
           model: ref.read(selectedGeminiModelProvider),
+          coachStyle: ref.read(selectedCoachStyleProvider),
         );
     ref.read(chatSessionProvider.notifier).addUserAndStart(mode, turn.userMessage);
     return turn;
   }
 
   Future<AttachmentPickResult> pickBinaryFiles() {
-    return ref.read(attachmentServiceProvider).pickBinaryFiles(
+    return ref
+        .read(attachmentServiceProvider)
+        .pickBinaryFiles(
           existingCount: ref.read(attachmentSessionProvider).length,
         );
   }

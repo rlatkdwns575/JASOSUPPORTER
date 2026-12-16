@@ -1,10 +1,5 @@
-import 'dart:math' as math;
-
 import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
 import 'package:chatgptmini/data/providers/master_essay_selection_provider.dart';
-import 'package:chatgptmini/domain/enums/experience_type.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:chatgptmini/data/services/export_service.dart';
 import 'package:chatgptmini/core/constants/jaso_constants.dart';
@@ -50,10 +45,10 @@ class MasterResumeWorkspace extends ConsumerStatefulWidget {
 }
 
 class _MasterResumeWorkspaceState extends ConsumerState<MasterResumeWorkspace> {
-  MasterResumeTipContent? _openTip;
+  bool _experiencesOpen = false;
+  bool _reviewExperiencesOpen = false;
 
-  MasterEssaySelectionNotifier get _selection =>
-      ref.read(masterEssaySelectionProvider.notifier);
+  MasterEssaySelectionNotifier get _selection => ref.read(masterEssaySelectionProvider.notifier);
 
   @override
   void initState() {
@@ -73,13 +68,11 @@ class _MasterResumeWorkspaceState extends ConsumerState<MasterResumeWorkspace> {
     if (!mounted) {
       return;
     }
-    final List<String> pending =
-        ref.read(masterEssayPendingSelectionProvider.notifier).takeAll();
+    final List<String> pending = ref.read(masterEssayPendingSelectionProvider.notifier).takeAll();
     if (pending.isEmpty) {
       return;
     }
-    final Set<String> availableIds =
-        widget.availableExperiences.map((Experience e) => e.id).toSet();
+    final Set<String> availableIds = widget.availableExperiences.map((Experience e) => e.id).toSet();
     _selection.addAll(
       0,
       pending.where((String id) => availableIds.contains(id)),
@@ -87,11 +80,69 @@ class _MasterResumeWorkspaceState extends ConsumerState<MasterResumeWorkspace> {
   }
 
   void _showTip(MasterResumeTipContent content) {
-    setState(() => _openTip = content);
+    final double height = MediaQuery.sizeOf(context).height * 0.72;
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return Dialog(
+          backgroundColor: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+            side: const BorderSide(color: AppColors.outline),
+          ),
+          child: SizedBox(
+            width: 440,
+            height: height > 560 ? 560 : height,
+            child: MasterResumeTipPanel(
+              content: content,
+              onClose: () => Navigator.of(dialogContext).pop(),
+            ),
+          ),
+        );
+      },
+    );
   }
 
-  void _closeTip() {
-    setState(() => _openTip = null);
+  Future<void> _exportBundle(BuildContext context) async {
+    final StringBuffer buf = StringBuffer();
+    final String job = widget.targetJobController.text.trim();
+    if (job.isNotEmpty) {
+      buf.writeln('=== 지원 희망 직무 ===');
+      buf.writeln(job);
+      buf.writeln();
+    }
+    for (int i = 0; i < 6; i++) {
+      buf.writeln('=== ${MasterQuestionCopy.all[i].id} ===');
+      buf.writeln(widget.qControllers[i].text.trim());
+      buf.writeln();
+    }
+    final String body = buf.toString().trim();
+    if (body.isEmpty) {
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('저장할 문항 내용이 없습니다.')),
+      );
+      return;
+    }
+    await ExportService.pickFormatAndSaveRequest(
+      context,
+      request: ExportRequest(
+        defaultBaseName: 'master_Q1_Q6',
+        content: body,
+        artifactType: ExportArtifactType.masterEssay,
+        title: 'Q1~Q6 합본',
+        sourceIds: ref
+            .read(masterEssaySelectionProvider)
+            .values
+            .expand((Set<String> ids) => ids)
+            .toSet()
+            .toList(growable: false),
+      ),
+    );
   }
 
   Future<void> _export(BuildContext context, int tabIndex) async {
@@ -153,140 +204,91 @@ class _MasterResumeWorkspaceState extends ConsumerState<MasterResumeWorkspace> {
     _selection.replaceQuestion(tabIndex, sourceIds);
   }
 
-  double _tipPanelWidth(BuildContext context) {
-    return math.min(300.0, MediaQuery.sizeOf(context).width * 0.38).clamp(220.0, 320.0);
-  }
-
-  Widget _buildExperienceReferenceStrip() {
+  Widget _buildQuestionExperienceSelector(int questionIndex) {
     if (widget.availableExperiences.isEmpty) {
-      return const AppCard(
-        padding: EdgeInsets.all(14),
-        backgroundColor: AppColors.surfaceContainerLowest,
-        child: SectionHeader(
-          title: "저장된 경험 카드가 없습니다",
-          icon: Icons.inventory_2_outlined,
+      return const Text(
+        '저장된 경험이 없습니다. 경험 정리에서 카드를 추가하세요.',
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.45,
+          color: AppColors.onSurfaceVariant,
         ),
       );
     }
-
-    return AppCard(
-      padding: EdgeInsets.zero,
-      backgroundColor: AppColors.surfaceContainerLowest,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SectionHeader(
-              title: "참조 가능한 경험 카드 ${widget.availableExperiences.length}개",
-              icon: Icons.inventory_2_outlined,
-            ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (int i = 0; i < widget.availableExperiences.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    _ExperienceRefChip(experience: widget.availableExperiences[i]),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuestionExperienceSelector(int questionIndex) {
-    if (widget.availableExperiences.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final Map<int, Set<String>> selectionByQuestion =
-        ref.watch(masterEssaySelectionProvider);
-    final Set<String> selected =
-        selectionByQuestion[questionIndex] ?? const <String>{};
-    final List<Experience> selectedExperiences = widget.availableExperiences
+    final Map<int, Set<String>> selectionByQuestion = ref.watch(masterEssaySelectionProvider);
+    final Set<String> selected = selectionByQuestion[questionIndex] ?? const <String>{};
+    final String summary = widget.availableExperiences
         .where((Experience experience) => selected.contains(experience.id))
-        .toList(growable: false);
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-      backgroundColor: AppColors.surfaceContainerLowest,
-      child: Padding(
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SectionHeader(
-              title: "이 문항에 사용할 경험 선택",
-              icon: Icons.fact_check_outlined,
-              trailing: StatusPill(
-                label: "${selected.length}개 선택",
-                icon: Icons.check_circle_outline,
-                color: selected.isEmpty ? AppColors.outline : AppColors.success,
+        .map((Experience experience) {
+          final String title = experience.title.trim();
+          return title.isEmpty ? '(제목 없음)' : title;
+        })
+        .join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _experienceFoldHeader(
+          label: _experiencesOpen
+              ? '연결 경험'
+              : (summary.isEmpty ? '연결 경험 없음' : '연결 경험  $summary'),
+          open: _experiencesOpen,
+          onTap: widget.enabled ? () => setState(() => _experiencesOpen = !_experiencesOpen) : null,
+        ),
+        if (_experiencesOpen) ...[
+          Row(
+            children: [
+              TextButton(
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  foregroundColor: AppColors.primary,
+                ),
+                onPressed: widget.enabled ? () => _selectAllExperiencesForQuestion(questionIndex) : null,
+                child: const Text('전체'),
               ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                TextButton(
-                  onPressed: widget.enabled
-                      ? () => _selectAllExperiencesForQuestion(questionIndex)
-                      : null,
-                  child: const Text('전체 선택'),
+              TextButton(
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  foregroundColor: AppColors.onSurfaceVariant,
                 ),
-                TextButton(
-                  onPressed: widget.enabled && selected.isNotEmpty
-                      ? () => _clearExperiencesForQuestion(questionIndex)
-                      : null,
-                  child: const Text('선택 해제'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final Experience experience in widget.availableExperiences)
-                  FilterChip(
-                    selected: selected.contains(experience.id),
-                    showCheckmark: false,
-                    label: Text(
-                      "${experience.type.label} · ${experience.title}",
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    labelStyle: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: selected.contains(experience.id) ? AppColors.onPrimary : AppColors.onSurface,
-                    ),
-                    selectedColor: AppColors.primary,
-                    backgroundColor: AppColors.surfaceContainerLowest,
-                    side: BorderSide(
-                      color: selected.contains(experience.id) ? AppColors.primary : AppColors.outlineVariant,
-                    ),
-                    onSelected: widget.enabled
-                        ? (_) => _toggleExperienceForQuestion(questionIndex, experience.id)
-                        : null,
-                  ),
-              ],
-            ),
-            if (selectedExperiences.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final Experience experience in selectedExperiences)
-                    _SelectedExperienceSummary(experience: experience),
-                ],
+                onPressed: widget.enabled && selected.isNotEmpty
+                    ? () => _clearExperiencesForQuestion(questionIndex)
+                    : null,
+                child: const Text('해제'),
               ),
             ],
-          ],
-        ),
-      ),
+          ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final Experience experience in widget.availableExperiences)
+                FilterChip(
+                  selected: selected.contains(experience.id),
+                  showCheckmark: false,
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  label: Text(
+                    experience.title.trim().isEmpty ? '(제목 없음)' : experience.title.trim(),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: selected.contains(experience.id) ? AppColors.onPrimaryContainer : AppColors.onSurface,
+                  ),
+                  selectedColor: AppColors.primaryContainer,
+                  backgroundColor: AppColors.surface,
+                  side: BorderSide(
+                    color: selected.contains(experience.id) ? AppColors.primary : AppColors.outline,
+                  ),
+                  onSelected: widget.enabled ? (_) => _toggleExperienceForQuestion(questionIndex, experience.id) : null,
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 
@@ -301,109 +303,11 @@ class _MasterResumeWorkspaceState extends ConsumerState<MasterResumeWorkspace> {
       }
     });
 
-    final double tipW = _openTip != null ? _tipPanelWidth(context) : 0;
-
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                "지원 희망 직무",
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.onSurface,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: widget.targetJobController,
-                enabled: widget.enabled,
-                cursorColor: AppColors.primary,
-                minLines: 1,
-                maxLines: 3,
-                style: const TextStyle(fontSize: 14, height: 1.4, color: AppColors.onSurface),
-                decoration: InputDecoration(
-                  hintText: kNoneHint,
-                  hintStyle: const TextStyle(color: AppColors.outline),
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.surfaceContainerLowest,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.outlineVariant),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
-                  ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _buildExperienceReferenceStrip(),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-              onPressed: widget.enabled
-                  ? () async {
-                      final StringBuffer buf = StringBuffer();
-                      final String job = widget.targetJobController.text.trim();
-                      if (job.isNotEmpty) {
-                        buf.writeln("=== 지원 희망 직무 ===");
-                        buf.writeln(job);
-                        buf.writeln();
-                      }
-                      for (int i = 0; i < 6; i++) {
-                        buf.writeln("=== ${MasterQuestionCopy.all[i].id} ===");
-                        buf.writeln(widget.qControllers[i].text.trim());
-                        buf.writeln();
-                      }
-                      final String s = buf.toString().trim();
-                      if (s.isEmpty) {
-                        if (!context.mounted) {
-                          return;
-                        }
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text("저장할 문항 내용이 없습니다.")),
-                        );
-                        return;
-                      }
-                      await ExportService.pickFormatAndSaveRequest(
-                        context,
-                        request: ExportRequest(
-                          defaultBaseName: "master_Q1_Q6",
-                          content: s,
-                          artifactType: ExportArtifactType.masterEssay,
-                          title: "Q1~Q6 합본",
-                          sourceIds: ref
-                              .read(masterEssaySelectionProvider)
-                              .values
-                              .expand((Set<String> ids) => ids)
-                              .toSet()
-                              .toList(growable: false),
-                        ),
-                      );
-                    }
-                  : null,
-              icon: const Icon(Icons.folder_zip_outlined, size: 18, color: AppColors.primary),
-              label: const Text("Q1~Q6 합쳐서 저장", style: TextStyle(color: AppColors.primary)),
-            ),
-          ),
-        ),
         Material(
           surfaceTintColor: Colors.transparent,
-          color: AppColors.surface,
+          color: AppColors.scaffold,
           child: TabBar(
             controller: widget.tabController,
             isScrollable: true,
@@ -418,31 +322,11 @@ class _MasterResumeWorkspaceState extends ConsumerState<MasterResumeWorkspace> {
           ),
         ),
         Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: TabBarView(
+            controller: widget.tabController,
             children: [
-              Expanded(
-                child: TabBarView(
-                  controller: widget.tabController,
-                  children: [
-                    for (int i = 0; i < 6; i++) _buildQuestionPage(context, i),
-                    _buildFullReviewPage(context),
-                  ],
-                ),
-              ),
-              if (_openTip != null) ...[
-                const VerticalDivider(width: 1, color: AppColors.outlineVariant),
-                SizedBox(
-                  width: tipW,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 4, 4, 4),
-                    child: MasterResumeTipPanel(
-                      content: _openTip!,
-                      onClose: _closeTip,
-                    ),
-                  ),
-                ),
-              ],
+              for (int i = 0; i < 6; i++) _buildQuestionPage(context, i),
+              _buildFullReviewPage(context),
             ],
           ),
         ),
@@ -452,402 +336,423 @@ class _MasterResumeWorkspaceState extends ConsumerState<MasterResumeWorkspace> {
 
   Widget _buildQuestionPage(BuildContext context, int i) {
     final MasterQuestionCopy q = MasterQuestionCopy.all[i];
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppCard(
-            backgroundColor: AppColors.surfaceContainerLowest,
-            child: SectionHeader(
-              title: q.title,
-              subtitle: "${q.body} (${q.charHint}, 공백 포함)".softWrapWords(),
-              icon: Icons.article_outlined,
-              trailing: StatusPill(
-                label: _versionCountForTab(i) == 0 ? "버전 없음" : "버전 ${_versionCountForTab(i)}개",
-                icon: Icons.history_edu_outlined,
-              ),
-            ),
+    final int versions = _versionCountForTab(i);
+    return _documentDesk(
+      page: _DocumentPage(
+        title: q.title,
+        subtitle: q.body,
+        meta: _buildQuestionExperienceSelector(i),
+        controller: widget.qControllers[i],
+        enabled: widget.enabled,
+        hintText: '이 문항에 대한 답을 적어 주세요.',
+        status: _manuscriptFooter(
+          context: context,
+          controller: widget.qControllers[i],
+          limitLabel: '${q.charHint}, 공백 포함',
+          versions: versions,
+          tabIndex: i,
+          tip: MasterResumeTipContent.forQuestion(q),
+          leading: _statusAction(
+            label: '경험 매칭',
+            onPressed: widget.enabled ? () => widget.onAiExperienceMatch(i) : null,
           ),
-          const SizedBox(height: 20),
-          _buildQuestionExperienceSelector(i),
-          const SizedBox(height: 16),
-          AppCard(
-            padding: const EdgeInsets.all(12),
-            backgroundColor: AppColors.surfaceContainerLowest,
-            child: TextField(
-              controller: widget.qControllers[i],
-              enabled: widget.enabled,
-              cursorColor: AppColors.primary,
-              minLines: 10,
-              maxLines: 22,
-              style: const TextStyle(color: AppColors.onSurface),
-              decoration: InputDecoration(
-                hintText: kNoneHint,
-                hintStyle: const TextStyle(color: AppColors.outline),
-                filled: true,
-                fillColor: AppColors.surfaceContainerLowest,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.outlineVariant),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
-                ),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
+          primary: _statusAction(
+            label: '초안 작성',
+            emphasized: true,
+            onPressed: widget.enabled ? () => widget.onAiForQuestion(i, _selectedIdsForQuestion(i)) : null,
           ),
-          const SizedBox(height: 20),
-          ActionBar(
-            children: [
-              TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-                onPressed: widget.enabled ? () => _showTip(MasterResumeTipContent.forQuestion(q)) : null,
-                icon: const Icon(Icons.lightbulb_outline, size: 18, color: AppColors.primary),
-                label: const Text("작성 팁", style: TextStyle(color: AppColors.primary)),
-              ),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.onPrimary,
-                ),
-                onPressed: widget.enabled ? () => widget.onAiForQuestion(i, _selectedIdsForQuestion(i)) : null,
-                icon: const Icon(Icons.auto_awesome, size: 18),
-                label: Text("${q.id} AI 초안"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                ),
-                onPressed: widget.enabled ? () => widget.onAiExperienceMatch(i) : null,
-                icon: const Icon(Icons.link_outlined, size: 18),
-                label: const Text("경험 매칭"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                ),
-                onPressed: widget.enabled ? () => _export(context, i) : null,
-                icon: const Icon(Icons.save_alt, size: 18),
-                label: const Text("저장 (txt/pdf/docx)"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                ),
-                onPressed: widget.enabled
-                    ? () => widget.onSaveEssayVersion(
-                        i,
-                        widget.qControllers[i].text.trim(),
-                        _selectedIdsForQuestion(i),
-                      )
-                    : null,
-                icon: const Icon(Icons.history_edu_outlined, size: 18),
-                label: const Text("버전 저장"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                ),
-                onPressed: _versionCountForTab(i) > 0 ? () => _loadVersion(i) : null,
-                icon: const Icon(Icons.restore_page_outlined, size: 18),
-                label: const Text("버전 불러오기"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error,
-                  side: const BorderSide(color: AppColors.error),
-                ),
-                onPressed: _versionCountForTab(i) > 0
-                    ? () => widget.onDeleteEssayVersions(i)
-                    : null,
-                icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text("저장본 삭제"),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildFullReviewPage(BuildContext context) {
-    final Map<int, Set<String>> selectionByQuestion =
-        ref.watch(masterEssaySelectionProvider);
-    final Set<String> allSelectedIds = selectionByQuestion.values
-        .expand((Set<String> ids) => ids)
-        .toSet();
+    final Map<int, Set<String>> selectionByQuestion = ref.watch(masterEssaySelectionProvider);
+    final Set<String> allSelectedIds = selectionByQuestion.values.expand((Set<String> ids) => ids).toSet();
     final List<Experience> selectedExperiences = widget.availableExperiences
         .where((Experience e) => allSelectedIds.contains(e.id))
         .toList(growable: false);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppCard(
-            backgroundColor: AppColors.surfaceContainerLowest,
-            child: SectionHeader(
-              title: "전체 초고 첨삭",
-              icon: Icons.rate_review_outlined,
-              trailing: StatusPill(
-                label: _versionCountForTab(6) == 0 ? "버전 없음" : "버전 ${_versionCountForTab(6)}개",
-                icon: Icons.history_edu_outlined,
+    final int versions = _versionCountForTab(6);
+    final String linked = selectedExperiences
+        .map((Experience experience) {
+          final String title = experience.title.trim();
+          return title.isEmpty ? '(제목 없음)' : title;
+        })
+        .join(' · ');
+    return _documentDesk(
+      page: _DocumentPage(
+        title: '전체 초고 첨삭',
+        subtitle: '문항을 모아 읽고, 과장이나 빠진 연결을 점검합니다.',
+        meta: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _experienceFoldHeader(
+              label: _reviewExperiencesOpen
+                  ? '연결 경험'
+                  : (linked.isEmpty ? '연결 경험 없음' : '연결 경험  $linked'),
+              open: _reviewExperiencesOpen,
+              onTap: () => setState(() => _reviewExperiencesOpen = !_reviewExperiencesOpen),
+            ),
+            if (_reviewExperiencesOpen) ...[
+              const SizedBox(height: 8),
+              if (selectedExperiences.isEmpty)
+                const Text(
+                  '문항에서 고른 경험이 여기에 모입니다.',
+                  style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.onSurfaceVariant),
+                )
+              else
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final Experience experience in selectedExperiences)
+                      Chip(
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        label: Text(
+                          experience.title.trim().isEmpty ? '(제목 없음)' : experience.title.trim(),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        labelStyle: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onPrimaryContainer,
+                        ),
+                        backgroundColor: AppColors.primaryContainer,
+                        side: BorderSide.none,
+                      ),
+                  ],
+                ),
+            ],
+          ],
+        ),
+        controller: widget.fullDraftController,
+        enabled: widget.enabled,
+        hintText: '전체 초고를 붙여 넣으세요.',
+        status: _manuscriptFooter(
+          context: context,
+          controller: widget.fullDraftController,
+          limitLabel: '문항별 분량을 합친 초고',
+          versions: versions,
+          tabIndex: 6,
+          tip: MasterResumeTipContent.fullReview(),
+          primary: _statusAction(
+            label: '첨삭하기',
+            emphasized: true,
+            onPressed: widget.enabled ? widget.onAiFullReview : null,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _documentDesk({required Widget page}) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth >= 784 ? 720 : constraints.maxWidth;
+        final bool flush = width >= 720;
+        return ColoredBox(
+          color: AppColors.scaffold,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: width,
+              height: constraints.maxHeight,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(flush ? 0 : 16, 16, flush ? 0 : 16, 16),
+                child: page,
               ),
             ),
           ),
-          if (widget.availableExperiences.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            AppCard(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-              backgroundColor: AppColors.surfaceContainerLowest,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionHeader(
-                    title: "문항에서 선택한 경험 요약",
-                    icon: Icons.fact_check_outlined,
-                    trailing: StatusPill(
-                      label: "${selectedExperiences.length}개",
-                      icon: Icons.check_circle_outline,
-                      color: selectedExperiences.isEmpty
-                          ? AppColors.outline
-                          : AppColors.success,
-                    ),
-                  ),
-                  if (selectedExperiences.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final Experience experience in selectedExperiences)
-                          _SelectedExperienceSummary(experience: experience),
-                      ],
-                    ),
-                  ],
-                ],
+        );
+      },
+    );
+  }
+
+  Widget _statusAction({
+    required String label,
+    required VoidCallback? onPressed,
+    bool emphasized = false,
+  }) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: emphasized ? AppColors.primary : AppColors.onSurfaceVariant,
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: const Size(0, 32),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        textStyle: TextStyle(
+          fontSize: 13,
+          fontWeight: emphasized ? FontWeight.w700 : FontWeight.w600,
+          letterSpacing: -0.1,
+        ),
+      ),
+      child: Text(label),
+    );
+  }
+
+  Widget _experienceFoldHeader({
+    required String label,
+    required bool open,
+    required VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadii.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
+            ),
+            Icon(
+              open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              size: 18,
+              color: AppColors.onSurfaceVariant,
             ),
           ],
-          const SizedBox(height: 20),
-          AppCard(
-            padding: const EdgeInsets.all(12),
-            backgroundColor: AppColors.surfaceContainerLowest,
-            child: TextField(
-              controller: widget.fullDraftController,
-              enabled: widget.enabled,
-              cursorColor: AppColors.primary,
-              minLines: 8,
-              maxLines: 22,
-              style: const TextStyle(color: AppColors.onSurface),
-              decoration: InputDecoration(
-                hintText: "전체 초고를 붙여 넣으세요",
-                hintStyle: const TextStyle(color: AppColors.outline),
-                filled: true,
-                fillColor: AppColors.surfaceContainerLowest,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.outlineVariant),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
-                ),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              ),
+        ),
+      ),
+    );
+  }
+
+  Widget _manuscriptFooter({
+    required BuildContext context,
+    required TextEditingController controller,
+    required String limitLabel,
+    required int versions,
+    required int tabIndex,
+    required MasterResumeTipContent tip,
+    Widget? leading,
+    required Widget primary,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (BuildContext context, Widget? child) {
+                final String versionLabel = versions > 0 ? ' · 버전 $versions' : '';
+                return Text(
+                  '${controller.text.length}자 · $limitLabel$versionLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.3,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                );
+              },
             ),
           ),
-          const SizedBox(height: 20),
-          ActionBar(
-            children: [
-              TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-                onPressed: () => _showTip(MasterResumeTipContent.fullReview()),
-                icon: const Icon(Icons.lightbulb_outline, size: 18, color: AppColors.primary),
-                label: const Text("작성 팁", style: TextStyle(color: AppColors.primary)),
-              ),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.onPrimary,
-                ),
-                onPressed: widget.enabled ? widget.onAiFullReview : null,
-                icon: const Icon(Icons.rate_review_outlined, size: 18),
-                label: const Text("정리·개선점 분석 (AI)"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                ),
-                onPressed: widget.enabled ? () => _export(context, 6) : null,
-                icon: const Icon(Icons.save_alt, size: 18),
-                label: const Text("저장 (txt/pdf/docx)"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                ),
-                onPressed: widget.enabled
-                    ? () => widget.onSaveEssayVersion(
-                        6,
-                        widget.fullDraftController.text.trim(),
-                        allSelectedIds.toList(growable: false),
-                      )
-                    : null,
-                icon: const Icon(Icons.history_edu_outlined, size: 18),
-                label: const Text("버전 저장"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                ),
-                onPressed: _versionCountForTab(6) > 0 ? () => _loadVersion(6) : null,
-                icon: const Icon(Icons.restore_page_outlined, size: 18),
-                label: const Text("버전 불러오기"),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error,
-                  side: const BorderSide(color: AppColors.error),
-                ),
-                onPressed: _versionCountForTab(6) > 0
-                    ? () => widget.onDeleteEssayVersions(6)
-                    : null,
-                icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text("저장본 삭제"),
-              ),
-            ],
-          ),
+          if (leading != null) leading,
+          _overflowButton(context: context, tabIndex: tabIndex, tip: tip),
+          primary,
         ],
       ),
     );
   }
-}
 
-class _ExperienceRefChip extends StatelessWidget {
-  const _ExperienceRefChip({required this.experience});
-
-  final Experience experience;
-
-  @override
-  Widget build(BuildContext context) {
-    final String period = experience.period.displayText;
-    return Tooltip(
-      message: [
-        experience.title,
-        if (experience.organization.trim().isNotEmpty) experience.organization.trim(),
-        if (period.isNotEmpty) period,
-      ].join("\n"),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 220),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.outlineVariant),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.inventory_2_outlined, size: 15, color: AppColors.primary),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                "${experience.type.label} · ${experience.title}",
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.onSurface,
-                ),
-              ),
-            ),
-          ],
-        ),
+  Widget _overflowButton({
+    required BuildContext context,
+    required int tabIndex,
+    required MasterResumeTipContent tip,
+  }) {
+    final int versions = _versionCountForTab(tabIndex);
+    return PopupMenuButton<String>(
+      enabled: widget.enabled,
+      tooltip: '더보기',
+      padding: EdgeInsets.zero,
+      color: AppColors.surface,
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        side: const BorderSide(color: AppColors.outline),
       ),
+      onSelected: (String action) {
+        final String body = tabIndex < 6
+            ? widget.qControllers[tabIndex].text.trim()
+            : widget.fullDraftController.text.trim();
+        final List<String> sourceIds = tabIndex < 6
+            ? _selectedIdsForQuestion(tabIndex)
+            : ref
+                  .read(masterEssaySelectionProvider)
+                  .values
+                  .expand((Set<String> ids) => ids)
+                  .toSet()
+                  .toList(growable: false);
+        switch (action) {
+          case 'tip':
+            _showTip(tip);
+          case 'version':
+            widget.onSaveEssayVersion(tabIndex, body, sourceIds);
+          case 'load':
+            _loadVersion(tabIndex);
+          case 'export':
+            _export(context, tabIndex);
+          case 'bundle':
+            _exportBundle(context);
+          case 'delete':
+            widget.onDeleteEssayVersions(tabIndex);
+        }
+      },
+      itemBuilder: (BuildContext context) {
+        return [
+          const PopupMenuItem<String>(value: 'tip', child: Text('작성 팁')),
+          const PopupMenuItem<String>(value: 'version', child: Text('버전 저장')),
+          PopupMenuItem<String>(
+            value: 'load',
+            enabled: versions > 0,
+            child: const Text('버전 불러오기'),
+          ),
+          const PopupMenuItem<String>(value: 'export', child: Text('파일로 저장')),
+          const PopupMenuItem<String>(value: 'bundle', child: Text('Q1~Q6 합본 저장')),
+          PopupMenuItem<String>(
+            value: 'delete',
+            enabled: versions > 0,
+            child: const Text('저장본 삭제'),
+          ),
+        ];
+      },
+      icon: const Icon(Icons.more_horiz_rounded, color: AppColors.onSurfaceVariant),
     );
   }
 }
 
-class _SelectedExperienceSummary extends StatelessWidget {
-  const _SelectedExperienceSummary({required this.experience});
+class _DocumentPage extends StatelessWidget {
+  const _DocumentPage({
+    required this.title,
+    required this.subtitle,
+    required this.meta,
+    required this.controller,
+    required this.enabled,
+    required this.hintText,
+    required this.status,
+  });
 
-  final Experience experience;
+  final String title;
+  final String subtitle;
+  final Widget meta;
+  final TextEditingController controller;
+  final bool enabled;
+  final String hintText;
+  final Widget status;
+
+  static const TextStyle _kicker = TextStyle(
+    fontSize: 12,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.2,
+    color: AppColors.onPrimaryContainer,
+  );
+
+  static const TextStyle _title = TextStyle(
+    fontSize: 18,
+    height: 1.35,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.3,
+    color: AppColors.onSurface,
+  );
+
+  static const TextStyle _subtitle = TextStyle(
+    fontSize: 13.5,
+    height: 1.55,
+    color: AppColors.onSurfaceVariant,
+  );
+
+  static const TextStyle _body = TextStyle(
+    color: AppColors.onSurface,
+    fontSize: 14.5,
+    height: 1.7,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final String period = experience.period.displayText;
-    final String detail = [
-      if (period.isNotEmpty) period,
-      if (experience.organization.trim().isNotEmpty) experience.organization.trim(),
-      if (experience.role.trim().isNotEmpty) experience.role.trim(),
-    ].join(" · ");
-    final String starHint = [
-      if (experience.action.trim().isNotEmpty) experience.action.trim(),
-      if (experience.result.trim().isNotEmpty) experience.result.trim(),
-      if (experience.situation.trim().isNotEmpty) experience.situation.trim(),
-    ].join(' / ');
-
-    return SizedBox(
-      width: 240,
-      child: AppCard(
-        padding: const EdgeInsets.all(12),
-        backgroundColor: AppColors.surfaceContainerLow,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            StatusPill(
-              label: experience.type.label,
-              icon: Icons.inventory_2_outlined,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              experience.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: AppColors.onSurface,
-              ),
-            ),
-            if (detail.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                detail,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  height: 1.35,
-                  color: AppColors.onSurfaceVariant,
+            ColoredBox(
+              color: AppColors.surfaceContainerLow,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(28, 18, 28, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('질문', style: _kicker),
+                    const SizedBox(height: 6),
+                    Text(title, style: _title),
+                    const SizedBox(height: 6),
+                    Text(subtitle, style: _subtitle),
+                    const SizedBox(height: 10),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 120),
+                      child: SingleChildScrollView(child: meta),
+                    ),
+                  ],
                 ),
               ),
-            ],
-            if (starHint.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                starHint.softWrapWords(),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  height: 1.35,
-                  color: AppColors.onSurface,
+            ),
+            const Divider(height: 1, thickness: 1, color: AppColors.outline),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(28, 14, 28, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('답변', style: _kicker),
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        enabled: enabled,
+                        cursorColor: AppColors.primary,
+                        cursorWidth: 1.4,
+                        expands: true,
+                        maxLines: null,
+                        minLines: null,
+                        textAlignVertical: TextAlignVertical.top,
+                        style: _body,
+                        decoration: InputDecoration(
+                          hintText: hintText,
+                          hintStyle: _body.copyWith(color: AppColors.onSurfaceVariant),
+                          filled: false,
+                          isCollapsed: true,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+                        ),
+                      ),
+                    ),
+                    status,
+                  ],
                 ),
               ),
-            ],
+            ),
           ],
         ),
       ),

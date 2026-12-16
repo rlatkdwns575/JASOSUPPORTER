@@ -1,4 +1,5 @@
 import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:chatgptmini/core/widgets/app_components.dart';
 import 'package:chatgptmini/domain/enums/experience_type.dart';
 import 'package:chatgptmini/domain/models/experience.dart';
 import 'package:flutter/material.dart';
@@ -15,31 +16,31 @@ enum ExperienceCategory {
 
 extension ExperienceCategoryCopy on ExperienceCategory {
   String get title => switch (this) {
-        ExperienceCategory.spec => '스펙',
-        ExperienceCategory.campus => '교내 활동',
-        ExperienceCategory.external => '교외 활동',
-        ExperienceCategory.contest => '수상·공모전',
-        ExperienceCategory.global => '글로벌 경험',
-        ExperienceCategory.other => '기타 경험',
-      };
+    ExperienceCategory.spec => '스펙',
+    ExperienceCategory.campus => '교내 활동',
+    ExperienceCategory.external => '교외 활동',
+    ExperienceCategory.contest => '수상·공모전',
+    ExperienceCategory.global => '글로벌 경험',
+    ExperienceCategory.other => '기타 경험',
+  };
 
   String get subtitle => switch (this) {
-        ExperienceCategory.spec => '학적·자격·어학·장학·봉사',
-        ExperienceCategory.campus => '동아리·연구실·수업 프로젝트',
-        ExperienceCategory.external => '인턴·부트캠프·외부 프로젝트',
-        ExperienceCategory.contest => '수상·공모전',
-        ExperienceCategory.global => '워홀·어학연수·교환학생',
-        ExperienceCategory.other => '아르바이트·군·개인 경험',
-      };
+    ExperienceCategory.spec => '학적·자격·어학·장학·봉사',
+    ExperienceCategory.campus => '동아리·연구실·수업 프로젝트',
+    ExperienceCategory.external => '인턴·부트캠프·외부 프로젝트',
+    ExperienceCategory.contest => '수상·공모전',
+    ExperienceCategory.global => '워홀·어학연수·교환학생',
+    ExperienceCategory.other => '아르바이트·군·개인 경험',
+  };
 
   IconData get icon => switch (this) {
-        ExperienceCategory.spec => Icons.school_outlined,
-        ExperienceCategory.campus => Icons.groups_outlined,
-        ExperienceCategory.external => Icons.work_outline,
-        ExperienceCategory.contest => Icons.emoji_events_outlined,
-        ExperienceCategory.global => Icons.public_outlined,
-        ExperienceCategory.other => Icons.more_horiz,
-      };
+    ExperienceCategory.spec => Icons.school_outlined,
+    ExperienceCategory.campus => Icons.groups_outlined,
+    ExperienceCategory.external => Icons.work_outline,
+    ExperienceCategory.contest => Icons.emoji_events_outlined,
+    ExperienceCategory.global => Icons.public_outlined,
+    ExperienceCategory.other => Icons.more_horiz,
+  };
 
   bool get opensSpecFlow => this == ExperienceCategory.spec;
 
@@ -60,20 +61,20 @@ extension ExperienceCategoryCopy on ExperienceCategory {
   }
 
   Set<ExperienceType> get experienceTypes => switch (this) {
-        ExperienceCategory.spec => const {},
-        ExperienceCategory.campus => {ExperienceType.club, ExperienceType.campusActivity},
-        ExperienceCategory.external => {
-            ExperienceType.internship,
-            ExperienceType.bootcamp,
-            ExperienceType.project,
-          },
-        ExperienceCategory.contest => {ExperienceType.contest},
-        ExperienceCategory.global => {ExperienceType.trainingAbroad},
-        ExperienceCategory.other => {
-            ExperienceType.partTime,
-            ExperienceType.other,
-          },
-      };
+    ExperienceCategory.spec => const {},
+    ExperienceCategory.campus => {ExperienceType.club, ExperienceType.campusActivity},
+    ExperienceCategory.external => {
+      ExperienceType.internship,
+      ExperienceType.bootcamp,
+      ExperienceType.project,
+    },
+    ExperienceCategory.contest => {ExperienceType.contest},
+    ExperienceCategory.global => {ExperienceType.trainingAbroad},
+    ExperienceCategory.other => {
+      ExperienceType.partTime,
+      ExperienceType.other,
+    },
+  };
 
   int countIn(List<Experience> experiences) {
     final Set<ExperienceType> types = experienceTypes;
@@ -169,96 +170,89 @@ class ExperienceHubPanel extends StatelessWidget {
     final List<Experience> recent = _recent();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(28, 20, 28, 32),
+      padding: AppSpacing.pagePadding,
       children: [
-        const Text(
-          '경험 정리',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: AppColors.onSurface,
-          ),
-        ),
-        const SizedBox(height: 6),
         Text(
           '스펙 $specCount · 경험 ${experiences.length}',
           style: const TextStyle(
             fontSize: 13,
             color: AppColors.onSurfaceVariant,
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.blockGap),
         for (final ExperienceHubSection section in sections) ...[
           _HubSection(
             section: section,
             onOpenHubItem: onOpenHubItem,
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.blockGap),
         ],
-        if (recent.isNotEmpty) ...[
-          const Text(
-            '최근 경험',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppColors.onSurface,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Divider(height: 1, color: AppColors.outlineVariant),
-          for (final Experience experience in recent) ...[
-            InkWell(
-              onTap: () => onOpenExperience(experience),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+        if (recent.isNotEmpty)
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  '최근 경험',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                for (final Experience experience in recent)
+                  InkWell(
+                    onTap: () => onOpenExperience(experience),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Row(
                         children: [
-                          Text(
-                            experience.title.trim().isEmpty
-                                ? '(제목 없음)'
-                                : experience.title.trim(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.onSurface,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  experience.title.trim().isEmpty ? '(제목 없음)' : experience.title.trim(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  [
+                                    experience.type.label,
+                                    if (experience.organization.trim().isNotEmpty) experience.organization.trim(),
+                                    if (experience.period.displayText.isNotEmpty) experience.period.displayText,
+                                  ].join(' · '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            [
-                              experience.type.label,
-                              if (experience.organization.trim().isNotEmpty)
-                                experience.organization.trim(),
-                              if (experience.period.displayText.isNotEmpty)
-                                experience.period.displayText,
-                            ].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.onSurfaceVariant,
-                            ),
+                          const Icon(
+                            Icons.chevron_right,
+                            size: 18,
+                            color: AppColors.onSurfaceVariant,
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+              ],
             ),
-            const Divider(height: 1, color: AppColors.outlineVariant),
-          ],
-        ],
+          ),
       ],
     );
   }
@@ -275,59 +269,65 @@ class _HubSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          section.title,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: AppColors.onSurface,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Divider(height: 1, thickness: 1.2, color: AppColors.onSurface),
-        for (final ExperienceHubItem item in section.items) ...[
-          InkWell(
-            onTap: () => onOpenHubItem(item.routeKey),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
-                children: [
-                  const Text(
-                    '+',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    item.label,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
-                  if (item.requiredMark)
-                    const Text(
-                      ' *',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.error,
-                      ),
-                    ),
-                ],
-              ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            section.title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.onSurface,
             ),
           ),
-          const Divider(height: 1, color: AppColors.outlineVariant),
+          const SizedBox(height: 4),
+          for (final ExperienceHubItem item in section.items)
+            InkWell(
+              onTap: () => onOpenHubItem(item.routeKey),
+              borderRadius: BorderRadius.circular(AppRadii.sm),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryContainer,
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
+                      ),
+                      child: const Icon(
+                        Icons.add,
+                        size: 16,
+                        color: AppColors.onPrimaryContainer,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      item.label,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.onSurface,
+                      ),
+                    ),
+                    if (item.requiredMark)
+                      const Text(
+                        ' *',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
         ],
-      ],
+      ),
     );
   }
 }

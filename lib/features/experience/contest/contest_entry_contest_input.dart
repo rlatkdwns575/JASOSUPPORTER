@@ -10,6 +10,7 @@ import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 공모전 전용 입력 화면 (고용 페이지형).
 class ContestEntryContestInputPanel extends StatefulWidget {
@@ -113,7 +114,7 @@ class _ContestEntryContestInputPanelState
                     hint: '예: OO 아이디어 공모전',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _organizer,
                   decoration: contestFieldDecoration(
@@ -137,7 +138,7 @@ class _ContestEntryContestInputPanelState
                   enabled: widget.enabled,
                   onChanged: (String v) => setState(() => _stage = v),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(

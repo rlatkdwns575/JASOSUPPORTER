@@ -10,6 +10,7 @@ import 'package:chatgptmini/features/experience/experience_util_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 연구실 전용 입력 화면 (고용 페이지형).
 class LabCampusInputPanel extends StatefulWidget {
@@ -123,7 +124,7 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
                     hint: '예: HCI Lab, 데이터마이닝 연구실',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(
@@ -142,7 +143,7 @@ class _LabCampusInputPanelState extends State<LabCampusInputPanel> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _topic,
                   decoration: campusFieldDecoration(

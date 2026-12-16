@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi import Header, HTTPException, Query
 
 from .config import get_settings
+from .security import RejectedInput, checked_soft_user_id
 from .services import auth_service
 
 
@@ -25,5 +26,14 @@ def get_user_id(
     if settings.auth_required:
         raise HTTPException(status_code=401, detail="Authorization Bearer token required")
 
-    candidate = (user_id_q or user_id_h or "").strip()
-    return candidate or settings.default_user_id
+    raw = (user_id_q or user_id_h or "").strip()
+    if not raw:
+        return settings.default_user_id
+    try:
+        candidate = checked_soft_user_id(raw)
+    except RejectedInput as exc:
+        raise HTTPException(status_code=400, detail=exc.detail) from exc
+    # 로그인 계정 id를 헤더로 흉내 내 그 데이터를 읽지 못하게 한다.
+    if auth_service.get_user_by_id(candidate) is not None:
+        raise HTTPException(status_code=403, detail="다른 계정의 식별자는 사용할 수 없습니다.")
+    return candidate

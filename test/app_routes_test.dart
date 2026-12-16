@@ -10,5 +10,9 @@ void main() {
     );
     expect(AppRoutes.experienceDetail('exp_1'), '/experience/detail/exp_1');
     expect(AppRoutes.interviewSaved('i1'), '/interview/saved/i1');
+    expect(AppRoutes.auth, '/auth');
+    expect(AppRoutes.login, '/auth/login');
+    expect(AppRoutes.register, '/auth/register');
+    expect(AppRoutes.authRegister, AppRoutes.register);
   });
 }

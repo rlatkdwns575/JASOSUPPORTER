@@ -39,7 +39,7 @@ void main() {
         ),
         isLoggedIn: false,
       ),
-      contains('JWT 인증'),
+      contains('로그인'),
     );
   });
 
@@ -59,7 +59,7 @@ void main() {
     );
   });
 
-  test('backendHealthBannerMessage guides Start/Stop when ollama unreachable', () {
+  test('backendHealthBannerMessage points coaching at the Windows app', () {
     expect(
       backendHealthBannerKind(
         health: const BackendHealth(
@@ -84,7 +84,7 @@ void main() {
           ollamaReachable: false,
         ),
       ),
-      allOf(contains('Start'), contains('Stop')),
+      allOf(contains('Windows'), contains('Ollama')),
     );
   });
 

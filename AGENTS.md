@@ -46,7 +46,7 @@ Experience
 - 파일 첨부
 - txt, pdf, 간이 docx 내보내기
 - ProductSans 폰트
-- 블루 계열 Material 3 디자인
+- 흰 카드와 포인트 `#1D74F8`, 본문 `#101828` (카드 radius 16)
 
 ## 개발 방향
 
@@ -85,7 +85,7 @@ lib/
 
 ### data/
 
-GeminiService, ExportService, local storage, repository implementation을 담당한다.
+AiService(서버 LLM), ExportService, remote repository implementation을 담당한다.
 
 ### features/
 
@@ -199,7 +199,7 @@ AI는 다음을 절대 하면 안 된다.
 디자인 원칙:
 
 - 카드 기반 레이아웃
-- 블루 계열 메인 컬러
+- 흰 면, 본문 `#101828`, 포인트 `#1D74F8`
 - 한국어 UI
 - 명확한 작업 흐름
 - 너무 많은 입력 필드를 한 번에 노출하지 않기
@@ -219,9 +219,7 @@ AI는 다음을 절대 하면 안 된다.
 
 ## 디자인 개선 방향
 
-현재 앱은 채팅형 도구 느낌이 강하다.
-
-앞으로는 다음 구조로 개선한다.
+Chat-first 셸(내비 · 작업 본문 · AI 패널)을 유지하며 다음 흐름을 따른다.
 
 홈 대시보드
 → 경험 카드 관리
@@ -229,20 +227,15 @@ AI는 다음을 절대 하면 안 된다.
 → 면접 대비
 → 기업별 지원 관리
 
-기능별 색상 방향:
+색은 포인트 `#1D74F8` 하나다. 선택 상태는 `#E8F1FE` 배경에 `#1D4ED8` 글자. 경험·자소서·면접·지원은 아이콘과 라벨로 구분한다.
 
-- 경험·스펙: Blue
-- 마스터 자소서: Indigo
-- 면접·AI 코칭: Purple
-- 지원 관리: Amber
-- 첨삭/경고: Red
-- 완료/성과: Green
+- 형태: 카드 radius 16, 버튼·내비 radius 12, 1px `#E5E7EB` outline
 
 ## 코드 작성 규칙
 
 - Flutter 코드에서는 const 생성자를 최대한 사용한다.
 - UI와 비즈니스 로직을 분리한다.
-- 화면에서 직접 Gemini API를 호출하지 않는다.
+- 화면에서 직접 LLM API를 호출하지 않는다.
 - 화면에서 직접 저장소를 호출하지 않는다.
 - 화면 → Provider/Controller → Service/Repository → Data Source 흐름을 따른다.
 - API Key는 코드에 직접 작성하지 않는다.
@@ -262,7 +255,7 @@ main.dart는 다음 책임만 갖는 것을 목표로 한다.
 
 다음 책임은 main.dart에서 분리해야 한다.
 
-- Gemini API 호출
+- 서버 LLM / 프롬프트 호출
 - 파일 첨부 처리
 - 프롬프트 조합
 - 채팅 메시지 관리
@@ -297,7 +290,7 @@ flutter test
 - Experience 중심 구조 제거
 - 상태관리 방식 대규모 변경
 - UI 언어를 영어로 변경
-- Gemini API 구조 제거
+- 서버 AiService / Ollama 경로 제거
 - 기존 모드 삭제
 - 데이터 모델 필드명 임의 변경
 - API Key 하드코딩

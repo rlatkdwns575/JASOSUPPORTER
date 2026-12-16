@@ -34,19 +34,19 @@ class HomeDashboard extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints cons) {
         final bool narrow = cons.maxWidth < 900;
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
+          padding: AppSpacing.pagePadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildHeader(narrow),
               BackendHealthBanner(
-                onOpenSettings: () => onNavigate(AppRoutes.settings),
+                onOpenSettings: () => onNavigate(AppRoutes.login),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sectionGap),
               _buildStatCards(narrow),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.sectionGap),
               _buildContinueRow(narrow),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.sectionGap),
               _buildRecentExperiences(),
             ],
           ),
@@ -56,43 +56,37 @@ class HomeDashboard extends StatelessWidget {
   }
 
   Widget _buildHeader(bool narrow) {
-    const Widget titles = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '홈',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            color: AppColors.onSurface,
-          ),
-        ),
-        SizedBox(height: 4),
-        Text(
-          '경험 정리 → 자소서 · 면접 · 지원',
-          style: TextStyle(fontSize: 13.5, color: AppColors.onSurfaceVariant),
-        ),
-      ],
-    );
     final Widget action = FilledButton.icon(
       onPressed: onAddExperience,
       icon: const Icon(Icons.add, size: 18),
       label: const Text('새 경험 추가'),
     );
+    const Widget lead = Text(
+      '오늘 할 일',
+      style: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+        color: AppColors.onSurface,
+      ),
+    );
 
     if (narrow) {
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          titles,
-          const SizedBox(height: 14),
+          lead,
+          const SizedBox(height: AppSpacing.md),
           Align(alignment: Alignment.centerLeft, child: action),
         ],
       );
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
-      children: [Expanded(child: titles), action],
+      children: [
+        const Expanded(child: lead),
+        action,
+      ],
     );
   }
 
@@ -103,8 +97,8 @@ class HomeDashboard extends StatelessWidget {
         value: experiences.length,
         unit: '개',
         icon: Icons.inventory_2_outlined,
-        color: AppColors.experience,
-        tint: AppColors.experienceTint,
+        color: AppColors.primary,
+        tint: AppColors.primaryContainer,
         onTap: () => onNavigate(AppRoutes.experience),
       ),
       _StatCard(
@@ -112,8 +106,8 @@ class HomeDashboard extends StatelessWidget {
         value: savedEssayVersionCount,
         unit: '버전',
         icon: Icons.article_outlined,
-        color: AppColors.master,
-        tint: AppColors.masterTint,
+        color: AppColors.primary,
+        tint: AppColors.primaryContainer,
         onTap: () => onNavigate(AppRoutes.masterResume),
       ),
       _StatCard(
@@ -121,8 +115,8 @@ class HomeDashboard extends StatelessWidget {
         value: interviewAnswerCount,
         unit: '답변',
         icon: Icons.record_voice_over_outlined,
-        color: AppColors.coaching,
-        tint: AppColors.coachingTint,
+        color: AppColors.primary,
+        tint: AppColors.primaryContainer,
         onTap: () => onNavigate(AppRoutes.interview),
       ),
       _StatCard(
@@ -130,8 +124,8 @@ class HomeDashboard extends StatelessWidget {
         value: applicationRecords.length,
         unit: '곳',
         icon: Icons.work_outline,
-        color: AppColors.application,
-        tint: AppColors.applicationTint,
+        color: AppColors.primary,
+        tint: AppColors.primaryContainer,
         onTap: () => onNavigate(AppRoutes.applications),
       ),
     ];
@@ -141,11 +135,11 @@ class HomeDashboard extends StatelessWidget {
         children: [
           for (int i = 0; i < cards.length; i += 2)
             Padding(
-              padding: EdgeInsets.only(bottom: i + 2 < cards.length ? 14 : 0),
+              padding: EdgeInsets.only(bottom: i + 2 < cards.length ? 16 : 0),
               child: Row(
                 children: [
                   Expanded(child: cards[i]),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: AppSpacing.lg),
                   Expanded(child: cards[i + 1]),
                 ],
               ),
@@ -164,8 +158,7 @@ class HomeDashboard extends StatelessWidget {
   }
 
   Widget _buildContinueRow(bool narrow) {
-    final int incompleteStarCount =
-        ExperienceStarValidator.issuesFor(experiences).length;
+    final int incompleteStarCount = ExperienceStarValidator.issuesFor(experiences).length;
     final Widget continueCard = AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -178,37 +171,37 @@ class HomeDashboard extends StatelessWidget {
               color: AppColors.onSurface,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.lg),
           _QuickAction(
             icon: Icons.add_box_outlined,
-            color: AppColors.experience,
-            tint: AppColors.experienceTint,
+            color: AppColors.primary,
+            tint: AppColors.primaryContainer,
             title: '경험 정리',
             onTap: () => onNavigate(AppRoutes.experience),
           ),
           if (incompleteStarCount > 0) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.md),
             _QuickAction(
               icon: Icons.warning_amber_outlined,
-              color: AppColors.warning,
-              tint: AppColors.warningTint,
+              color: AppColors.primary,
+              tint: AppColors.primaryContainer,
               title: 'STAR 보완 ($incompleteStarCount)',
               onTap: () => onNavigate(AppRoutes.experience),
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           _QuickAction(
             icon: Icons.edit_note_outlined,
-            color: AppColors.master,
-            tint: AppColors.masterTint,
+            color: AppColors.primary,
+            tint: AppColors.primaryContainer,
             title: '마스터 자소서',
             onTap: () => onNavigate(AppRoutes.masterResume),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           _QuickAction(
             icon: Icons.record_voice_over_outlined,
-            color: AppColors.coaching,
-            tint: AppColors.coachingTint,
+            color: AppColors.primary,
+            tint: AppColors.primaryContainer,
             title: '면접 대비',
             onTap: () => onNavigate(AppRoutes.interview),
           ),
@@ -217,29 +210,29 @@ class HomeDashboard extends StatelessWidget {
     );
 
     final Widget tipCard = AppCard(
-      backgroundColor: AppColors.experienceTint.withValues(alpha: 0.55),
+      backgroundColor: AppColors.surfaceContainerLow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'TIP',
+            '안내',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: AppColors.experience,
+              letterSpacing: 0.2,
+              color: AppColors.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            '경험을 먼저 짧게 쌓으면 자소서·면접에 바로 재사용할 수 있습니다.'
-                .softWrapWords(),
+            '경험을 먼저 짧게 쌓으면 자소서·면접에 바로 재사용할 수 있습니다.'.softWrapWords(),
             style: const TextStyle(
               fontSize: 13.5,
               height: 1.45,
               color: AppColors.onSurface,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.lg),
           OutlinedButton(
             onPressed: () => onNavigate(AppRoutes.experience),
             child: const Text('경험 허브 열기'),
@@ -250,6 +243,7 @@ class HomeDashboard extends StatelessWidget {
 
     if (narrow) {
       return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [continueCard, const SizedBox(height: 16), tipCard],
       );
     }
@@ -258,7 +252,7 @@ class HomeDashboard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(flex: 3, child: continueCard),
-          const SizedBox(width: 20),
+          const SizedBox(width: AppSpacing.blockGap),
           Expanded(flex: 2, child: tipCard),
         ],
       ),
@@ -295,24 +289,15 @@ class HomeDashboard extends StatelessWidget {
           const Divider(height: 1, color: AppColors.outlineVariant),
           if (top.isEmpty)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.inventory_2_outlined,
-                    size: 34,
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    '아직 저장된 경험이 없습니다.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              child: Text(
+                '아직 저장된 경험이 없습니다. 위에서 새 경험을 추가해 보세요.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
             )
           else
@@ -323,8 +308,7 @@ class HomeDashboard extends StatelessWidget {
                   AppRoutes.experienceDetail(top[i].id),
                 ),
               ),
-              if (i < top.length - 1)
-                const Divider(height: 1, color: AppColors.outlineVariant),
+              if (i < top.length - 1) const Divider(height: 1, color: AppColors.outlineVariant),
             ],
         ],
       ),
@@ -362,43 +346,53 @@ class _StatCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
               children: [
-                AccentIconChip(icon: icon, color: color, tint: tint, size: 38),
-                const SizedBox(height: 14),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.onSurfaceVariant,
+                AccentIconChip(icon: icon, color: color, tint: tint, size: 36),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            '$value',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              height: 1.1,
+                              color: AppColors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(
+                            unit,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '$value',
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.onSurface,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      unit,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
@@ -428,12 +422,12 @@ class _QuickAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadii.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               AccentIconChip(icon: icon, color: color, tint: tint, size: 36),
@@ -474,17 +468,15 @@ class _RecentExperienceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final String meta = [
       experience.type.label,
-      if (experience.organization.trim().isNotEmpty)
-        experience.organization.trim(),
+      if (experience.organization.trim().isNotEmpty) experience.organization.trim(),
       if (experience.period.displayText.isNotEmpty) experience.period.displayText,
     ].join(' · ');
-    final bool needsStar =
-        ExperienceStarValidator.missingMessages(experience).isNotEmpty;
+    final bool needsStar = ExperienceStarValidator.missingMessages(experience).isNotEmpty;
 
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
           children: [
             Expanded(
@@ -492,9 +484,7 @@ class _RecentExperienceRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    experience.title.trim().isEmpty
-                        ? '(제목 없음)'
-                        : experience.title.trim(),
+                    experience.title.trim().isEmpty ? '(제목 없음)' : experience.title.trim(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -521,7 +511,7 @@ class _RecentExperienceRow extends StatelessWidget {
               const StatusPill(
                 label: 'STAR',
                 icon: Icons.warning_amber_outlined,
-                color: AppColors.warning,
+                color: AppColors.onPrimaryContainer,
               ),
             ],
             const SizedBox(width: 4),

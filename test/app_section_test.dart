@@ -11,6 +11,7 @@ void main() {
       expect(appSectionForLocation('/experience/form'), AppSection.experience);
       expect(appSectionForLocation('/master-resume'), AppSection.masterResume);
       expect(appSectionForLocation('/interview/answer'), AppSection.interview);
+      expect(appSectionForLocation('/jobs'), AppSection.jobs);
       expect(appSectionForLocation('/applications'), AppSection.applications);
       expect(appSectionForLocation('/settings'), AppSection.settings);
     });

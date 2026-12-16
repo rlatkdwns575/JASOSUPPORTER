@@ -53,24 +53,32 @@ class ApiClient {
     );
   }
 
-  Future<dynamic> getJson(String path, {Map<String, String>? query}) async {
+  Future<dynamic> getJson(
+    String path, {
+    Map<String, String>? query,
+    Duration? timeout,
+  }) async {
     final http.Response response = await _client
         .get(
           _uri(path, query),
           headers: _headers(),
         )
-        .timeout(jsonTimeout);
+        .timeout(timeout ?? jsonTimeout);
     return _decode(response);
   }
 
-  Future<dynamic> postJson(String path, Object body) async {
+  Future<dynamic> postJson(
+    String path,
+    Object body, {
+    Duration? timeout,
+  }) async {
     final http.Response response = await _client
         .post(
           _uri(path),
           headers: _headers(jsonBody: true),
           body: jsonEncode(body),
         )
-        .timeout(jsonTimeout);
+        .timeout(timeout ?? jsonTimeout);
     return _decode(response);
   }
 

@@ -213,6 +213,55 @@ class EssayVersionCountsNotifier extends AsyncNotifier<Map<int, int>> {
     await _repo.deleteMasterEssay(masterEssayIdForTab(tabIndex));
     await refresh();
   }
+
+  /// 저장된 MasterEssay 중 비어 있지 않은 targetJob을 하나 반환한다.
+  Future<String?> loadStoredTargetJob() async {
+    final List<MasterEssay> essays = await _repo.listMasterEssays();
+    for (final MasterEssay essay in essays) {
+      final String job = essay.targetJob.trim();
+      if (job.isNotEmpty) {
+        return job;
+      }
+    }
+    return null;
+  }
+
+  /// 지원 희망 직무만 갱신한다. Q1 MasterEssay를 기준으로 저장하고,
+  /// 이미 있는 다른 문항 essay에도 동일 직무를 맞춘다.
+  Future<void> saveTargetJob(String targetJob) async {
+    final String job = targetJob.trim();
+    final DateTime now = DateTime.now();
+    final List<MasterEssay> essays = await _repo.listMasterEssays();
+    for (final MasterEssay essay in essays) {
+      if (essay.targetJob.trim() == job) {
+        continue;
+      }
+      await _repo.saveMasterEssay(
+        essay.copyWith(targetJob: job, updatedAt: now),
+      );
+    }
+    final String q1Id = masterEssayIdForTab(0);
+    final MasterEssay? q1 = await _repo.getMasterEssay(q1Id);
+    if (q1 == null) {
+      final MasterQuestionCopy q1Copy = MasterQuestionCopy.all[0];
+      await _repo.saveMasterEssay(
+        MasterEssay(
+          id: q1Id,
+          questionId: q1Copy.id,
+          questionText: q1Copy.body,
+          targetJob: job,
+          linkedExperienceIds: const <String>[],
+          currentVersionId: null,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    } else if (q1.targetJob.trim() != job) {
+      await _repo.saveMasterEssay(
+        q1.copyWith(targetJob: job, updatedAt: now),
+      );
+    }
+  }
 }
 
 final essayVersionCountsProvider =

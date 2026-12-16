@@ -11,19 +11,19 @@ InputDecoration experienceFieldDecoration({
     hintText: hint,
     floatingLabelBehavior: FloatingLabelBehavior.auto,
     filled: true,
-    fillColor: AppColors.surfaceContainerLow,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    fillColor: AppColors.surface,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.sm),
-      borderSide: BorderSide.none,
+      borderSide: const BorderSide(color: AppColors.outline),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.sm),
-      borderSide: BorderSide.none,
+      borderSide: const BorderSide(color: AppColors.outline),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.sm),
-      borderSide: const BorderSide(color: AppColors.onSurface, width: 1.2),
+      borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
     ),
     hintStyle: const TextStyle(
       fontSize: 13,

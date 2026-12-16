@@ -20,12 +20,13 @@ class WorkspaceHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.outlineVariant)),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.sm,
       ),
-      padding: const EdgeInsets.fromLTRB(24, 16, 20, 14),
       child: Row(
         children: [
           Expanded(
@@ -35,13 +36,14 @@ class WorkspaceHeader extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
                     color: AppColors.onSurface,
                   ),
                 ),
                 if (subtitle.trim().isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     subtitle.softWrapWords(),
                     style: const TextStyle(
@@ -54,16 +56,22 @@ class WorkspaceHeader extends StatelessWidget {
               ],
             ),
           ),
-          StatusPill(
-            label: '저장 경험 $savedExperienceCount개',
-            icon: Icons.inventory_2_outlined,
+          Text(
+            '경험 $savedExperienceCount',
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.onSurfaceVariant,
+            ),
           ),
-          const SizedBox(width: 8),
-          StatusPill(
-            label: isGenerating ? 'AI 작성 중' : '작업 가능',
-            icon: isGenerating ? Icons.auto_awesome : Icons.check_circle_outline,
-            color: isGenerating ? AppColors.aiAccent : AppColors.success,
-          ),
+          if (isGenerating) ...[
+            const SizedBox(width: AppSpacing.md),
+            const StatusPill(
+              label: 'AI 작성 중',
+              icon: Icons.auto_awesome,
+              color: AppColors.aiAccent,
+            ),
+          ],
         ],
       ),
     );

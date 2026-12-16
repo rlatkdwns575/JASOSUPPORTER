@@ -1,6 +1,16 @@
 import 'package:chatgptmini/app/app_shell.dart';
+import 'package:chatgptmini/core/config/auth_session.dart';
+import 'package:chatgptmini/features/auth/login_screen.dart';
+import 'package:chatgptmini/features/auth/register_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
+String? _authRedirectIfLoggedIn(BuildContext context, GoRouterState state) {
+  if (AuthSession.isLoggedIn) {
+    return '/home';
+  }
+  return null;
+}
 
 /// 앱 라우터. 모드를 URL 라우트로 노출한다.
 ///
@@ -12,6 +22,38 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/',
       redirect: (BuildContext context, GoRouterState state) => '/home',
+    ),
+    GoRoute(
+      path: '/auth',
+      redirect: (BuildContext context, GoRouterState state) {
+        if (AuthSession.isLoggedIn) {
+          return '/home';
+        }
+        // `/auth` 자체만 하위 화면으로 보낸다. `/auth/login|register`는 유지.
+        if (state.uri.path != '/auth') {
+          return null;
+        }
+        final String mode =
+            state.uri.queryParameters['mode']?.trim().toLowerCase() ?? '';
+        if (mode == 'register') {
+          return '/auth/register';
+        }
+        return '/auth/login';
+      },
+      routes: [
+        GoRoute(
+          path: 'login',
+          redirect: _authRedirectIfLoggedIn,
+          builder: (BuildContext context, GoRouterState state) =>
+              const LoginScreen(),
+        ),
+        GoRoute(
+          path: 'register',
+          redirect: _authRedirectIfLoggedIn,
+          builder: (BuildContext context, GoRouterState state) =>
+              const RegisterScreen(),
+        ),
+      ],
     ),
     ShellRoute(
       builder: (BuildContext context, GoRouterState state, Widget child) {
@@ -86,6 +128,11 @@ final GoRouter appRouter = GoRouter(
               builder: (BuildContext context, GoRouterState state) => const SizedBox.shrink(),
             ),
           ],
+        ),
+        GoRoute(
+          path: '/jobs',
+          builder: (BuildContext context, GoRouterState state) =>
+              const SizedBox.shrink(),
         ),
         GoRoute(
           path: '/applications',

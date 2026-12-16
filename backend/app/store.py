@@ -7,6 +7,7 @@ from typing import Optional
 from sqlmodel import Session, select
 
 from .db import CareerDocument, engine
+from .security import RejectedInput, scrub_document
 
 # 지원하는 컬렉션(kind) 목록.
 KIND_EXPERIENCE = "experience"
@@ -23,6 +24,7 @@ def _now_iso() -> str:
 
 
 def upsert(kind: str, user_id: str, doc_id: str, data: dict) -> dict:
+    data = scrub_document(data)
     updated_at = str(data.get("updatedAt") or _now_iso())
     payload = json.dumps(data, ensure_ascii=False)
     with Session(engine) as session:
@@ -91,3 +93,20 @@ def delete_doc(kind: str, user_id: str, doc_id: str) -> None:
         if row is not None:
             session.delete(row)
             session.commit()
+
+
+def reassign_user_id(*, from_user_id: str, to_user_id: str) -> int:
+    """soft identity 문서를 JWT 계정으로 이전. 이전된 행 수를 반환한다."""
+    if from_user_id == to_user_id:
+        return 0
+    with Session(engine) as session:
+        rows = list(
+            session.exec(
+                select(CareerDocument).where(CareerDocument.user_id == from_user_id)
+            ).all()
+        )
+        for row in rows:
+            row.user_id = to_user_id
+            session.add(row)
+        session.commit()
+        return len(rows)

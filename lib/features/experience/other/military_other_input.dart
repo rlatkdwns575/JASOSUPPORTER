@@ -9,6 +9,7 @@ import 'package:chatgptmini/features/experience/other/other_star_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 군 복무 전용 입력 화면.
 class MilitaryOtherInputPanel extends StatefulWidget {
@@ -99,7 +100,7 @@ class _MilitaryOtherInputPanelState extends State<MilitaryOtherInputPanel> {
                     hint: '예: 육군, 공군, 사회복무',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(

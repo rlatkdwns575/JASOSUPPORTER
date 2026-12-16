@@ -7,6 +7,7 @@ import 'package:chatgptmini/features/experience/spec/item_factory.dart';
 import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 봉사 스펙 전용 입력 화면 (고용 페이지형).
 class VolunteerSpecInputPanel extends StatefulWidget {
@@ -82,7 +83,7 @@ class _VolunteerSpecInputPanelState extends State<VolunteerSpecInputPanel> {
                     hint: '기관·활동명을 입력해 주세요',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(

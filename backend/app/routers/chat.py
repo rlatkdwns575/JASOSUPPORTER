@@ -4,12 +4,12 @@ import base64
 import json
 from typing import Iterator
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
 from ..config import get_settings
 from ..deps import get_user_id
-from ..models import ChatMessageIn, ChatRequest
+from ..models import ChatMessageIn, ChatPromptResponse, ChatRequest
 from ..services import prompt_builder, rag
 from ..services.llm.router import resolve_provider_for_request
 from ..services.prompt_sanitizer import sanitize_experience_context, sanitize_prompt
@@ -26,6 +26,8 @@ def _decode_attachments(request: ChatRequest) -> list[dict]:
             raw = base64.b64decode(attachment.data_base64)
         except Exception:
             continue
+        if len(raw) > 1_500_000:
+            raise HTTPException(status_code=413, detail="첨부가 너무 큽니다.")
         decoded.append({"mime_type": attachment.mime_type or "application/octet-stream", "data": raw})
     return decoded
 
@@ -51,7 +53,7 @@ def _sse_stream(
     yield b'data: {"done": true}\n\n'
 
 
-def build_and_stream(
+def build_chat_prompt_text(
     *,
     user_id: str,
     mode: str,
@@ -59,10 +61,10 @@ def build_and_stream(
     attachment_text: str,
     target_job: str,
     selected_experience_ids: list[str],
-    attachments: list[dict],
     binary_file_names: list[str],
-    model_name: str | None = None,
-) -> StreamingResponse:
+    coach_style: str = "",
+) -> str:
+    """경험 맥락을 붙인 프롬프트. Ollama를 호출하지 않는다."""
     experience_context = ""
     if mode in ("masterResume", "interview"):
         if selected_experience_ids:
@@ -88,8 +90,34 @@ def build_and_stream(
         target_job=target_job,
         binary_file_names=binary_file_names,
         experience_context=experience_context,
+        coach_style=coach_style,
     )
-    prompt = sanitize_prompt(prompt)
+    return sanitize_prompt(prompt)
+
+
+def build_and_stream(
+    *,
+    user_id: str,
+    mode: str,
+    messages: list[ChatMessageIn],
+    attachment_text: str,
+    target_job: str,
+    selected_experience_ids: list[str],
+    attachments: list[dict],
+    binary_file_names: list[str],
+    model_name: str | None = None,
+    coach_style: str = "",
+) -> StreamingResponse:
+    prompt = build_chat_prompt_text(
+        user_id=user_id,
+        mode=mode,
+        messages=messages,
+        attachment_text=attachment_text,
+        target_job=target_job,
+        selected_experience_ids=selected_experience_ids,
+        binary_file_names=binary_file_names,
+        coach_style=coach_style,
+    )
 
     return StreamingResponse(
         _sse_stream(prompt, attachments, model_name=model_name),
@@ -109,6 +137,27 @@ def list_models() -> dict:
     }
 
 
+@router.post("/chat/prompt", response_model=ChatPromptResponse)
+def chat_prompt(request: ChatRequest, user_id: str = Depends(get_user_id)) -> ChatPromptResponse:
+    """Windows 앱이 이 PC의 Ollama로 생성할 때 쓰는 프롬프트."""
+    binary_file_names = [a.name for a in request.attachments if a.data_base64]
+    prompt = build_chat_prompt_text(
+        user_id=user_id,
+        mode=request.mode,
+        messages=request.messages,
+        attachment_text=request.attachment_text,
+        target_job=request.target_job,
+        selected_experience_ids=request.selected_experience_ids,
+        binary_file_names=binary_file_names,
+        coach_style=request.coach_style,
+    )
+    settings = get_settings()
+    model = (request.model or "").strip()
+    if model not in settings.allowed_ollama_models:
+        model = settings.ollama_model
+    return ChatPromptResponse(prompt=prompt, model=model)
+
+
 @router.post("/chat")
 def chat(request: ChatRequest, user_id: str = Depends(get_user_id)) -> StreamingResponse:
     attachments = _decode_attachments(request)
@@ -123,4 +172,5 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id)) -> Streaming
         attachments=attachments,
         binary_file_names=binary_file_names,
         model_name=request.model or None,
+        coach_style=request.coach_style,
     )

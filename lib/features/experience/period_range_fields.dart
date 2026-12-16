@@ -75,7 +75,7 @@ class PeriodRangeFields extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: enabled ? onClear : null,
-              style: TextButton.styleFrom(foregroundColor: AppColors.experience),
+              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
               child: const Text('기간 초기화'),
             ),
           ),

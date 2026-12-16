@@ -63,7 +63,7 @@ class _YearMonthDialogState extends State<_YearMonthDialog> {
       surfaceTintColor: Colors.transparent,
       title: Text(
         widget.helpText,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.experience),
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.onSurface),
       ),
       content: SizedBox(
         width: 320,
@@ -90,8 +90,7 @@ class _YearMonthDialogState extends State<_YearMonthDialog> {
                 label: "월",
                 value: _month,
                 items: [
-                  for (int m = 1; m <= 12; m++)
-                    DropdownMenuItem(value: m, child: Text("$m월")),
+                  for (int m = 1; m <= 12; m++) DropdownMenuItem(value: m, child: Text("$m월")),
                 ],
                 onChanged: (int? v) {
                   if (v != null) {

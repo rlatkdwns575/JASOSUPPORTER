@@ -7,6 +7,7 @@ import 'package:chatgptmini/features/experience/spec/spec_gpa_fields.dart';
 import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
 import 'package:chatgptmini/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 대학원 스펙 전용 입력 화면 (고용 페이지형).
 class GradSchoolSpecInputPanel extends StatefulWidget {
@@ -138,7 +139,7 @@ class _GradSchoolSpecInputPanelState extends State<GradSchoolSpecInputPanel> {
                     hint: '학교명을 입력해 주세요',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _region,
                   decoration: specFieldDecoration(
@@ -228,7 +229,7 @@ class _GradSchoolSpecInputPanelState extends State<GradSchoolSpecInputPanel> {
                     hint: '예: 인공지능학과',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _research,
                   decoration: specFieldDecoration(

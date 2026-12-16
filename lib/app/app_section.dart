@@ -6,6 +6,7 @@ enum AppSection {
   experience,
   masterResume,
   interview,
+  jobs,
   applications,
   settings,
 }
@@ -19,6 +20,9 @@ AppSection appSectionForLocation(String location) {
   }
   if (location.startsWith('/interview')) {
     return AppSection.interview;
+  }
+  if (location.startsWith('/jobs')) {
+    return AppSection.jobs;
   }
   if (location.startsWith('/applications')) {
     return AppSection.applications;
@@ -67,6 +71,10 @@ AssistantMode assistantModeForLocation(String location) {
         title: '면접 대비',
         subtitle: '',
       ),
+    AppSection.jobs => (
+        title: '채용 공고',
+        subtitle: '',
+      ),
     AppSection.applications => (
         title: '지원 관리',
         subtitle: '',
@@ -95,8 +103,12 @@ AssistantMode assistantModeForLocation(String location) {
         title: '경험 정리',
         subtitle: '',
       ),
-    AppSection.home || AppSection.settings => (
-        title: '경험 정리',
+    AppSection.home => (
+        title: '홈',
+        subtitle: '',
+      ),
+    AppSection.settings => (
+        title: '설정',
         subtitle: '',
       ),
   };

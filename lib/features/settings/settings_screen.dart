@@ -1,17 +1,16 @@
-import 'package:chatgptmini/core/config/app_config.dart';
+import 'package:chatgptmini/app/app_routes.dart';
 import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/core/utils/auth_form_validator.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
 import 'package:chatgptmini/core/widgets/app_components.dart';
 import 'package:chatgptmini/data/providers/auth_provider.dart';
-import 'package:chatgptmini/data/providers/backend_health_provider.dart';
-import 'package:chatgptmini/domain/models/backend_health.dart';
-import 'package:chatgptmini/features/home/backend_health_banner.dart';
+import 'package:chatgptmini/features/settings/local_ollama_panel.dart';
+import 'package:chatgptmini/features/settings/target_job_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-/// S01 설정. 계정 · 최소 연결 상태 · 내보내기만 노출.
+enum _SettingsTab { account, job, ai, data }
+
+/// S01 설정. 계정 · 직무 · 로컬 AI · 데이터.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({
     super.key,
@@ -19,54 +18,28 @@ class SettingsScreen extends ConsumerStatefulWidget {
     this.specCount = 0,
     this.interviewAnswerCount = 0,
     this.onExportExperiences,
+    required this.targetJobController,
+    required this.onSaveTargetJob,
+    this.enabled = true,
   });
 
   final int experienceCount;
   final int specCount;
   final int interviewAnswerCount;
   final VoidCallback? onExportExperiences;
+  final TextEditingController targetJobController;
+  final Future<void> Function() onSaveTargetJob;
+  final bool enabled;
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  final TextEditingController _email = TextEditingController();
-  final TextEditingController _password = TextEditingController();
+  _SettingsTab _tab = _SettingsTab.account;
   bool _busy = false;
-  bool _obscurePassword = true;
-  String? _authError;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
-
-  Future<void> _runAuth(
-    Future<void> Function() action, {
-    required String successMessage,
-  }) async {
-    setState(() {
-      _busy = true;
-      _authError = null;
-    });
-    try {
-      await action();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(successMessage)),
-        );
-      }
-    } catch (e) {
-      setState(() => _authError = apiErrorMessage(e));
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
+  bool _savingTargetJob = false;
+  int _jobSaveRevision = 0;
 
   Future<void> _logout() async {
     setState(() => _busy = true);
@@ -79,350 +52,439 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  bool _validateCredentials() {
-    final String? error = AuthFormValidator.credentials(
-      emailValue: _email.text,
-      passwordValue: _password.text,
-    );
-    if (error != null) {
-      setState(() => _authError = error);
-      return false;
+  Future<void> _saveJob() async {
+    setState(() => _savingTargetJob = true);
+    try {
+      await widget.onSaveTargetJob();
+      _jobSaveRevision += 1;
+    } finally {
+      if (mounted) {
+        setState(() => _savingTargetJob = false);
+      }
     }
-    return true;
-  }
-
-  void _submitLogin() {
-    if (_busy || !_validateCredentials()) {
-      return;
-    }
-    _runAuth(
-      () => ref.read(authProvider.notifier).login(
-            _email.text,
-            _password.text,
-          ),
-      successMessage: '로그인되었습니다.',
-    );
-  }
-
-  void _submitRegister() {
-    if (_busy || !_validateCredentials()) {
-      return;
-    }
-    _runAuth(
-      () => ref.read(authProvider.notifier).register(
-            _email.text,
-            _password.text,
-          ),
-      successMessage: '회원가입 및 로그인되었습니다.',
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final AuthState auth = ref.watch(authProvider);
-    final AsyncValue<BackendHealth> health = ref.watch(backendHealthProvider);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool sideBySide = constraints.maxWidth >= 760;
+        final Widget nav = _SettingsNav(
+          selected: _tab,
+          onSelect: (_SettingsTab tab) => setState(() => _tab = tab),
+        );
+        final Widget body = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _ProfileHeader(auth: auth),
+            const SizedBox(height: 28),
+            _tabBody(auth),
+          ],
+        );
+        if (!sideBySide) {
+          return ListView(
+            padding: AppSpacing.pagePadding,
+            children: [
+              _ProfileHeader(auth: auth),
+              const SizedBox(height: 16),
+              nav,
+              const SizedBox(height: 20),
+              _tabBody(auth),
+            ],
+          );
+        }
+        return Padding(
+          padding: AppSpacing.pagePadding,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 200, child: nav),
+              const SizedBox(width: 36),
+              Expanded(
+                child: SingleChildScrollView(child: body),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(28),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+  Widget _tabBody(AuthState auth) {
+    return switch (_tab) {
+      _SettingsTab.account => _accountBody(auth),
+      _SettingsTab.job => _jobBody(),
+      _SettingsTab.ai => const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SectionLabel(
+            title: '로컬 AI',
+            subtitle: '이 PC에서 모델을 받아 코칭합니다.',
+          ),
+          SizedBox(height: 10),
+          LocalOllamaPanel(showTitle: false),
+        ],
+      ),
+      _SettingsTab.data => _dataBody(),
+    };
+  }
+
+  Widget _accountBody(AuthState auth) {
+    if (!auth.isLoggedIn) {
+      return AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              '로그인하면 경험과 자소서가 이 계정에 남습니다.',
+              style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.onSurface),
+            ),
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton(
+                    onPressed: () => context.push(AppRoutes.login),
+                    child: const Text('로그인'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => context.push(AppRoutes.register),
+                    child: const Text('회원가입'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    final String email = auth.email?.trim().isNotEmpty == true ? auth.email!.trim() : '-';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SectionLabel(title: '계정'),
+        const SizedBox(height: 10),
+        _GroupCard(
+          children: [
+            _SettingRow(label: '이메일', value: email),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Center(
+          child: TextButton(
+            onPressed: _busy ? null : _logout,
+            style: TextButton.styleFrom(foregroundColor: AppColors.onSurfaceVariant),
+            child: const Text('로그아웃'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _jobBody() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SectionLabel(
+          title: '지원 희망 직무',
+          subtitle: '자소서와 코칭에 함께 쓰입니다.',
+        ),
+        const SizedBox(height: 10),
+        AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                '설정',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
+              TargetJobPicker(
+                controller: widget.targetJobController,
+                enabled: widget.enabled && !_savingTargetJob,
+                savedRevision: _jobSaveRevision,
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton(
+                  onPressed: !widget.enabled || _savingTargetJob ? null : _saveJob,
+                  child: Text(_savingTargetJob ? '저장 중…' : '저장'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dataBody() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SectionLabel(
+          title: '내 기록',
+          subtitle: '저장한 경험과 답변으로 이동합니다.',
+        ),
+        const SizedBox(height: 10),
+        _GroupCard(
+          children: [
+            _SettingRow(
+              label: '경험',
+              value: '${widget.experienceCount}개',
+              onTap: () => context.go(AppRoutes.experience),
+            ),
+            _SettingRow(
+              label: '스펙',
+              value: '${widget.specCount}개',
+              onTap: () => context.go(AppRoutes.experienceSpecs),
+            ),
+            _SettingRow(
+              label: '면접 답변',
+              value: '${widget.interviewAnswerCount}개',
+              onTap: () => context.go(AppRoutes.interview),
+            ),
+            if (widget.onExportExperiences != null)
+              _SettingRow(
+                label: '경험·스펙 내보내기',
+                onTap: widget.onExportExperiences,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsNav extends StatelessWidget {
+  const _SettingsNav({
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final _SettingsTab selected;
+  final ValueChanged<_SettingsTab> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final ({_SettingsTab tab, String label}) item in const [
+          (tab: _SettingsTab.account, label: '계정'),
+          (tab: _SettingsTab.job, label: '직무'),
+          (tab: _SettingsTab.ai, label: '로컬 AI'),
+          (tab: _SettingsTab.data, label: '데이터'),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: _NavButton(
+              label: item.label,
+              selected: selected == item.tab,
+              onTap: () => onSelect(item.tab),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _NavButton extends StatelessWidget {
+  const _NavButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primaryContainer : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadii.sm),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? AppColors.onPrimaryContainer : AppColors.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.auth});
+
+  final AuthState auth;
+
+  @override
+  Widget build(BuildContext context) {
+    final String email = auth.email?.trim() ?? '';
+    final bool loggedIn = auth.isLoggedIn && email.isNotEmpty;
+    final String title = loggedIn ? _accountHandle(email) : '로그인 필요';
+    final String subtitle = loggedIn ? email : '계정을 연결하면 기록이 이 기기에 남습니다.';
+    return Row(
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: AppColors.primary,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            loggedIn ? _accountInitial(email) : '?',
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.onPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
                   color: AppColors.onSurface,
                 ),
               ),
-              const SizedBox(height: 16),
-              const BackendHealthBanner(),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SectionHeader(
-                      title: '계정',
-                      icon: Icons.person_outline,
-                    ),
-                    const SizedBox(height: 12),
-                    if (auth.isLoggedIn) ...[
-                      _InfoRow(label: '이메일', value: auth.email ?? '-'),
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: OutlinedButton.icon(
-                          onPressed: _busy ? null : _logout,
-                          icon: const Icon(Icons.logout, size: 18),
-                          label: const Text('로그아웃'),
-                        ),
-                      ),
-                    ] else ...[
-                      TextField(
-                        controller: _email,
-                        enabled: !_busy,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const <String>[AutofillHints.email],
-                        decoration: const InputDecoration(
-                          labelText: '이메일',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: _password,
-                        enabled: !_busy,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const <String>[AutofillHints.password],
-                        onSubmitted: (_) => _submitLogin(),
-                        decoration: InputDecoration(
-                          labelText: '비밀번호 (8자 이상)',
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword ? '비밀번호 보기' : '비밀번호 숨기기',
-                            onPressed: () {
-                              setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              );
-                            },
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (_authError != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          _authError!,
-                          style: const TextStyle(
-                            color: AppColors.error,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          FilledButton(
-                            onPressed: _busy ? null : _submitLogin,
-                            child: const Text('로그인'),
-                          ),
-                          OutlinedButton(
-                            onPressed: _busy ? null : _submitRegister,
-                            child: const Text('회원가입'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        AuthFormValidator.loginHint(
-                          authRequired: health.maybeWhen(
-                            data: (BackendHealth data) => data.authRequired,
-                            orElse: () => false,
-                          ),
-                        ).softWrapWords(),
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ],
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.onSurfaceVariant,
+          ),
+        ),
+        if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            subtitle!,
+            style: const TextStyle(fontSize: 12.5, height: 1.4, color: AppColors.onSurfaceVariant),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _GroupCard extends StatelessWidget {
+  const _GroupCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (int i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: AppColors.outline),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({
+    required this.label,
+    this.value,
+    this.onTap,
+  });
+
+  final String label;
+  final String? value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.onSurface,
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SectionHeader(
-                      title: '연결',
-                      icon: Icons.cloud_outlined,
-                    ),
-                    const SizedBox(height: 12),
-                    _InfoRow(label: 'API', value: AppConfig.apiBaseUrl),
-                    const Divider(height: 22, color: AppColors.outlineVariant),
-                    _InfoRow(
-                      label: 'API 출처',
-                      value: AppConfig.apiBaseUrlSourceLabel,
-                    ),
-                    if (AppConfig.releaseApiConfigHint != null) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        AppConfig.releaseApiConfigHint!.softWrapWords(),
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          height: 1.45,
-                          color: AppColors.warning,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    const Divider(height: 22, color: AppColors.outlineVariant),
-                    health.when(
-                      loading: () => const _InfoRow(
-                        label: '서버',
-                        value: '확인 중...',
-                      ),
-                      error: (Object error, StackTrace _) => _InfoRow(
-                        label: '서버',
-                        value: '연결 실패 · ${apiErrorMessage(error)}',
-                      ),
-                      data: (BackendHealth data) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _InfoRow(label: '서버', value: data.statusLabel),
-                          const Divider(
-                            height: 22,
-                            color: AppColors.outlineVariant,
-                          ),
-                          _InfoRow(
-                            label: 'CORS',
-                            value: data.corsLabel,
-                          ),
-                          const Divider(
-                            height: 22,
-                            color: AppColors.outlineVariant,
-                          ),
-                          _InfoRow(
-                            label: 'AI 엔진',
-                            value: data.llmProviderLabel,
-                          ),
-                          const Divider(
-                            height: 22,
-                            color: AppColors.outlineVariant,
-                          ),
-                          _InfoRow(
-                            label: 'AI 연결',
-                            value: data.ollamaReachableLabel,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: OutlinedButton.icon(
-                        onPressed: () =>
-                            ref.invalidate(backendHealthProvider),
-                        icon: const Icon(Icons.refresh, size: 18),
-                        label: const Text('상태 새로고침'),
-                      ),
-                    ),
-                  ],
+              if (value != null) ...[
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 13.5, color: AppColors.onSurfaceVariant),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SectionHeader(
-                      title: 'AI · RunPod 가이드',
-                      icon: Icons.memory_outlined,
-                      accent: AppColors.coaching,
-                    ),
-                    const SizedBox(height: 10),
-                    health.when(
-                      loading: () => const Text(
-                        '서버 상태를 확인하는 중…',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
-                      error: (_, __) => Text(
-                        'API에 연결되지 않아 AI 상태를 확인할 수 없습니다.'
-                            .softWrapWords(),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.45,
-                          color: AppColors.error,
-                        ),
-                      ),
-                      data: (BackendHealth data) => Text(
-                        data.runPodGuideStatusLine.softWrapWords(),
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.45,
-                          color: data.ollamaReachable == false
-                              ? AppColors.warning
-                              : AppColors.onSurfaceVariant,
-                          fontWeight: data.ollamaReachable == false
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const _GuideStep(
-                      index: '1',
-                      title: '쓰기 전 · Start',
-                      body:
-                          'RunPod 콘솔에서 Pod를 Start/Resume 하고 1~3분 기다린 뒤 '
-                          '위에서 «상태 새로고침»을 눌러 AI 연결이 «가능»인지 확인합니다.',
-                    ),
-                    const SizedBox(height: 10),
-                    const _GuideStep(
-                      index: '2',
-                      title: '사용',
-                      body:
-                          '경험·자소서·면접 화면의 챗봇으로 코칭을 받습니다. '
-                          'AI는 선택한 경험 사실만 근거로 답합니다.',
-                    ),
-                    const SizedBox(height: 10),
-                    const _GuideStep(
-                      index: '3',
-                      title: '끝나면 · Stop',
-                      body:
-                          'RunPod 콘솔에서 Pod를 Stop 합니다. '
-                          'Stop하지 않으면 GPU 요금이 계속 청구됩니다. '
-                          'Railway API는 그대로 두어도 됩니다.',
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SectionHeader(
-                      title: '데이터',
-                      icon: Icons.storage_outlined,
-                    ),
-                    const SizedBox(height: 12),
-                    _InfoRow(
-                      label: '경험',
-                      value: '${widget.experienceCount}개',
-                    ),
-                    const Divider(height: 22, color: AppColors.outlineVariant),
-                    _InfoRow(label: '스펙', value: '${widget.specCount}개'),
-                    const SizedBox(height: 14),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: OutlinedButton.icon(
-                        onPressed: widget.onExportExperiences,
-                        icon: const Icon(Icons.download_outlined, size: 18),
-                        label: const Text('경험·스펙 합본 내보내기'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
+              if (onTap != null) ...[
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.onSurfaceVariant),
+              ],
             ],
           ),
         ),
@@ -431,102 +493,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-class _GuideStep extends StatelessWidget {
-  const _GuideStep({
-    required this.index,
-    required this.title,
-    required this.body,
-  });
-
-  final String index;
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 22,
-          height: 22,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppColors.coachingTint,
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            index,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.coaching,
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.onSurface,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                body.softWrapWords(),
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  height: 1.45,
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+String _accountHandle(String email) {
+  final String local = email.split('@').first.trim();
+  return local.isEmpty ? '계정' : local;
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 72,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.onSurface,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontSize: 13.5,
-              color: AppColors.onSurfaceVariant,
-              height: 1.4,
-            ),
-          ),
-        ),
-      ],
-    );
+String _accountInitial(String email) {
+  final String local = email.split('@').first.trim();
+  if (local.isEmpty) {
+    return '?';
   }
+  final String chars = local.length >= 2 ? local.substring(0, 2) : local;
+  return chars.toUpperCase();
 }

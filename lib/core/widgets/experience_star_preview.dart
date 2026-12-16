@@ -9,7 +9,7 @@ class ExperienceStarPreview extends StatelessWidget {
     super.key,
     required this.experience,
     this.compact = false,
-    this.accent = AppColors.experience,
+    this.accent = AppColors.onSurfaceVariant,
   });
 
   final Experience experience;

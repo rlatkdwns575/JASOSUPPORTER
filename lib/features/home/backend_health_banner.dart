@@ -1,4 +1,5 @@
 import 'package:chatgptmini/app/app_routes.dart';
+import 'package:chatgptmini/core/config/local_ollama.dart';
 import 'package:chatgptmini/core/theme/app_colors.dart';
 import 'package:chatgptmini/core/utils/string_extensions.dart';
 import 'package:chatgptmini/data/providers/auth_provider.dart';
@@ -29,37 +30,53 @@ class BackendHealthBanner extends ConsumerWidget {
       ),
     );
     final String? message = backendHealthBannerMessageForKind(kind);
-    if (message == null) {
+    // 로그인 안내는 셸의 로그인 카드가 맡는다. 여기 배너와 겹치지 않게 숨긴다.
+    // Windows에서는 서버 Ollama 상태를 보지 않고, 채팅 시점에 이 PC를 확인한다.
+    final bool serverOllamaHint =
+        kind == BackendHealthBannerKind.ollamaUnreachable || kind == BackendHealthBannerKind.ollamaMisconfigured;
+    if (message == null ||
+        kind == BackendHealthBannerKind.authRequired ||
+        (serverOllamaHint && LocalOllamaConfig.useOnThisDevice)) {
       return const SizedBox.shrink();
     }
 
     final bool isError = kind == BackendHealthBannerKind.backendDown;
     final Color color = isError ? AppColors.error : AppColors.warning;
-    final Color tint = isError ? const Color(0xFFFEF2F2) : AppColors.warningTint;
+    final Color tint = isError ? AppColors.errorTint : AppColors.warningTint;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Material(
-        color: tint,
-        borderRadius: BorderRadius.circular(12),
+      padding: const EdgeInsets.only(bottom: AppSpacing.blockGap),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tint,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          border: Border.all(color: color.withValues(alpha: 0.22)),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 isError ? Icons.cloud_off_outlined : Icons.warning_amber_outlined,
-                size: 20,
+                size: 18,
                 color: color,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
                   message.softWrapWords(),
-                  style: TextStyle(fontSize: 13, height: 1.45, color: color),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.45,
+                    color: color,
+                  ),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               ..._bannerActions(
                 kind: kind,
                 onRetry: () => ref.invalidate(backendHealthProvider),
@@ -88,6 +105,12 @@ class BackendHealthBanner extends ConsumerWidget {
           ),
         ];
       case BackendHealthBannerKind.authRequired:
+        return [
+          TextButton(
+            onPressed: onOpenSettings ?? () {},
+            child: const Text('로그인'),
+          ),
+        ];
       case BackendHealthBannerKind.jwtSecret:
       case BackendHealthBannerKind.ollamaMisconfigured:
         return [
@@ -150,19 +173,16 @@ BackendHealthBannerKind backendHealthBannerKind({
 String? backendHealthBannerMessageForKind(BackendHealthBannerKind kind) {
   return switch (kind) {
     BackendHealthBannerKind.none => null,
-    BackendHealthBannerKind.backendDown =>
-      '백엔드에 연결할 수 없습니다. 서버가 실행 중인지 확인해 주세요.',
-    BackendHealthBannerKind.authRequired =>
-      '서버가 JWT 인증을 요구합니다. 설정에서 로그인해 주세요.',
+    BackendHealthBannerKind.backendDown => '백엔드에 연결할 수 없습니다. 서버가 실행 중인지 확인해 주세요.',
+    BackendHealthBannerKind.authRequired => '로그인하면 저장한 경험과 지원 기록을 불러옵니다.',
     BackendHealthBannerKind.jwtSecret =>
       'JWT_SECRET이 기본값·플레이스홀더이거나 32자 미만입니다. '
           'AUTH_REQUIRED=true 배포 전 Railway Variables / backend/.env 에서 '
           '긴 랜덤 비밀키로 교체하세요.',
-    BackendHealthBannerKind.ollamaMisconfigured =>
-      'Ollama(jaso-coach)가 설정되지 않았습니다. 서버 OLLAMA_* 환경 변수를 확인하세요.',
+    BackendHealthBannerKind.ollamaMisconfigured => 'AI 코칭은 Windows 앱에서 이 PC의 Ollama로 동작합니다.',
     BackendHealthBannerKind.ollamaUnreachable =>
-      'AI(Ollama)에 연결되지 않습니다. RunPod 콘솔에서 Pod를 Start한 뒤 '
-          '1~3분 기다렸다가 «다시 시도»하세요. 사용이 끝나면 Stop하세요.',
+      'AI 코칭은 Windows 앱에서 이 PC의 Ollama로 동작합니다. '
+          '설정에서 실행 환경과 모델을 받아 주세요.',
   };
 }
 

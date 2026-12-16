@@ -15,4 +15,22 @@ void main() {
       contains('데이터를 불러오지 못했습니다'),
     );
   });
+
+  test('careerDataBannerNeedsLogin is true for an auth failure', () {
+    expect(
+      careerDataBannerNeedsLogin(
+        experiencesError: ApiException(401, '{"detail":"Not authenticated"}'),
+      ),
+      isTrue,
+    );
+  });
+
+  test('careerDataBannerNeedsLogin ignores server errors', () {
+    expect(
+      careerDataBannerNeedsLogin(
+        experiencesError: ApiException(503, '{"detail":"unavailable"}'),
+      ),
+      isFalse,
+    );
+  });
 }

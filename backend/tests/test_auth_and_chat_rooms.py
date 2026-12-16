@@ -37,6 +37,60 @@ def test_register_login_me(client: TestClient) -> None:
     assert login.json()["user_id"] == body["user_id"]
 
 
+def test_claim_moves_soft_identity_docs(client: TestClient) -> None:
+    soft_id = "user_soft_claim_test"
+    exp = {
+        "id": "exp_soft_1",
+        "title": "Soft only",
+        "type": "project",
+        "period": {},
+        "organization": "",
+        "role": "",
+        "situation": "s",
+        "task": "t",
+        "action": "a",
+        "result": "r",
+        "learned": "l",
+        "techStacks": [],
+        "competencyTags": [],
+        "evidenceLinks": [],
+        "createdAt": "2025-01-01T00:00:00.000",
+        "updatedAt": "2025-01-01T00:00:00.000",
+    }
+    assert (
+        client.post(
+            "/experiences",
+            json=exp,
+            headers={"X-User-Id": soft_id},
+        ).status_code
+        == 200
+    )
+
+    registered = client.post(
+        "/auth/register",
+        json={"email": "claim@example.com", "password": "password123"},
+    )
+    assert registered.status_code == 200
+    token = registered.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    claim = client.post(
+        "/auth/claim",
+        json={"soft_user_id": soft_id},
+        headers=headers,
+    )
+    assert claim.status_code == 200, claim.text
+    assert claim.json()["moved"] >= 1
+
+    listed = client.get("/experiences", headers=headers)
+    assert listed.status_code == 200
+    assert any(item.get("id") == "exp_soft_1" for item in listed.json())
+
+    soft_listed = client.get("/experiences", headers={"X-User-Id": soft_id})
+    assert soft_listed.status_code == 200
+    assert soft_listed.json() == []
+
+
 def test_jwt_scopes_experiences(client: TestClient) -> None:
     token_a = client.post(
         "/auth/register",

@@ -56,7 +56,9 @@ class CareerShellActions {
     if (experiences.isEmpty && specItems.isEmpty) {
       return const ShellActionResult(snack: '저장할 경험·스펙이 없습니다.');
     }
-    ref.read(careerDraftProvider.notifier).setPending(
+    ref
+        .read(careerDraftProvider.notifier)
+        .setPending(
           experiences: experiences,
           specItems: specItems,
         );
@@ -69,7 +71,9 @@ class CareerShellActions {
       return const ShellActionResult(snack: '확인할 경험·스펙이 없습니다.');
     }
     try {
-      await ref.read(experiencesProvider.notifier).saveStructured(
+      await ref
+          .read(experiencesProvider.notifier)
+          .saveStructured(
             experiences: draft.pendingExperiences,
             specItems: draft.pendingSpecs,
           );
@@ -139,10 +143,11 @@ class CareerShellActions {
     if (body.trim().isEmpty) {
       return const ShellActionResult(snack: '저장할 자소서 내용이 없습니다.');
     }
-    final String questionId =
-        tabIndex < 6 ? MasterQuestionCopy.all[tabIndex].id : 'FULL';
+    final String questionId = tabIndex < 6 ? MasterQuestionCopy.all[tabIndex].id : 'FULL';
     try {
-      await ref.read(essayVersionCountsProvider.notifier).saveVersion(
+      await ref
+          .read(essayVersionCountsProvider.notifier)
+          .saveVersion(
             tabIndex: tabIndex,
             body: body,
             selectedExperienceIds: selectedExperienceIds,
@@ -151,6 +156,23 @@ class CareerShellActions {
       return ShellActionResult(snack: '$questionId 자소서 버전을 저장했습니다.');
     } catch (e) {
       return ShellActionResult(snack: actionErrorMessage('자소서 버전 저장 실패', e));
+    }
+  }
+
+  Future<String?> loadStoredTargetJob() {
+    return ref.read(essayVersionCountsProvider.notifier).loadStoredTargetJob();
+  }
+
+  Future<ShellActionResult> saveTargetJob(String targetJob) async {
+    final String job = targetJob.trim();
+    if (job.isEmpty) {
+      return const ShellActionResult(snack: '지원 희망 직무를 선택해 주세요.');
+    }
+    try {
+      await ref.read(essayVersionCountsProvider.notifier).saveTargetJob(job);
+      return const ShellActionResult(snack: '지원 희망 직무를 저장했습니다.');
+    } catch (e) {
+      return ShellActionResult(snack: actionErrorMessage('지원 희망 직무 저장 실패', e));
     }
   }
 
@@ -172,8 +194,7 @@ class CareerShellActions {
   }
 
   Future<ShellActionResult> deleteMasterEssayForTab(int tabIndex) async {
-    final String questionId =
-        tabIndex < 6 ? MasterQuestionCopy.all[tabIndex].id : 'FULL';
+    final String questionId = tabIndex < 6 ? MasterQuestionCopy.all[tabIndex].id : 'FULL';
     try {
       await ref.read(essayVersionCountsProvider.notifier).deleteMasterEssayForTab(tabIndex);
       return ShellActionResult(snack: '$questionId 자소서와 버전을 삭제했습니다.');

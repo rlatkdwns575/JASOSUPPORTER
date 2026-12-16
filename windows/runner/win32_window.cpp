@@ -37,6 +37,22 @@ int Scale(int source, double scale_factor) {
   return static_cast<int>(source * scale_factor);
 }
 
+// Minimum client size that keeps the sidebar, work area, and coach side by side.
+constexpr int kMinClientWidth = 1280;
+constexpr int kMinClientHeight = 800;
+
+SIZE MinimumWindowSize(HWND hwnd) {
+  UINT dpi = GetDpiForWindow(hwnd);
+  double scale_factor = dpi / 96.0;
+  RECT frame = {0, 0, Scale(kMinClientWidth, scale_factor),
+                Scale(kMinClientHeight, scale_factor)};
+  DWORD style = static_cast<DWORD>(GetWindowLongPtr(hwnd, GWL_STYLE));
+  DWORD ex_style = static_cast<DWORD>(GetWindowLongPtr(hwnd, GWL_EXSTYLE));
+  AdjustWindowRectExForDpi(&frame, style, FALSE, ex_style, dpi);
+  SIZE size = {frame.right - frame.left, frame.bottom - frame.top};
+  return size;
+}
+
 // Dynamically loads the |EnableNonClientDpiScaling| from the User32 module.
 // This API is only needed for PerMonitor V1 awareness mode.
 void EnableFullDpiSupportIfAvailable(HWND hwnd) {
@@ -134,10 +150,14 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
+  RECT frame = {0, 0, Scale(size.width, scale_factor),
+                Scale(size.height, scale_factor)};
+  AdjustWindowRectExForDpi(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0, dpi);
+
   HWND window = CreateWindow(
       window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
       Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
-      Scale(size.width, scale_factor), Scale(size.height, scale_factor),
+      frame.right - frame.left, frame.bottom - frame.top,
       nullptr, nullptr, GetModuleHandle(nullptr), this);
 
   if (!window) {
@@ -197,6 +217,49 @@ Win32Window::MessageHandler(HWND hwnd,
 
       return 0;
     }
+    case WM_GETMINMAXINFO: {
+      auto* info = reinterpret_cast<MINMAXINFO*>(lparam);
+      SIZE min_size = MinimumWindowSize(hwnd);
+      info->ptMinTrackSize.x = min_size.cx;
+      info->ptMinTrackSize.y = min_size.cy;
+      return 0;
+    }
+
+    case WM_SIZING: {
+      auto* rect = reinterpret_cast<RECT*>(lparam);
+      SIZE min_size = MinimumWindowSize(hwnd);
+      LONG width = rect->right - rect->left;
+      LONG height = rect->bottom - rect->top;
+      if (width < min_size.cx) {
+        width = min_size.cx;
+      }
+      if (height < min_size.cy) {
+        height = min_size.cy;
+      }
+      const double aspect =
+          static_cast<double>(width) / static_cast<double>(height);
+      if (aspect < 1.45) {
+        width = static_cast<LONG>(height * 1.45);
+      } else if (aspect > 1.90) {
+        height = static_cast<LONG>(width / 1.90);
+      }
+      const bool from_left = wparam == WMSZ_LEFT || wparam == WMSZ_TOPLEFT ||
+                             wparam == WMSZ_BOTTOMLEFT;
+      const bool from_top = wparam == WMSZ_TOP || wparam == WMSZ_TOPLEFT ||
+                            wparam == WMSZ_TOPRIGHT;
+      if (from_left) {
+        rect->left = rect->right - width;
+      } else {
+        rect->right = rect->left + width;
+      }
+      if (from_top) {
+        rect->top = rect->bottom - height;
+      } else {
+        rect->bottom = rect->top + height;
+      }
+      return TRUE;
+    }
+
     case WM_SIZE: {
       RECT rect = GetClientArea();
       if (child_content_ != nullptr) {

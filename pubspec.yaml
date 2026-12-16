@@ -15,6 +15,7 @@ dependencies:
   go_router: ^14.6.2
   flutter_dotenv: ^5.2.1
   shared_preferences: ^2.5.3
+  flutter_secure_storage: ^9.2.4
   file_picker: ^11.0.2
   mime: ^2.0.0
   pdf: ^3.12.0

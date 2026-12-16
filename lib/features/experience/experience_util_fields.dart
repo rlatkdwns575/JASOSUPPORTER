@@ -1,5 +1,6 @@
 import 'package:chatgptmini/features/experience/experience_form_layout.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 typedef ExperienceFieldDecoration = InputDecoration Function({
   required String label,
@@ -34,7 +35,7 @@ class ExperienceUtilFields extends StatelessWidget {
               hint: '예: Flutter, Python, Figma',
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
         ],
         ExperienceFormRow(
           children: [

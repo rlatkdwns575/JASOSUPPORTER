@@ -1,5 +1,7 @@
-﻿import 'package:chatgptmini/data/providers/gemini_models_provider.dart';
+﻿import 'package:chatgptmini/core/config/local_ollama.dart';
+import 'package:chatgptmini/data/providers/gemini_models_provider.dart';
 import 'package:chatgptmini/data/services/ai_service.dart';
+import 'package:chatgptmini/data/services/local_ollama_ai_service.dart';
 import 'package:chatgptmini/data/services/prompt_builder.dart';
 import 'package:chatgptmini/features/chat/chat_action_controller.dart';
 import 'package:chatgptmini/features/chat/chat_flow_controller.dart';
@@ -10,7 +12,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 서버 통신용 AI 서비스. 화면에서는 직접 생성하지 않는다.
 final aiServiceProvider = Provider<AiService>((Ref ref) {
-  return HttpAiService(apiClient: ref.watch(apiClientProvider));
+  if (LocalOllamaConfig.useOnThisDevice) {
+    return LocalOllamaAiService(apiClient: ref.watch(apiClientProvider));
+  }
+  return const WindowsOnlyAiService();
 });
 
 /// 모드별 프롬프트 문구 조합.

@@ -2,24 +2,35 @@
 
 ## 한 줄 요약
 
-사실 기반 경험 카드 → 마스터 자소서(Q1–Q6)를 **로컬 파인튜닝 LLM**으로 돕는 Flutter + FastAPI 앱과, 그 모델을 만드는 ML 레포.
+사실 기반 Experience → 마스터 자소서 · 면접 · 지원 기록을 **Ollama `jaso-coach`**(FastAPI)로 돕는 Flutter 앱과, 그 모델을 만드는 ML 레포.
 
 ## 레포 역할
 
 | 레포 | 역할 |
 |------|------|
-| `JASOSUPPORTER` | 제품 UI/API. Ollama `jaso-coach`로 채팅·자소서 생성 |
+| `JASOSUPPORTER` | 제품 UI/API. JWT·CRUD·RAG·SSE 채팅 |
 | `jasosupporter-ml` | Gold 합성, QLoRA 학습, `ollama create jaso-coach` |
 
-## 데이터·모델 흐름
+## 핵심 데이터 흐름
 
-1. (선택) Gold gen으로 Experience + SFT JSONL 축적  
-2. QLoRA로 Qwen3-1.7B 어댑터 학습  
-3. Ollama에 `jaso-coach`로 패키징  
-4. 앱이 선택 경험 카드를 프롬프트에 넣고 `jaso-coach`에 스트리밍 요청  
+```text
+Experience
+→ MasterEssay / EssayVersion
+→ InterviewAnswer
+→ ApplicationRecord
+```
+
+포트폴리오 개요/시각물은 제품 비범위.
 
 ## 제품 원칙
 
 - Experience ≠ 자소서 초안 (사실만)
-- Essay는 두괄식 5단, 카드에 없는 수치·역할 금지
+- AI는 사용자가 입력·선택한 Experience만 근거로 답한다
 - 클라우드 생성 LLM(Gemini 등)은 제품 경로에서 사용하지 않음
+- Chat-first: 좌측 내비 · 중앙 작업 · 우측 AI 패널
+- Windows 로컬 코칭 모델은 `qwen3.8:27b`입니다. 메모리 32GB 이상 또는 외장 GPU VRAM 16GB 이상을 권장하고, 내장 그래픽은 발열과 끊김이 큽니다.
+
+## 관련 문서
+
+- `00_PROJECT_BRIEF.md` ~ `06_PRIVACY_ARCHITECTURE.md`
+- `RELEASE_CHECKLIST.md`, `SMOKE_CHECKLIST.md`

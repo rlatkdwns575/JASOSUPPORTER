@@ -85,23 +85,18 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
 
   bool sendButtonEnabled = false;
 
-  InterviewWorkspaceController get _interviewWorkspace =>
-      ref.read(interviewWorkspaceControllerProvider);
+  InterviewWorkspaceController get _interviewWorkspace => ref.read(interviewWorkspaceControllerProvider);
 
-  List<Experience> get _savedExperiences =>
-      ref.watch(experiencesProvider).value ?? const <Experience>[];
+  List<Experience> get _savedExperiences => ref.watch(experiencesProvider).value ?? const <Experience>[];
 
-  List<SpecItem> get _savedSpecs =>
-      ref.watch(specItemsProvider).value ?? const <SpecItem>[];
+  List<SpecItem> get _savedSpecs => ref.watch(specItemsProvider).value ?? const <SpecItem>[];
 
   List<ApplicationRecord> get _applicationRecords =>
       ref.watch(applicationRecordsProvider).value ?? const <ApplicationRecord>[];
 
-  List<InterviewAnswer> get _interviewAnswers =>
-      ref.watch(interviewAnswersProvider).value ?? const <InterviewAnswer>[];
+  List<InterviewAnswer> get _interviewAnswers => ref.watch(interviewAnswersProvider).value ?? const <InterviewAnswer>[];
 
-  Map<int, int> get _essayVersionCounts =>
-      ref.watch(essayVersionCountsProvider).value ?? const <int, int>{};
+  Map<int, int> get _essayVersionCounts => ref.watch(essayVersionCountsProvider).value ?? const <int, int>{};
 
   AssistantMode get _mode => assistantModeForLocation(widget.location);
 
@@ -118,8 +113,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
     if (!widget.location.startsWith(AppRoutes.experienceForm)) {
       return null;
     }
-    final ExperienceSubtype? subtype =
-        ExperienceSubtypeCopy.fromQuery(widget.queryParameters['subtype']);
+    final ExperienceSubtype? subtype = ExperienceSubtypeCopy.fromQuery(widget.queryParameters['subtype']);
     final ExperienceCategory? category = _formFocusCategory;
     if (subtype == null || category == null) {
       return null;
@@ -133,16 +127,13 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
 
   ChatRoom get _room => _chatSession.roomFor(_mode);
 
-  InterviewSelectionNotifier get _interviewSelection =>
-      ref.read(interviewSelectionProvider.notifier);
+  InterviewSelectionNotifier get _interviewSelection => ref.read(interviewSelectionProvider.notifier);
 
-  List<String> get _interviewSelectedExperienceIdList =>
-      ref.read(interviewSelectionProvider).toList(growable: false);
+  List<String> get _interviewSelectedExperienceIdList => ref.read(interviewSelectionProvider).toList(growable: false);
 
   List<String> get _masterSelectedExperienceIdList {
     final int tab = _masterWorkspace.currentTabIndex;
-    final MasterEssaySelectionNotifier selection =
-        ref.read(masterEssaySelectionProvider.notifier);
+    final MasterEssaySelectionNotifier selection = ref.read(masterEssaySelectionProvider.notifier);
     if (tab >= 0 && tab <= 5) {
       return selection.idsFor(tab);
     }
@@ -154,17 +145,17 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
   String? get _coachSelectionStatus {
     return switch (_mode) {
       AssistantMode.masterResume => () {
-          final int count = _masterSelectedExperienceIdList.length;
-          final int tab = _masterWorkspace.currentTabIndex;
-          if (tab >= 0 && tab <= 5) {
-            return count == 0 ? '문항 경험 미선택' : '문항 경험 $count개';
-          }
-          return count == 0 ? '문항 경험 미선택' : '전체 선택 경험 $count개';
-        }(),
+        final int count = _masterSelectedExperienceIdList.length;
+        final int tab = _masterWorkspace.currentTabIndex;
+        if (tab >= 0 && tab <= 5) {
+          return count == 0 ? '문항 경험 미선택' : '문항 경험 $count개';
+        }
+        return count == 0 ? '문항 경험 미선택' : '전체 선택 경험 $count개';
+      }(),
       AssistantMode.interview => () {
-          final int count = _interviewSelectedExperienceIdList.length;
-          return count == 0 ? '경험 미선택' : '선택 경험 $count개';
-        }(),
+        final int count = _interviewSelectedExperienceIdList.length;
+        return count == 0 ? '경험 미선택' : '선택 경험 $count개';
+      }(),
       AssistantMode.experienceSpec => null,
     };
   }
@@ -203,8 +194,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
   @override
   void didUpdateWidget(covariant ChatGptApp oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.location != widget.location &&
-        widget.location.startsWith(AppRoutes.experienceForm)) {
+    if (oldWidget.location != widget.location && widget.location.startsWith(AppRoutes.experienceForm)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _rememberCurrentExperienceFormFocus();
@@ -220,11 +210,9 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
   }
 
   void _syncSendEnabled() {
-    final CoachQuestionKind kind =
-        ref.read(coachQuestionKindSelectionProvider.notifier).kindFor(_mode);
-    final bool canSend = controller.text.trim().isNotEmpty ||
-        ref.read(attachmentSessionProvider).isNotEmpty ||
-        !kind.isFreeform;
+    final CoachQuestionKind kind = ref.read(coachQuestionKindSelectionProvider.notifier).kindFor(_mode);
+    final bool canSend =
+        controller.text.trim().isNotEmpty || ref.read(attachmentSessionProvider).isNotEmpty || !kind.isFreeform;
     if (sendButtonEnabled == canSend) {
       return;
     }
@@ -307,9 +295,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       chatBubbleText: chatBubbleText,
       attachmentText: '',
       targetJob: _masterWorkspace.targetJob.text,
-      selectedExperienceIds: selectedExperienceIds.isEmpty
-          ? _contextSelectedExperienceIds
-          : selectedExperienceIds,
+      selectedExperienceIds: selectedExperienceIds.isEmpty ? _contextSelectedExperienceIds : selectedExperienceIds,
     );
     if (turn == null) {
       return;
@@ -320,8 +306,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
 
   /// 코칭 칩: 경험 매칭은 저장 경험 목록을 포함한 프롬프트로 보낸다.
   void _onCoachChipPrompt(String prompt) {
-    if (_mode == AssistantMode.masterResume &&
-        prompt.contains('id·title·reason')) {
+    if (_mode == AssistantMode.masterResume && prompt.contains('id·title·reason')) {
       _sendMasterExperienceMatch();
       return;
     }
@@ -331,8 +316,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
   void _sendMasterExperienceMatch({String extraUserRequest = ''}) {
     final int tab = _masterWorkspace.currentTabIndex;
     final int questionIndex = tab < 6 ? tab : 0;
-    final MasterEssayPromptPlanner planner =
-        ref.read(masterEssayPromptPlannerProvider);
+    final MasterEssayPromptPlanner planner = ref.read(masterEssayPromptPlannerProvider);
     final MasterEssayPromptPlan plan = planner.experienceMatch(
       index0Based: questionIndex,
       targetJob: _masterWorkspace.targetJobText,
@@ -351,9 +335,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       return;
     }
     final String extra = extraUserRequest.trim();
-    final String prompt = extra.isEmpty
-        ? plan.prompt!
-        : '${plan.prompt!}\n\n[추가 요청]\n$extra';
+    final String prompt = extra.isEmpty ? plan.prompt! : '${plan.prompt!}\n\n[추가 요청]\n$extra';
     _sendProgrammatic(
       prompt,
       selectedExperienceIds: [
@@ -454,8 +436,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
 
   void sendMessage() {
     if (_mode == AssistantMode.masterResume) {
-      final CoachQuestionKind kind =
-          ref.read(coachQuestionKindSelectionProvider.notifier).kindFor(_mode);
+      final CoachQuestionKind kind = ref.read(coachQuestionKindSelectionProvider.notifier).kindFor(_mode);
       if (kind.id == 'match') {
         final String extra = controller.text.trim();
         controller.clear();
@@ -480,14 +461,14 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
     _startAssistantStream(turn);
   }
 
-  String _experienceFormReturnPath() => _careerDraft.formReturnPath;
-
   void _rememberCurrentExperienceFormFocus() {
     final ExperienceCategory? category = _formFocusCategory;
     if (category == null) {
       return;
     }
-    ref.read(careerDraftProvider.notifier).rememberFormFocus(
+    ref
+        .read(careerDraftProvider.notifier)
+        .rememberFormFocus(
           category: category.queryValue,
           subtype: _formFocusSubtype?.queryValue,
         );
@@ -531,8 +512,9 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
   }
 
   Widget _buildSectionContent(BuildContext context) {
-    final bool settingsMuted = _section == AppSection.settings;
+    final bool showCoach = _section != AppSection.settings;
     return ChatFirstShell(
+      showCoach: showCoach,
       workBody: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -541,26 +523,28 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
           Expanded(child: _buildWorkBody(context)),
         ],
       ),
-      coachPanel: AppChatCoachHost(
-        mode: _mode,
-        muted: settingsMuted,
-        messages: _room.chats,
-        scrollController: _scrollController,
-        inputController: controller,
-        inputFocusNode: focusNode,
-        attachments: _pickedBinary,
-        isGenerating: isGenerating,
-        canSend: sendButtonEnabled,
-        selectionStatusLabel: _coachSelectionStatus,
-        onChipPrompt: _onCoachChipPrompt,
-        onPickFiles: _pickBinaryFiles,
-        onClearAttachments: _clearAllPickedBinary,
-        onRemoveAttachment: _removePickedBinary,
-        onSend: sendMessage,
-        onApplyAssistantText: _applyAssistantText,
-        onCopyAssistantText: _copyAssistantTextToClipboard,
-        onSaveAssistantText: _saveAssistantTextAsVersion,
-      ),
+      coachPanel: showCoach
+          ? AppChatCoachHost(
+              mode: _mode,
+              muted: false,
+              messages: _room.chats,
+              scrollController: _scrollController,
+              inputController: controller,
+              inputFocusNode: focusNode,
+              attachments: _pickedBinary,
+              isGenerating: isGenerating,
+              canSend: sendButtonEnabled,
+              selectionStatusLabel: _coachSelectionStatus,
+              onChipPrompt: _onCoachChipPrompt,
+              onPickFiles: _pickBinaryFiles,
+              onClearAttachments: _clearAllPickedBinary,
+              onRemoveAttachment: _removePickedBinary,
+              onSend: sendMessage,
+              onApplyAssistantText: _applyAssistantText,
+              onCopyAssistantText: _copyAssistantTextToClipboard,
+              onSaveAssistantText: _saveAssistantTextAsVersion,
+            )
+          : const SizedBox.shrink(),
     );
   }
 
@@ -577,8 +561,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       experiences: _savedExperiences,
       specCount: _savedSpecs.length,
       applicationRecords: _applicationRecords,
-      savedEssayVersionCount:
-          _essayVersionCounts.values.fold<int>(0, (int sum, int c) => sum + c),
+      savedEssayVersionCount: _essayVersionCounts.values.fold<int>(0, (int sum, int c) => sum + c),
       interviewAnswerCount: _interviewAnswers.length,
       pendingExperiences: _pendingExperiences,
       pendingSpecs: _pendingSpecs,
@@ -587,14 +570,19 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       onNavigate: (String path) => context.go(path),
       onAddExperience: () => context.go(AppRoutes.experience),
       onExportExperiences: _exportSavedExperiences,
-      onOpenExperience: (Experience experience) =>
-          context.go(AppRoutes.experienceDetail(experience.id)),
+      targetJobController: _masterWorkspace.targetJob,
+      onSaveTargetJob: () async {
+        _applyResult(
+          await _careerActions.saveTargetJob(_masterWorkspace.targetJobText),
+        );
+      },
+      onOpenExperience: (Experience experience) => context.go(AppRoutes.experienceDetail(experience.id)),
       onOpenHubItem: _openExperienceHubItem,
       onConfirmSave: _confirmPendingCareerData,
       onGoExperienceList: () => context.go(AppRoutes.experience),
       onApplyEssay: _applyLastSavedToEssay,
       onInterview: _applyLastSavedToInterview,
-      onAddAnother: () => context.go(_experienceFormReturnPath()),
+      onAddAnother: () => context.go(AppRoutes.experience),
       onEditExperience: _editExperienceCard,
       onUseForEssay: _useExperienceForEssay,
       onInterviewFromExperience: (Experience experience) {
@@ -602,7 +590,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
         context.go(AppRoutes.interview);
       },
       onBackFromDetail: () => context.go(AppRoutes.experience),
-      onBackFromConfirm: () => context.go(_experienceFormReturnPath()),
+      onBackFromConfirm: () => context.go(AppRoutes.experience),
       onEditPendingExperience: _editPendingExperienceCard,
       onEditPendingSpec: _editPendingSpecItem,
     );
@@ -620,8 +608,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
         return;
       }
     }
-    final ExperienceCategory? category =
-        ExperienceCategoryCopy.fromQuery(hubKey);
+    final ExperienceCategory? category = ExperienceCategoryCopy.fromQuery(hubKey);
     if (category != null) {
       context.go(AppRoutes.experienceFormCategory(category.queryValue));
     }
@@ -688,9 +675,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
           _interviewWorkspace.applyAnswer(plan.text);
         });
       case ChatApplyTarget.interviewQuestions:
-        ref
-            .read(interviewQuestionsProvider.notifier)
-            .replaceWith(plan.interviewQuestions);
+        ref.read(interviewQuestionsProvider.notifier).replaceWith(plan.interviewQuestions);
       case ChatApplyTarget.masterDraft:
         setState(() {
           _masterWorkspace.applyDraft(
@@ -701,13 +686,13 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       case ChatApplyTarget.masterExperienceMatch:
         if (plan.experienceIds.isNotEmpty) {
           final int tab = plan.masterTabIndex < 6 ? plan.masterTabIndex : 0;
-          ref
-              .read(masterEssaySelectionProvider.notifier)
-              .addAll(tab, plan.experienceIds);
+          ref.read(masterEssaySelectionProvider.notifier).addAll(tab, plan.experienceIds);
         }
       case ChatApplyTarget.experienceDraft:
         if (plan.experienceDraft != null) {
-          ref.read(careerDraftProvider.notifier).setExperienceDraft(
+          ref
+              .read(careerDraftProvider.notifier)
+              .setExperienceDraft(
                 plan.experienceDraft!,
               );
         }

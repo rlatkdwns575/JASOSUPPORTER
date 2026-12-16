@@ -29,7 +29,38 @@ class AiChatMessage {
   Map<String, Object?> toJson() => {'role': role, 'text': text};
 }
 
-/// AI 응답 스트림 계약. 프롬프트 조합·RAG·API 키는 서버가 담당한다.
+/// `/chat`과 `/chat/prompt`가 같은 JSON 본문을 쓴다.
+Map<String, Object?> chatRequestBody({
+  required String mode,
+  required List<AiChatMessage> messages,
+  required String attachmentText,
+  required String targetJob,
+  required List<String> selectedExperienceIds,
+  required List<AiBinaryPart> attachments,
+  required String model,
+  String coachStyle = '',
+}) {
+  return <String, Object?>{
+    'mode': mode,
+    'messages': messages.map((AiChatMessage m) => m.toJson()).toList(),
+    'attachmentText': attachmentText,
+    'targetJob': targetJob,
+    'selectedExperienceIds': selectedExperienceIds,
+    'model': model,
+    'coachStyle': coachStyle,
+    'attachments': attachments
+        .map(
+          (AiBinaryPart a) => <String, String>{
+            'name': a.name,
+            'mimeType': a.mimeType,
+            'dataBase64': base64Encode(a.bytes),
+          },
+        )
+        .toList(),
+  };
+}
+
+/// AI 응답 스트림 계약. 프롬프트 조합은 서버가 담당한다.
 abstract class AiService {
   Stream<String> streamChat({
     required String mode,
@@ -39,6 +70,7 @@ abstract class AiService {
     List<String> selectedExperienceIds,
     List<AiBinaryPart> attachments,
     String model,
+    String coachStyle,
   });
 }
 
@@ -57,24 +89,20 @@ class HttpAiService implements AiService {
     List<String> selectedExperienceIds = const [],
     List<AiBinaryPart> attachments = const [],
     String model = '',
+    String coachStyle = '',
   }) {
-    final Map<String, Object?> body = {
-      'mode': mode,
-      'messages': messages.map((AiChatMessage m) => m.toJson()).toList(),
-      'attachmentText': attachmentText,
-      'targetJob': targetJob,
-      'selectedExperienceIds': selectedExperienceIds,
-      'model': model,
-      'attachments': attachments
-          .map(
-            (AiBinaryPart a) => {
-              'name': a.name,
-              'mimeType': a.mimeType,
-              'dataBase64': base64Encode(a.bytes),
-            },
-          )
-          .toList(),
-    };
-    return _api.streamSse('/chat', body);
+    return _api.streamSse(
+      '/chat',
+      chatRequestBody(
+        mode: mode,
+        messages: messages,
+        attachmentText: attachmentText,
+        targetJob: targetJob,
+        selectedExperienceIds: selectedExperienceIds,
+        attachments: attachments,
+        model: model,
+        coachStyle: coachStyle,
+      ),
+    );
   }
 }

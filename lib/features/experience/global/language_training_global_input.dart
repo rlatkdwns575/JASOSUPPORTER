@@ -10,6 +10,7 @@ import 'package:chatgptmini/features/experience/global/global_star_fields.dart';
 import 'package:chatgptmini/features/experience/period_range_fields.dart';
 import 'package:chatgptmini/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
+import 'package:chatgptmini/core/theme/app_colors.dart';
 
 /// 어학연수 전용 입력 화면 (고용 페이지형).
 class LanguageTrainingGlobalInputPanel extends StatefulWidget {
@@ -122,7 +123,7 @@ class _LanguageTrainingGlobalInputPanelState
                     hint: '예: 미국 뉴욕, 일본 도쿄',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ExperienceFormRow(
                   children: [
                     TextField(
@@ -141,7 +142,7 @@ class _LanguageTrainingGlobalInputPanelState
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: _language,
                   decoration: globalFieldDecoration(

@@ -1,3 +1,4 @@
+import 'package:chatgptmini/core/config/local_ollama.dart';
 import 'package:chatgptmini/data/providers/coach_prefs_provider.dart';
 import 'package:chatgptmini/data/providers/gemini_models_provider.dart';
 import 'package:chatgptmini/data/services/assistant_prompts.dart';
@@ -5,6 +6,7 @@ import 'package:chatgptmini/core/widgets/chat_first_shell.dart';
 import 'package:chatgptmini/data/services/attachment_service.dart';
 import 'package:chatgptmini/domain/models/chat_models.dart';
 import 'package:chatgptmini/domain/models/coach_question_kind.dart';
+import 'package:chatgptmini/domain/models/coach_style.dart';
 import 'package:chatgptmini/domain/models/gemini_model_option.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,11 +87,10 @@ class _AppChatCoachHostState extends ConsumerState<AppChatCoachHost> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<GeminiModelsCatalog> catalogAsync =
-        ref.watch(geminiModelsCatalogProvider);
-    final GeminiModelsCatalog catalog =
-        catalogAsync.asData?.value ?? GeminiModelsCatalog.fallback;
-    if (catalogAsync.hasValue) {
+    final AsyncValue<GeminiModelsCatalog> catalogAsync = ref.watch(geminiModelsCatalogProvider);
+    final GeminiModelsCatalog catalog = catalogAsync.asData?.value ?? GeminiModelsCatalog.fallback;
+    final bool useCoachStyles = LocalOllamaConfig.useOnThisDevice;
+    if (!useCoachStyles && catalogAsync.hasValue) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _syncDefaultModel(catalog);
@@ -102,31 +103,26 @@ class _AppChatCoachHostState extends ConsumerState<AppChatCoachHost> {
         : coachMetaForMode(
             widget.mode,
             onChipPrompt: (String prompt) {
-              final List<CoachQuestionKind> kinds =
-                  CoachQuestionKind.forMode(widget.mode);
+              final List<CoachQuestionKind> kinds = CoachQuestionKind.forMode(widget.mode);
               for (final CoachQuestionKind kind in kinds) {
                 if (kind.promptTemplate == prompt) {
-                  ref
-                      .read(coachQuestionKindSelectionProvider.notifier)
-                      .select(widget.mode, kind.id);
+                  ref.read(coachQuestionKindSelectionProvider.notifier).select(widget.mode, kind.id);
                   break;
                 }
               }
               widget.onChipPrompt(prompt);
             },
           );
-    final ({String apply, String copy, String save}) labels =
-        coachActionLabelsFor(
+    final ({String apply, String copy, String save}) labels = coachActionLabelsFor(
       widget.mode,
       latestAssistantText: _latestAssistantText(widget.messages),
     );
-    final String modelId = ref.watch(selectedGeminiModelProvider);
-    final CoachQuestionKind kind = ref
-        .watch(coachQuestionKindSelectionProvider.notifier)
-        .kindFor(widget.mode);
-    final String hint = kind.hint?.trim().isNotEmpty == true
-        ? kind.hint!
-        : coachHintForMode(widget.mode);
+    final String modelId = useCoachStyles
+        ? ref.watch(selectedCoachStyleProvider)
+        : ref.watch(selectedGeminiModelProvider);
+    final List<GeminiModelOption> modelOptions = useCoachStyles ? CoachStyle.options : catalog.models;
+    final CoachQuestionKind kind = ref.watch(coachQuestionKindSelectionProvider.notifier).kindFor(widget.mode);
+    final String hint = kind.hint?.trim().isNotEmpty == true ? kind.hint! : coachHintForMode(widget.mode);
 
     return ChatCoachPanel(
       meta: meta,
@@ -140,17 +136,19 @@ class _AppChatCoachHostState extends ConsumerState<AppChatCoachHost> {
       hintText: hint,
       selectionStatusLabel: widget.selectionStatusLabel,
       selectedModelId: modelId,
-      modelOptions: catalog.models,
+      modelOptions: modelOptions,
       questionKinds: CoachQuestionKind.forMode(widget.mode),
       selectedQuestionKindId: kind.id,
       onModelChanged: (String id) {
+        if (useCoachStyles) {
+          ref.read(selectedCoachStyleProvider.notifier).select(id);
+          return;
+        }
         _userPickedModel = true;
         ref.read(selectedGeminiModelProvider.notifier).select(id);
       },
       onQuestionKindChanged: (String id) {
-        ref
-            .read(coachQuestionKindSelectionProvider.notifier)
-            .select(widget.mode, id);
+        ref.read(coachQuestionKindSelectionProvider.notifier).select(widget.mode, id);
       },
       applyLabel: labels.apply,
       copyLabel: labels.copy,

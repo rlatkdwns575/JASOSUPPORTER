@@ -22,17 +22,16 @@ class ExperienceDeleteDialog {
             children: [
               AccentIconChip(
                 icon: Icons.delete_outline,
-                color: AppColors.error,
-                tint: Color(0xFFFEE2E2),
+                color: AppColors.onSurfaceVariant,
+                tint: AppColors.surfaceContainer,
                 size: 36,
               ),
-              SizedBox(width: 10),
+              SizedBox(width: AppSpacing.md),
               Text('경험 카드 삭제'),
             ],
           ),
           content: Text(
-            "'${experience.title}' 카드를 삭제합니다.\n이미 저장된 자소서 버전의 sourceExperienceIds에는 id만 남을 수 있습니다."
-                .softWrapWords(),
+            "'${experience.title}' 카드를 삭제합니다.\n이미 저장된 자소서 버전의 sourceExperienceIds에는 id만 남을 수 있습니다.".softWrapWords(),
           ),
           actions: [
             TextButton(
@@ -40,7 +39,6 @@ class ExperienceDeleteDialog {
               child: const Text('취소'),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: () => Navigator.of(ctx).pop(true),
               child: const Text('삭제'),
             ),

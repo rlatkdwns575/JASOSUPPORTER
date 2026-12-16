@@ -39,7 +39,7 @@ class MasterResumeTipContent {
   }
 }
 
-/// 마스터 자소서 왼쪽 패널 위에 겹치는 팁( Navigator 미사용 → 입력 차단 없음).
+/// 마스터 자소서 작성 팁. 더보기에서 다이얼로그로 연다.
 class MasterResumeTipPanel extends StatelessWidget {
   const MasterResumeTipPanel({
     super.key,
@@ -53,28 +53,27 @@ class MasterResumeTipPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      elevation: 12,
-      shadowColor: Colors.black45,
+      elevation: 0,
       surfaceTintColor: Colors.transparent,
-      color: AppColors.surfaceContainerLowest,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.outlineVariant),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        side: const BorderSide(color: AppColors.outline),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
                     color: AppColors.primaryContainer,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadii.xl),
                   ),
                   child: Text(
                     content.badge,
@@ -114,7 +113,7 @@ class MasterResumeTipPanel extends StatelessWidget {
             child: Scrollbar(
               thumbVisibility: true,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -137,7 +136,7 @@ class MasterResumeTipPanel extends StatelessWidget {
                         color: AppColors.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: AppSpacing.xl),
                     const Text(
                       "이렇게 써 보세요",
                       style: TextStyle(
@@ -149,7 +148,7 @@ class MasterResumeTipPanel extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     for (int i = 0; i < content.sections.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 18),
+                      if (i > 0) const SizedBox(height: AppSpacing.lg),
                       _SectionBlock(
                         index: i + 1,
                         heading: content.sections[i].heading,
@@ -158,10 +157,10 @@ class MasterResumeTipPanel extends StatelessWidget {
                     ],
                     const SizedBox(height: 24),
                     Container(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
                       decoration: BoxDecoration(
                         color: AppColors.primaryContainer.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadii.lg),
                         border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
                       ),
                       child: Column(
@@ -183,7 +182,7 @@ class MasterResumeTipPanel extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
                           for (int j = 0; j < content.checklist.length; j++) ...[
-                            if (j > 0) const SizedBox(height: 10),
+                            if (j > 0) const SizedBox(height: AppSpacing.md),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -195,7 +194,7 @@ class MasterResumeTipPanel extends StatelessWidget {
                                     color: AppColors.primary,
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: AppSpacing.md),
                                 Expanded(
                                   child: Text(
                                     content.checklist[j],
@@ -210,15 +209,6 @@ class MasterResumeTipPanel extends StatelessWidget {
                             ),
                           ],
                         ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      "오른쪽에 붙어 있어 왼쪽 작성 칸을 가리지 않습니다. 닫기는 X 또는 아래 버튼.",
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        height: 1.4,
-                        color: AppColors.outline,
                       ),
                     ),
                   ],

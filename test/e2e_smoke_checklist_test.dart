@@ -23,10 +23,10 @@ void main() {
         BackendHealthBannerKind.ollamaUnreachable,
       );
       final String? message = backendHealthBannerMessage(health: unreachable);
-      expect(message, allOf(contains('Start'), contains('Stop')));
+      expect(message, contains('Windows'));
       expect(backendHealthSettingsRoute, AppRoutes.settings);
-      expect(unreachable.runPodGuideStatusLine, contains('Start'));
-      expect(unreachable.ollamaReachableLabel, contains('Start'));
+      expect(unreachable.runPodGuideStatusLine, contains('Ollama'));
+      expect(unreachable.ollamaReachableLabel, contains('Ollama'));
     });
 
     test('reachable AI reminds Stop after use', () {
@@ -40,7 +40,7 @@ void main() {
         localModel: 'jaso-coach',
       );
       expect(backendHealthBannerMessage(health: reachable), isNull);
-      expect(reachable.runPodGuideStatusLine, contains('Stop'));
+      expect(reachable.runPodGuideStatusLine, contains('Ollama'));
       expect(reachable.ollamaReachableLabel, contains('가능'));
     });
   });

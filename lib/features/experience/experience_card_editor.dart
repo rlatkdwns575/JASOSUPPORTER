@@ -126,7 +126,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
     return Dialog(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720, maxHeight: 860),
@@ -134,13 +134,13 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 20, 12, 12),
+              padding: const EdgeInsets.fromLTRB(24, 16, 12, 12),
               child: Row(
                 children: [
                   const AccentIconChip(
                     icon: Icons.edit_note_outlined,
-                    color: AppColors.experience,
-                    tint: AppColors.experienceTint,
+                    color: AppColors.primary,
+                    tint: AppColors.primaryContainer,
                     size: 40,
                   ),
                   const SizedBox(width: 12),
@@ -187,7 +187,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
             const Divider(height: 1, color: AppColors.outlineVariant),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                 child: switch (_step) {
                   0 => _basicsStep(),
                   1 => _starStep(),
@@ -214,7 +214,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
                   const Spacer(),
                   if (_step < 2)
                     FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.experience),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
                       onPressed: _saving
                           ? null
                           : () {
@@ -230,7 +230,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
                     )
                   else
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.experience),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
                       onPressed: _saving ? null : _save,
                       icon: const Icon(Icons.save_outlined, size: 18),
                       label: Text(_saving ? "저장 중" : "저장"),
@@ -262,7 +262,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
               }
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           _field(_title, "제목", maxLines: 1),
           PeriodRangeFields(
             start: _startDate,
@@ -276,7 +276,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
               _endDate = null;
             }),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.md),
           _field(_organization, "기관/소속", maxLines: 1),
           _field(_role, "역할 · 참여 형태", maxLines: 2, padBottom: false),
         ],
@@ -299,7 +299,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
             padBottom: false,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.lg),
         _section(
           title: "T 과제",
           child: _field(
@@ -310,7 +310,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
             padBottom: false,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.lg),
         _section(
           title: "A 행동",
           child: _field(
@@ -321,7 +321,7 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
             padBottom: false,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.lg),
         _section(
           title: "R 성과 · 배운 점",
           child: Column(
@@ -366,11 +366,13 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionHeader(
-            title: title,
-            icon: Icons.inventory_2_outlined,
-            accent: AppColors.experience,
-            accentTint: AppColors.experienceTint,
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.onSurface,
+            ),
           ),
           const SizedBox(height: 12),
           child,
@@ -387,12 +389,30 @@ class _ExperienceCardEditorState extends State<ExperienceCardEditor> {
     bool padBottom = true,
   }) {
     return Padding(
-      padding: EdgeInsets.only(bottom: padBottom ? 10 : 0),
+      padding: EdgeInsets.only(bottom: padBottom ? 12 : 0),
       child: TextField(
         controller: controller,
         minLines: 1,
         maxLines: maxLines,
-        decoration: InputDecoration(labelText: label, hintText: hint),
+        cursorColor: AppColors.primary,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          filled: true,
+          fillColor: AppColors.surface,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadii.sm),
+            borderSide: const BorderSide(color: AppColors.outline),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadii.sm),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadii.sm),
+          ),
+        ),
       ),
     );
   }
@@ -422,25 +442,24 @@ class _StepChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.experienceTint : AppColors.surfaceContainerLow,
+      color: selected ? AppColors.primaryContainer : AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadii.sm),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.sm),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           child: Row(
             children: [
               CircleAvatar(
                 radius: 11,
-                backgroundColor:
-                    selected ? AppColors.experience : AppColors.outlineVariant,
+                backgroundColor: selected ? AppColors.primary : AppColors.outline,
                 child: Text(
                   '$index',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: selected ? Colors.white : AppColors.onSurfaceVariant,
+                    color: selected ? AppColors.surface : AppColors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -452,7 +471,7 @@ class _StepChip extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: selected ? AppColors.experience : AppColors.onSurfaceVariant,
+                    color: selected ? AppColors.onPrimaryContainer : AppColors.onSurfaceVariant,
                   ),
                 ),
               ),

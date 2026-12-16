@@ -41,17 +41,18 @@ class ExperienceSegmentedControl extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.error,
+                  color: AppColors.primary,
                 ),
               ),
           ],
         ),
         const SizedBox(height: 8),
         Container(
-          padding: const EdgeInsets.all(3),
+          padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadii.sm),
+            border: Border.all(color: AppColors.outline),
           ),
           child: Wrap(
             spacing: 4,
@@ -88,13 +89,11 @@ class _SegmentChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.surface : Colors.transparent,
-      elevation: selected ? 1 : 0,
-      shadowColor: Colors.black26,
-      borderRadius: BorderRadius.circular(8),
+      color: selected ? AppColors.primaryContainer : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppRadii.sm),
       child: InkWell(
         onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Text(
@@ -102,9 +101,7 @@ class _SegmentChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected
-                  ? AppColors.onSurface
-                  : AppColors.onSurfaceVariant,
+              color: selected ? AppColors.onPrimaryContainer : AppColors.onSurfaceVariant,
             ),
           ),
         ),
@@ -148,7 +145,7 @@ class PeriodShortcutChips extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.onSurface,
               side: const BorderSide(color: AppColors.outlineVariant),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               visualDensity: VisualDensity.compact,
@@ -174,10 +171,8 @@ class PeriodShortcut {
   final int years;
   final int months;
 
-  static const PeriodShortcut oneSemester =
-      PeriodShortcut(label: '+ 1학기', months: 6);
+  static const PeriodShortcut oneSemester = PeriodShortcut(label: '+ 1학기', months: 6);
   static const PeriodShortcut oneYear = PeriodShortcut(label: '+ 1년', years: 1);
   static const PeriodShortcut twoYears = PeriodShortcut(label: '+ 2년', years: 2);
-  static const PeriodShortcut threeYears =
-      PeriodShortcut(label: '+ 3년', years: 3);
+  static const PeriodShortcut threeYears = PeriodShortcut(label: '+ 3년', years: 3);
 }
