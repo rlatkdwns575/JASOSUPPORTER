@@ -1,10 +1,14 @@
 # 05. AI Policy
 
-## Core Policy
+## Where Generation Runs
 
-JasoSupporter must not create false career facts.
+Windows coaching calls one local Ollama tag: `jaso-balance`, `jaso-evidence`, `jaso-insight`, or `jaso-scan`. `jaso-coach` is only the family name.
 
-AI may improve structure, wording, clarity, and mapping. AI must not invent:
+FastAPI builds the prompt from experiences the user selected. The app does not generate on Railway or RunPod. If the chosen tag is not on this PC, generation stops. Another tag or a base Qwen model is not a fallback.
+
+## Facts Only
+
+Coaching may clarify structure and wording. It must not invent:
 
 - Experiences
 - Companies
@@ -14,81 +18,50 @@ AI may improve structure, wording, clarity, and mapping. AI must not invent:
 - Certifications
 - Metrics
 - Revenue, cost, traffic, accuracy, or performance numbers
-- Team size or project duration
-- Technical stacks not provided by the user
+- Team size or duration
+- Technical stacks the user did not provide
 
-## Missing Information Handling
-
-When information is missing, AI should:
+## Missing Information
 
 1. Ask a follow-up question.
 2. Mark the field as missing.
-3. Suggest what kind of detail would improve the content.
+3. Say what kind of detail would help.
 
-AI should not silently fill missing details.
+Do not fill a gap silently.
 
-## Two-Layer Model (Master Essay)
+## Master Essay Layers
 
-Generated master-essay content has two layers. AI must keep them separate.
+### Fact layer
 
-### Fact layer (locked to Experience)
+Use only the selected Experience records: situation, task, action, result, numbers the user wrote, organization, role, period, and listed tools.
 
-Only use facts present in the user's Experience records:
+### Meaning layer
 
-- Situation, task, action, result
-- Metrics, numbers, percentages, counts, durations
-- Organization, role, period
-- Tech stacks, tools, certifications explicitly listed
+On top of those facts, the essay may say what the experience shows, use the user's `learned` and competency tags, open with the point, and match the question. It may not add a new fact to do that.
 
-Do not invent or infer new facts in this layer.
+## Allowed
 
-### Meaning layer (AI may expand)
+- Reorganize provided facts into STAR.
+- Rewrite Korean for clarity.
+- Recommend which provided experience fits a question.
+- Write an interview answer from provided facts.
+- Point at weak or missing evidence.
 
-On top of provided facts, AI should expand (without inventing new facts):
+## Traceability
 
-- Which strengths the experience reveals
-- Insights and lessons grounded in the provided `learned` / competency tags
-- A deductive opening (core message first, then evidence)
-- Question-fit framing and differentiation vs generic applicants
-- Clearer structure and wording
+A master essay keeps `usedExperienceIds`. An interview answer keeps `experienceIds`.
 
-Do not produce "summary-only" output that merely paraphrases STAR fields. The essay should interpret and position the facts for the question.
-
-## Allowed Transformations
-
-AI may:
-
-- Reorganize user-provided facts into STAR.
-- Rewrite Korean sentences for clarity.
-- Suggest stronger structure and deductive (two-gak) openings.
-- Surface strengths, insights, and differentiation angles grounded in provided facts.
-- Recommend which provided experience fits which essay question.
-- Create interview answers using provided facts.
-- Identify weak or missing evidence.
-
-## Experience Traceability
-
-Every generated artifact should be traceable to one or more `Experience` records when possible.
-
-Examples:
-
-- Master essay Q3 references `experienceIds: ["exp_2024_hackathon"]`
-- Interview answer references `experienceIds: ["exp_parttime_conflict"]`
-
-## Prompt Builder Requirements
-
-Prompt builders should include this instruction in relevant AI requests:
+Prompt builders include:
 
 ```text
 사용자가 입력하지 않은 경험, 수치, 성과, 경력, 수상, 기술 스택은 만들지 마세요.
 부족한 정보는 질문하거나 "(미입력)"으로 표시하세요.
 ```
 
-## Review Checklist
+## Review
 
-- Does the output only use user-provided facts?
-- Are missing metrics clearly marked?
-- Are experience references preserved?
-- Is the answer in Korean unless otherwise requested?
-- Does the tone avoid overclaiming?
-- Does the essay expand meaning (strengths, insights, deductive opening) rather than only summarizing STAR?
+- Only user-provided facts
+- Missing metrics marked
+- Experience ids kept
+- Korean unless the user asked otherwise
+- No claim the user could not defend in an interview

@@ -1,42 +1,36 @@
 # 릴리즈 점검 체크리스트
 
-배포·스토어/공유 빌드 전에 아래를 확인한다. 정적 검증:
+Windows 빌드를 공유하기 전에 확인합니다.
 
 ```bash
 python scripts/check_release_config.py
 ```
 
-## Flutter `dart-define`
+## 앱
 
-- [ ] 릴리즈 빌드에 API URL을 주입한다.
-  ```bash
-  flutter build windows --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
-  ```
-- [ ] Cursor/VS Code에서는 **JasoSupporter (Railway release)** 런치 구성을 사용한다.
-- [ ] 앱 설정 → **API 출처** 가 `dart-define` 인지 확인한다.
-- [ ] 릴리즈인데 API가 `localhost`이면 배너/설정 경고를 보고 재빌드한다.
-- [ ] `assets/.env`에만 의존한 릴리즈 배포는 피한다(기기마다 파일이 없을 수 있음).
+- [ ] 대상은 Windows뿐입니다. Android·웹 빌드는 만들지 않습니다.
+- [ ] 로그인·경력 API를 Railway로 보낼 때만 URL을 주입합니다.
 
-기준 URL: `https://jasosupporter-api-production.up.railway.app`  
-(`AppConfig.productionApiBaseUrl` · `.vscode/launch.json` 과 동일해야 함)
+```bash
+flutter build windows --dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app
+```
 
-## CORS allowlist
+- [ ] 이 PC에서 개발할 때는 dart-define 없이 `flutter run -d windows`를 씁니다. API는 `http://localhost:8000`입니다.
+- [ ] `assets/.env`는 배포물에 넣지 않습니다.
 
-| 클라이언트 | `CORS_ORIGINS` |
-|------------|----------------|
-| Windows / 모바일 네이티브 | `*` 허용 가능 (브라우저 CORS 미적용) |
-| Flutter Web | 실제 origin만 쉼표로 나열 (`*` 금지 권장) |
+기준 URL: `https://jasosupporter-api-production.up.railway.app`
 
-- [ ] Railway Variables의 `CORS_ORIGINS`를 클라이언트 형태에 맞게 둔다.
-- [ ] `AUTH_REQUIRED=true` + Web이면 origin allowlist를 쓴다.
-- [ ] 앱 설정 → **CORS** 행이 `전체 허용(*)`이면 Web 배포 전 제한 여부를 재검토한다.
-- [ ] `/health` 의 `corsOpen` 필드로도 확인 가능.
+## API
 
-## 같이 볼 항목
+- [ ] `JWT_SECRET` 32자 이상, `/health`의 `jwtSecretConfigured=true`
+- [ ] 프로덕션 `AUTH_REQUIRED=true`
+- [ ] Windows 앱은 브라우저가 아니라서 브라우저 CORS에 막히지 않습니다. API 템플릿의 `CORS_ORIGINS`는 서버 설정으로 남겨 둡니다.
+- [ ] 계정과 경력 문서는 Railway PostgreSQL
+- [ ] Windows 코칭용 가중치 4개는 Railway에 올리지 않습니다. 각 사용자 PC의 Ollama에 둡니다.
 
-- [ ] `JWT_SECRET` 32자+ / `jwtSecretConfigured=true`
-- [ ] `AUTH_REQUIRED=true` (프로덕션)
-- [ ] RunPod Start → AI 연결 가능 → 사용 후 Stop
+## 코칭
 
-상세 배포: [`backend/DEPLOY.md`](../backend/DEPLOY.md)  
+- [ ] 이 PC `ollama list`에 필요한 태그가 있습니다. `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan`
+- [ ] 없는 태그는 다른 모델로 대신 생성하지 않습니다.
+
 기능 스모크: [`SMOKE_CHECKLIST.md`](./SMOKE_CHECKLIST.md) · `python scripts/run_smoke.py`

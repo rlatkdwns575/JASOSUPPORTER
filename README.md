@@ -60,9 +60,7 @@ copy .env.example .env   # LLM_PROVIDER=ollama, OLLAMA_MODEL=jaso-coach, JWT_SEC
 uvicorn app.main:app --reload --port 8000
 ```
 
-프로덕션(Railway + RunPod Ollama): [`backend/DEPLOY.md`](backend/DEPLOY.md)  
-온디맨드 요약: AI 쓰기 전 RunPod **Start** → 앱 설정에서 **상태 새로고침** → 끝나면 **Stop** ([`backend/deploy/ON_DEMAND_RUNPOD.md`](backend/deploy/ON_DEMAND_RUNPOD.md)).  
-릴리즈 `dart-define`/CORS: [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) · `python scripts/check_release_config.py`  
+로그인·경력 저장을 Railway에 둘 때: [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) · `python scripts/check_release_config.py`  
 E2E 스모크: [`docs/SMOKE_CHECKLIST.md`](docs/SMOKE_CHECKLIST.md) · `python scripts/run_smoke.py`
 
 Postgres(선택):

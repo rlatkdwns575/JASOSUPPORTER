@@ -1,81 +1,48 @@
 # 04. UI/UX Guide
 
-## Design Direction
+Windows desktop, Korean UI, ProductSans. The shell is three regions that do not overlap:
 
-JasoSupporter should feel practical, calm, and trustworthy. Preserve ProductSans and a low-chroma steel-blue / indigo palette with linear (2–6px) corners.
+1. Left navigation, 240px
+2. Center work area
+3. Right coach panel, 360px, on work screens
 
-## Color Direction
+Settings has no coach panel. Frame reference is 1440×1024. The window minimum is 1280×800.
 
-Use shared tokens in `lib/core/theme/app_colors.dart` (Notion steel blue + Linear indigo, light reinterpretation).
+## Navigation
+
+홈 · 경험 정리 · 마스터 자소서 · 면접 대비 · 지원 관리 · 설정
+
+## Color and Shape
+
+Tokens live in `lib/core/theme/app_colors.dart`.
 
 | Role | Hex |
 |------|-----|
-| Scaffold | `#F5F7FB` |
+| Scaffold | `#F7F9FC` |
 | Surface | `#FFFFFF` |
-| Text / Muted | `#1E293B` / `#64748B` |
-| Primary / Experience | `#2F6BBE` / tint `#EAF1FA` |
-| Master essay | `#5A63C7` / tint `#EEF0FB` |
-| Interview / AI | `#6B5F9A` / tint `#F1EFF7` |
-| Applications | `#A67C3D` / tint `#F7F1E6` |
+| Text | `#101828` |
+| Muted | `#364153` |
+| Outline | `#E5E7EB` |
+| Primary | `#1D74F8` |
+| Selected background | `#E8F1FE` |
+| Selected text | `#1D4ED8` |
 
-Prefer 1px outline over soft card shadows. Card / chip radius: 2–6.
+Cards use radius 16. Buttons and nav items use radius 12. Outline is 1px. Experience, essay, interview, and application icons stay in the same ink. Only the selected item uses the blue.
 
-## Language
+## Experience
 
-Keep UI text in Korean by default.
+Guide the user from a short form to a reusable card: situation, task, action, result, and what they learned. Optional groups start collapsed. Empty categories do not require the user to type `없음`.
 
-Tone:
+## Master Essay
 
-- Clear
-- Practical
-- Employment-oriented
-- Not exaggerated
+The page is a document, not a dashboard. The job picker is wrap chips. Question text and the answer area stay visually separate. Q1 length hint is `600~700자`.
 
-## Experience-Centered UX
+## Coach Panel
 
-The app should guide users from raw inputs to reusable cards:
+Each work screen shows a mode label, the thread, quick-action chips, and an input. Results can be saved onto an experience card, applied to an essay, stored as a new version, or turned into interview questions.
 
-1. Add an experience.
-2. Structure it into STAR fields.
-3. Tag competencies and evidence.
-4. Reuse it in essays, interviews, and applications.
+The model picker lists the four weight tags. Choosing one does not download a public model. If that tag is absent, say so. Do not offer a substitute model.
 
-## Form Behavior
+## Export
 
-- Optional sections should start collapsed or empty with an add button.
-- Repeated items such as certificates, club activities, contests, internships, projects, and training should support multiple entries.
-- Empty categories should not force users to type `없음`.
-
-## Master Essay UX
-
-- Set **지원 희망 직무** once; afterward show a read-only summary at the top with an edit action.
-- Question tabs stay focused on draft / version / experience selection.
-
-## AI Action UX
-
-AI actions should make it clear what will happen:
-
-- Organize into a table
-- Build STAR structure
-- Draft essay from selected experiences
-- Prepare interview answer
-
-AI output should be easy to apply back to a structured artifact, not only copied from chat.
-
-## Layout Guidance
-
-Chat-first shell: left nav (240) · center work · right AI panel (360).
-
-- Keep split-pane behavior for productivity.
-- Avoid overlay panels that block writing.
-- Prefer side panels for tips and references.
-- Keep chat visible as a support area, not the only workspace.
-
-## Export UX
-
-Exports should clearly indicate source:
-
-- Experience summary
-- Master essay version
-- Interview answer
-- Application record
+Label the source: experience summary, essay version, interview answer, or application record.

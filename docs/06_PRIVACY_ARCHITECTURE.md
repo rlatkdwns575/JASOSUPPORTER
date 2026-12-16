@@ -1,51 +1,38 @@
 # 프라이버시·AI 아키텍처
 
-JasoSupporter는 사용자 경력 데이터를 **로컬 DB가 Source of Truth**로 두고, AI는 선택·폴백된 Experience만 근거로 답합니다.
+경력 원본은 앱이 붙는 API의 DB가 기준입니다. 코칭은 사용자가 입력하고 고른 Experience만 사용합니다.
 
-## 추론 경로 (A)
+## 생성
 
-| 모드 | 데이터 흐름 | 외부 API |
-|------|-------------|----------|
-| Ollama (기본) | Flutter → FastAPI → Ollama (로컬) | **미호출** |
-
-로컬 모드 기본:
-
-- **선택 Experience** 컨텍스트 주입 (미선택 시 최근 경험 `RAG_TOP_K`)
-- 외부 벡터DB·클라우드 임베딩 **없음**
-- `prompt_sanitizer`로 이메일·전화·주민번호 형식 redaction
-
-## 학습 경로 (B)
-
-| 단계 | 설명 |
-|------|------|
-| Gold / SFT | `jasosupporter-ml` 파이프라인 |
-| QLoRA | ML 레포에서 학습 후 Ollama `jaso-coach` |
-
-**범위 밖 (장기):** PriFFT / PPFT — 오픈 가중치 + 로컬 학습 파이프라인 확립 후 검토.
-
-## 경험 컨텍스트 (구 RAG)
-
-- SoT: 로컬 SQLite Experience 카드
-- 주입: 선택 ID → 카드 사실 텍스트 → 프롬프트
-- 자소서·제출본 전문은 외부 인덱스에 올리지 않음
-
-## 환경 변수
-
-```env
-LLM_PROVIDER=ollama
-OLLAMA_BASE_URL=http://127.0.0.1:11434
-OLLAMA_MODEL=jaso-coach
-RAG_TOP_K=5
+```text
+Flutter (Windows)
+  → POST /chat/prompt     FastAPI가 선택 경험으로 프롬프트를 만든다
+  → 이 PC Ollama          jaso-balance / jaso-evidence / jaso-insight / jaso-scan
 ```
 
-## 헬스·감사
+`jaso-coach`는 네 태그의 묶음 이름입니다. 가중치 파일은 이 저장소와 실행 파일에 넣지 않습니다. 고른 태그가 없으면 다른 모델로 생성하지 않습니다.
 
-`GET /health`:
+Windows 코칭은 RunPod나 Railway의 Ollama를 사용하지 않습니다.
 
-- `llmProvider`, `ollamaConfigured`, `cloudAiEnabled`, `localModel`
+## 저장
 
-Flutter **설정 → 백엔드 연결**에서 AI 제공자·로컬 상태를 확인합니다.
+| 실행 | 데이터 |
+|------|--------|
+| `flutter run -d windows` | 이 PC의 FastAPI, SQLite |
+| Railway `API_BASE_URL` | 계정과 경력 문서. PostgreSQL |
 
-## AI 금지사항
+자소서 전문은 벡터 인덱스에 올리지 않습니다. 인덱스를 쓸 때는 Experience id만 찾고, 본문은 DB에서 다시 읽습니다.
 
-`docs/05_AI_POLICY.md` — 허위 경험·수치·과장 금지. 부족하면 보완 질문.
+로그인 JWT는 OS 보안 저장소에 둡니다. 그 플러그인을 쓸 수 없으면 SharedPreferences로 남깁니다. API 키는 서버 `.env`만 사용합니다.
+
+## 학습
+
+`jasosupporter-ml`에서 QLoRA 4개를 학습한 뒤, 이 PC Ollama에 위 네 태그로 등록합니다.
+
+## 헬스
+
+`GET /health`는 API가 살아 있는지를 봅니다. `ollamaReachable`은 그 API 프로세스가 보는 Ollama입니다. Windows 앱의 코칭 가능 여부와 항상 같지는 않습니다. 앱은 이 PC의 `http://127.0.0.1:11434`를 따로 확인합니다.
+
+## 금지
+
+`docs/05_AI_POLICY.md`. 없는 경험·수치·기업명을 만들지 않습니다.

@@ -1,14 +1,14 @@
 # E2E 스모크 체크리스트
 
-로그인 · 경험 CRUD · 챗 · Pod Start/Stop UX를 배포 전·후 확인한다.
+로그인, 경험 저장, 프롬프트 API, Windows 코칭을 확인합니다.
 
-## 자동 (CI / 로컬)
+## 자동
 
 ```bash
 python scripts/run_smoke.py
 ```
 
-또는 개별 실행:
+또는:
 
 ```bash
 python scripts/check_release_config.py
@@ -19,24 +19,19 @@ flutter test test/e2e_smoke_checklist_test.dart
 
 | 항목 | 자동화 |
 |------|--------|
-| `/health` + `ollamaReachable` / `corsOpen` | `test_e2e_smoke.py` |
+| `/health` | `test_e2e_smoke.py` |
 | 회원가입·로그인·`/auth/me` | `test_e2e_smoke.py` |
 | 경험 저장·조회·삭제 | `test_e2e_smoke.py` |
-| `/chat` SSE 형태 | `test_e2e_smoke.py` |
-| AI 불가 배너 Start/Stop 문구 | `e2e_smoke_checklist_test.dart` |
-| 설정 가이드 라우트·Stop 안내 | `e2e_smoke_checklist_test.dart` |
-| dart-define / CORS 템플릿 | `check_release_config.py` |
+| 채팅 SSE 형태 | `test_e2e_smoke.py` |
+| dart-define / 릴리즈 설정 | `check_release_config.py` |
+| 홈 배너가 이 PC Ollama를 안내 | `e2e_smoke_checklist_test.dart` |
 
-## 수동 (실서버 · RunPod)
+## 수동 (이 PC)
 
-외부 GPU가 필요하므로 CI에서 강제하지 않는다.
+- [ ] `backend`에서 API가 `127.0.0.1:8000`에 떠 있고 `/health`가 200이다.
+- [ ] `flutter run -d windows`로 로그인·경험 1건 저장·삭제가 된다.
+- [ ] 코칭을 보내면 `POST /chat/prompt` 뒤 이 PC Ollama로 생성한다.
+- [ ] `ollama list`에 고른 태그가 없으면, 다른 모델로 대신 생성하지 않고 그 사실을 알린다.
+- [ ] 태그가 있으면 `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan` 중 고른 하나만 호출한다.
 
-- [ ] RunPod 콘솔에서 Pod **Start** → 1~3분 대기
-- [ ] 앱 설정 → **상태 새로고침** → AI 연결 **가능**
-- [ ] 홈 배너의 AI 불가 경고가 사라짐
-- [ ] 로그인 후 경험 1건 저장·상세·삭제
-- [ ] 챗봇에 짧은 요청 → 응답 스트림 수신
-- [ ] RunPod **Stop** → 설정에서 AI 연결 **불가 · Start 필요** / 홈 배너·가이드 복귀
-- [ ] Railway `/health` 는 여전히 `status=ok`, `ollamaReachable=false`
-
-참고: [`backend/deploy/ON_DEMAND_RUNPOD.md`](../backend/deploy/ON_DEMAND_RUNPOD.md) · [`RELEASE_CHECKLIST.md`](./RELEASE_CHECKLIST.md)
+Railway URL로 실행한 경우에는 로그인과 경력 저장만 확인하고, 코칭 가중치는 그 서버에 있다고 보지 않습니다.

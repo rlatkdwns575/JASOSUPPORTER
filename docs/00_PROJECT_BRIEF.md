@@ -2,44 +2,54 @@
 
 ## Product Name
 
-JasoSupporter
+JasoSupporter. Package name `jasosupporter`. Window title **JasoSupporter**.
 
 ## One-Line Summary
 
-JasoSupporter helps Korean job seekers structure their experiences once and reuse them across essays, interviews, and application records.
+Windows-only workspace where a job seeker structures experiences once and reuses them in master essays, interview answers, and application records.
 
 ## Product Positioning
 
-This app is not a simple self-introduction essay generator. It is an Experience-centered career content workspace.
-
-Core flow:
+This is not a ghostwriting app and not a portfolio generator. Experience cards are the source. Coaching only uses facts the user entered.
 
 ```text
-Experience Card
--> Master Essay
--> Interview Answer
--> Application Record
+Experience
+→ MasterEssay / EssayVersion
+→ InterviewAnswer
+→ ApplicationRecord
 ```
 
-**Out of scope:** portfolio outline/visual generation, Figma MCP portfolio frames, long-form project/README auto-writing.
+Coaching runs on this PC. FastAPI builds the prompt and stores the records. The Windows app calls one Ollama tag:
 
-## Current App Capabilities
+- `jaso-balance`
+- `jaso-evidence`
+- `jaso-insight`
+- `jaso-scan`
 
-- Experience/spec input mode (employment-style hub)
-- Master resume Q1-Q6 workspace
+`jaso-coach` is the family name for those four tags. It is not an Ollama tag and not a file in this repo. A missing tag is not replaced with another model.
+
+## Current App
+
+- Experience and spec hub
+- Master essay Q1–Q6
 - Interview prep
-- Application tracking
-- Server LLM-based AI coaching
-- Mode-specific prompts
+- Application records
+- Chat-first shell: nav, work area, coach panel
 - TXT / PDF / simple DOCX export
 - PDF and image attachments
-- Korean UI with ProductSans and low-chroma steel-blue / indigo tokens (linear corners)
+- Korean UI
 
-## Long-Term Direction
+## Out of Scope
 
-The app should evolve from input form + AI chat into a structured career knowledge base:
+- Android, iOS, Linux, macOS, and web clients
+- Packaging the weights inside the app
+- Portfolio outline or visual generation
+- Long-form project or README auto-writing
+- Invented companies, metrics, roles, or experiences
 
-1. Capture experiences once.
-2. Reuse them across essays, interviews, and applications.
-3. Keep AI grounded in user facts only.
-4. Persist outputs as versions linked to Experience ids.
+## Direction
+
+1. Capture an experience once.
+2. Reuse its id in essays, interviews, and applications.
+3. Keep coaching on the user's facts.
+4. Save outputs as versions linked to those ids.

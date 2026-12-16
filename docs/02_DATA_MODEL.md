@@ -1,12 +1,8 @@
 # 02. Data Model
 
-## Model Direction
+UI and prompts read and write these models. Do not rename the fields.
 
-Domain models should become the source of truth. UI forms and AI prompts should read from and write to these models instead of relying only on concatenated prompt strings.
-
-## Core Models
-
-### Experience
+## Experience
 
 Required fields:
 
@@ -27,79 +23,49 @@ Required fields:
 - `createdAt`
 - `updatedAt`
 
-Suggested Dart shape:
+`role` is the user's role in that experience. It is not an account role.
 
-```dart
-class Experience {
-  final String id;
-  final String title;
-  final ExperienceType type;
-  final DateRange? period;
-  final String organization;
-  final String role;
-  final String situation;
-  final String task;
-  final String action;
-  final String result;
-  final String learned;
-  final List<String> techStacks;
-  final List<String> competencyTags;
-  final List<String> evidenceLinks;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-}
+## SpecItem
+
+Certificates, language scores, school, GPA, and other non-experience specs.
+
+## MasterEssay
+
+One essay question. `usedExperienceIds` is the product name. The stored field is `linkedExperienceIds`, exposed through the `usedExperienceIds` getter.
+
+Also stored: `id`, `questionId`, `questionText`, `targetJob`, `currentVersionId`, `createdAt`, `updatedAt`.
+
+## EssayVersion
+
+A saved draft or revision of a `MasterEssay`.
+
+## InterviewAnswer
+
+Interview Q&A linked with `experienceIds`.
+
+## ApplicationRecord
+
+One company application. Product names `usedExperienceIds` and `usedEssayIds` are getters over `linkedExperienceIds` and `submittedEssayVersionIds`.
+
+Also stored: `id`, `companyName`, `position`, `status`, `deadline`, `notes`, `createdAt`, `updatedAt`.
+
+## ChatMessage / ChatRoom
+
+Mode-scoped chat stored through the API. Chat text is not the source of truth for an experience or an essay.
+
+## Removed
+
+`PortfolioProject` and portfolio outlines are out of the product. Do not add them back.
+
+## Relationships
+
+```text
+Experience
+→ MasterEssay / EssayVersion
+→ InterviewAnswer
+→ ApplicationRecord
 ```
 
-### SpecItem
+AI output is saved as a version or a linked artifact. The original experience stays the fact source.
 
-Stores non-experience specs such as certificates, language scores, GPA, school, and major.
-
-### MasterEssay
-
-Represents one essay question workspace. It should reference selected `Experience` IDs.
-
-Key fields:
-
-- `id`
-- `questionId`
-- `questionText`
-- `targetJob`
-- `linkedExperienceIds`
-- `currentVersionId`
-- `createdAt`
-- `updatedAt`
-
-### EssayVersion
-
-Stores drafts and revisions for a `MasterEssay`.
-
-### PortfolioProject (removed)
-
-Product out of scope. Client/server model and API purged. Do not reintroduce.
-
-### ApplicationRecord
-
-Tracks company-specific applications.
-
-Key fields:
-
-- `id`
-- `companyName`
-- `position`
-- `status`
-- `deadline`
-- `linkedExperienceIds`
-- `submittedEssayVersionIds`
-- `notes`
-- `createdAt`
-- `updatedAt`
-
-### ChatMessage / ChatRoom
-
-Existing chat types should move into `domain/models` and stay reusable across modes.
-
-## Relationship Summary
-
-- `Experience` is the base object.
-- `MasterEssay`, `InterviewAnswer`, and `ApplicationRecord` reference experiences by ID.
-- AI output should be saved as versions or derived artifacts, not only transient chat text.
+Local development stores these records in SQLite. A Railway deployment stores accounts and career documents in PostgreSQL. The vector index, when used, stores Experience ids only. Full essays are not vector-indexed.

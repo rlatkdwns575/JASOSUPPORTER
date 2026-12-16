@@ -2,49 +2,49 @@
 
 ## Product Goal
 
-Help users build a reusable career content system from structured experiences.
+Help a user keep one structured experience and reuse it across essays, interviews, and applications.
 
 ## Primary Users
 
-- Job seekers preparing Korean resumes, self-introduction essays, and interviews
-- Early-career users who need to organize scattered experiences
-- Users applying to multiple companies and reusing the same experience with different emphasis
+- People preparing Korean self-introduction essays and interviews
+- People who need to organize scattered experiences
+- People applying to more than one company with the same facts and a different emphasis
 
-## Core User Jobs
+## Platform
 
-1. Enter experiences and specs in a structured way.
-2. Turn experiences into STAR-based records.
-3. Use selected experiences to draft master essays.
-4. Prepare interview answers grounded in real experiences.
-5. Track company-specific applications and submitted content.
-6. Export outputs as TXT, PDF, or simple DOCX.
+Windows desktop only. `flutter run -d windows`. Other Flutter platform folders are not part of the product.
 
-## Existing Modes To Preserve
+## Core Jobs
 
-- `experienceSpec`: structure raw experiences/specs.
-- `masterResume`: write and improve Q1-Q6 master essay answers.
-- `interview`: generate defensible interview Q&A from selected experiences.
+1. Enter experiences and specs.
+2. Keep them as STAR-like records.
+3. Draft master-essay answers from selected experiences.
+4. Prepare interview answers from those same experiences.
+5. Track each application and the essays and experiences it used.
+6. Export TXT, PDF, or simple DOCX.
 
-## Out Of Scope
+## Modes
 
-- `portfolio` mode / PortfolioProject cards
-- Portfolio visual generation via Figma MCP
-- Long-form project or README auto-generation
+- `experienceSpec`: structure experiences and specs.
+- `masterResume`: Q1–Q6 master essay.
+- `interview`: interview questions and answers from selected experiences.
+- Application tracker.
+- Settings. No coach panel on Settings.
 
-## Future Feature Areas
+## Coaching
 
-### Experience Cards
+The coach panel calls this PC's Ollama at `http://127.0.0.1:11434`.
 
-Each experience should become a persistent card with STAR fields, tags, evidence links, and reusable metadata.
+The selectable tags are `jaso-balance`, `jaso-evidence`, `jaso-insight`, and `jaso-scan`. Training happens in the sibling repo `jasosupporter-ml`. After training, register those tags on this PC. Do not copy the weight files into this repo.
 
-### Master Essays
+FastAPI `POST /chat/prompt` builds the prompt from selected experiences. Generation stays on this PC. If the selected tag is missing, the app stops and does not call another model.
 
-Master essays should reference one or more experience cards. AI should recommend relevant experiences before drafting.
+A bare `flutter run` talks to the local API (`http://localhost:8000`, SQLite). A Railway build is a separate `API_BASE_URL` for accounts and career records. Railway does not host these four weights.
 
-### Interview Answers
+## Out of Scope
 
-Interview answers should be generated from selected experiences using STAR format, with concise and long-form variants.
-
-### Application Records
-
-Application records should track company, role, status, deadline, selected experiences, submitted essay versions, and notes.
+- Portfolio mode, portfolio visuals, Figma MCP frames
+- Long-form project or README generation
+- Social login until provider credentials exist
+- Putting GGUF or QLoRA files in the app
+- RunPod as the Windows coaching path

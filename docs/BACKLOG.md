@@ -1,5 +1,14 @@
 # JasoSupporter — 백로그
 
-인프라·슬림 IA·스모크 자동화 등 이전 백로그 항목은 모두 완료되었습니다.
+## 지금
 
-열린 항목이 생기면 이 파일에 추가합니다.
+- [ ] `jasosupporter-ml`에서 QLoRA 4개를 학습한다.
+- [ ] 이 PC Ollama에 `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan`을 등록한다.
+- [ ] 네 태그가 생기기 전에는 코칭이 대체 모델로 넘어가지 않는지 확인한다.
+
+## 하지 않음
+
+- 가중치 파일을 이 저장소나 실행 파일에 넣기
+- Android·웹 클라이언트
+- RunPod를 Windows 코칭 경로로 쓰기
+- 포트폴리오 개요·시각물

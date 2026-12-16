@@ -113,7 +113,7 @@ def check_deploy_docs() -> None:
     if not smoke.exists():
         _fail("docs/SMOKE_CHECKLIST.md missing")
     smoke_text = smoke.read_text(encoding="utf-8")
-    for needle in ("로그인", "경험", "챗", "Stop", "run_smoke.py"):
+    for needle in ("로그인", "경험", "채팅", "jaso-balance", "run_smoke.py"):
         if needle not in smoke_text:
             _fail(f"SMOKE_CHECKLIST.md missing '{needle}'")
     _ok("DEPLOY + RELEASE_CHECKLIST + SMOKE_CHECKLIST present")
