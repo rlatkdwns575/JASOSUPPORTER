@@ -57,6 +57,14 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# flutter_secure_storage_windows includes <atlstr.h>. Build Tools without the
+# C++ ATL component cannot provide it. Supply the two converters the plugin
+# uses, and search this directory before the system include path.
+if(TARGET flutter_secure_storage_windows_plugin)
+  target_include_directories(flutter_secure_storage_windows_plugin BEFORE PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/compat")
+endif()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can
