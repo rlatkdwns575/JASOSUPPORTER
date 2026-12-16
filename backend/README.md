@@ -1,7 +1,7 @@
 # JasoSupporter Backend (FastAPI)
 
-로컬 Ollama(`jaso-coach`)·커리어 CRUD·JWT 인증을 담당합니다.  
-생성 LLM은 **서버의 Ollama**만 사용합니다. Google API 키는 필요하지 않습니다.
+프롬프트 구성, 커리어 CRUD, JWT 인증을 담당합니다.  
+Windows 코칭 생성은 이 PC의 Ollama 가중치 4개입니다. Google API 키는 필요하지 않습니다.
 
 학습·Modelfile은 [jasosupporter-ml](../../jasosupporter-ml)를 사용하세요.
 
@@ -21,7 +21,7 @@ backend/
 
 ## 실행
 
-1. Ollama에서 `jaso-coach` 준비 (`jasosupporter-ml` README)
+1. 이 PC Ollama에 `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan` 등록 (`jasosupporter-ml`)
 2. 백엔드:
 
 ```bash
@@ -42,7 +42,7 @@ docker compose up -d
 DATABASE_URL=postgresql+psycopg://jaso:jaso@localhost:5432/jaso_supporter
 ```
 
-프로덕션(Railway + Postgres + RunPod Ollama)은 [DEPLOY.md](./DEPLOY.md)를 참고하세요.
+Railway에 계정·경력 저장을 올릴 때는 [docs/RELEASE_CHECKLIST.md](../docs/RELEASE_CHECKLIST.md)를 참고하세요. Windows 코칭은 이 PC의 Ollama입니다.
 
 ## 인증
 

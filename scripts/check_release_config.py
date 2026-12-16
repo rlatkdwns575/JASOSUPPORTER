@@ -97,13 +97,8 @@ def check_cors_templates() -> None:
 
 
 def check_deploy_docs() -> None:
-    deploy = (ROOT / "backend" / "DEPLOY.md").read_text(encoding="utf-8")
     checklist = ROOT / "docs" / "RELEASE_CHECKLIST.md"
     smoke = ROOT / "docs" / "SMOKE_CHECKLIST.md"
-    if "dart-define" not in deploy:
-        _fail("DEPLOY.md must mention dart-define")
-    if "CORS_ORIGINS" not in deploy:
-        _fail("DEPLOY.md must mention CORS_ORIGINS")
     if not checklist.exists():
         _fail("docs/RELEASE_CHECKLIST.md missing")
     text = checklist.read_text(encoding="utf-8")
@@ -116,7 +111,7 @@ def check_deploy_docs() -> None:
     for needle in ("로그인", "경험", "채팅", "jaso-balance", "run_smoke.py"):
         if needle not in smoke_text:
             _fail(f"SMOKE_CHECKLIST.md missing '{needle}'")
-    _ok("DEPLOY + RELEASE_CHECKLIST + SMOKE_CHECKLIST present")
+    _ok("RELEASE_CHECKLIST + SMOKE_CHECKLIST present")
 
 
 def main() -> None:

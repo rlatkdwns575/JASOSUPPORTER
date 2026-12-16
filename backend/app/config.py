@@ -7,7 +7,7 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_JWT_SECRET = "dev-change-me-jaso-supporter"
-# DEPLOY.md: 프로덕션 JWT_SECRET 은 32자+ 랜덤.
+# 프로덕션 JWT_SECRET 은 32자+ 랜덤.
 MIN_JWT_SECRET_LENGTH = 32
 # .env.example / railway 템플릿에 자주 남는 플레이스홀더.
 WEAK_JWT_PLACEHOLDERS = frozenset(
