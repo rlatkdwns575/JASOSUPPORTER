@@ -1,8 +1,8 @@
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/data/providers/chat_providers.dart';
-import 'package:chatgptmini/data/providers/chat_session_provider.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/features/chat/chat_flow_controller.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/data/providers/chat_providers.dart';
+import 'package:jasosupporter/data/providers/chat_session_provider.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/features/chat/chat_flow_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 어시스턴트 스트리밍을 세션에 반영한다.

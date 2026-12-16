@@ -1,5 +1,5 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
 import 'package:flutter/material.dart';
 
 /// 작성 팁 패널에 넣을 내용.

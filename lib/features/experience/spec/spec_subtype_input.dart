@@ -1,13 +1,13 @@
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/spec/certificate_spec_input.dart';
-import 'package:chatgptmini/features/experience/spec/grad_school_spec_input.dart';
-import 'package:chatgptmini/features/experience/spec/high_school_spec_input.dart';
-import 'package:chatgptmini/features/experience/spec/language_spec_input.dart';
-import 'package:chatgptmini/features/experience/spec/other_spec_input.dart';
-import 'package:chatgptmini/features/experience/spec/scholarship_spec_input.dart';
-import 'package:chatgptmini/features/experience/spec/university_spec_input.dart';
-import 'package:chatgptmini/features/experience/spec/volunteer_spec_input.dart';
-import 'package:chatgptmini/features/experience/spec_kind.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/spec/certificate_spec_input.dart';
+import 'package:jasosupporter/features/experience/spec/grad_school_spec_input.dart';
+import 'package:jasosupporter/features/experience/spec/high_school_spec_input.dart';
+import 'package:jasosupporter/features/experience/spec/language_spec_input.dart';
+import 'package:jasosupporter/features/experience/spec/other_spec_input.dart';
+import 'package:jasosupporter/features/experience/spec/scholarship_spec_input.dart';
+import 'package:jasosupporter/features/experience/spec/university_spec_input.dart';
+import 'package:jasosupporter/features/experience/spec/volunteer_spec_input.dart';
+import 'package:jasosupporter/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
 
 /// 스펙 소분류 → 전용 입력 화면 라우터.

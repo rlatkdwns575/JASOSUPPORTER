@@ -1,5 +1,5 @@
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
 import 'package:flutter/material.dart';
 
 /// 스펙 항목 간단 편집 다이얼로그.

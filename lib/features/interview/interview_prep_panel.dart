@@ -1,8 +1,8 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/interview/interview_flow_panels.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/interview/interview_flow_panels.dart';
 import 'package:flutter/material.dart';
 
 /// I01 면접 대비 작업 본문.

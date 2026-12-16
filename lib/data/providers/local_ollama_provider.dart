@@ -1,7 +1,7 @@
-import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/core/config/local_ollama_preferences.dart';
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/data/services/local_ollama_runtime.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/core/config/local_ollama_preferences.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/data/services/local_ollama_runtime.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class LocalOllamaSetupState {

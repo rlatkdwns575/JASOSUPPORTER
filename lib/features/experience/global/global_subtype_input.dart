@@ -1,8 +1,8 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
-import 'package:chatgptmini/features/experience/global/exchange_global_input.dart';
-import 'package:chatgptmini/features/experience/global/language_training_global_input.dart';
-import 'package:chatgptmini/features/experience/global/working_holiday_global_input.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/features/experience/global/exchange_global_input.dart';
+import 'package:jasosupporter/features/experience/global/language_training_global_input.dart';
+import 'package:jasosupporter/features/experience/global/working_holiday_global_input.dart';
 import 'package:flutter/material.dart';
 
 /// 글로벌 경험 소분류 → 전용 입력 화면 라우터.

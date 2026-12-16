@@ -1,9 +1,9 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
-import 'package:chatgptmini/features/experience/experience_hub_panel.dart';
-import 'package:chatgptmini/features/experience/experience_nav.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
+import 'package:jasosupporter/features/experience/experience_hub_panel.dart';
+import 'package:jasosupporter/features/experience/experience_nav.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/config/local_ollama.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 이 PC에서 코칭에 쓰는 Ollama 모델 id.

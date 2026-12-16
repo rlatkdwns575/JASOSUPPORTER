@@ -1,5 +1,5 @@
-import 'package:chatgptmini/features/master_resume/master_essay_prompt_planner.dart';
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/features/master_resume/master_essay_prompt_planner.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

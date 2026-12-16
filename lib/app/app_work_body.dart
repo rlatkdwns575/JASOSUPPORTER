@@ -1,12 +1,12 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/app/app_section.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/experience_route_body.dart';
-import 'package:chatgptmini/features/application_tracker/job_postings_panel.dart';
-import 'package:chatgptmini/features/home/home_dashboard.dart';
-import 'package:chatgptmini/features/settings/settings_screen.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/app/app_section.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/experience_route_body.dart';
+import 'package:jasosupporter/features/application_tracker/job_postings_panel.dart';
+import 'package:jasosupporter/features/home/home_dashboard.dart';
+import 'package:jasosupporter/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 
 /// 섹션별 작업 본문. 복잡한 모드 본문([mainWorkspace])은 셸에서 주입한다.

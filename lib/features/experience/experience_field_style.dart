@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// 경험·스펙 입력 필드 공통 스타일 (고용 페이지형 soft fill).

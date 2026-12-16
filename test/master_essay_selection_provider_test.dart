@@ -1,4 +1,4 @@
-import 'package:chatgptmini/data/providers/master_essay_selection_provider.dart';
+import 'package:jasosupporter/data/providers/master_essay_selection_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

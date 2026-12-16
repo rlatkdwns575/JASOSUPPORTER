@@ -1,6 +1,6 @@
-import 'package:chatgptmini/features/experience/experience_form_layout.dart';
+import 'package:jasosupporter/features/experience/experience_form_layout.dart';
 import 'package:flutter/material.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 
 typedef ExperienceFieldDecoration = InputDecoration Function({
   required String label,

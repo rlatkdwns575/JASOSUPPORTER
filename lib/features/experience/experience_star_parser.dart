@@ -1,6 +1,6 @@
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/domain/models/date_range.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/domain/models/date_range.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
 
 /// AI 답변 텍스트에서 제목·역할·STAR 라벨을 추출해 Experience 초안으로 변환한다.
 ///

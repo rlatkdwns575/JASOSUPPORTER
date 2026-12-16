@@ -1,10 +1,10 @@
-import 'package:chatgptmini/data/providers/career_providers.dart';
-import 'package:chatgptmini/data/remote/remote_career_repository.dart';
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/date_range.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
+import 'package:jasosupporter/data/providers/career_providers.dart';
+import 'package:jasosupporter/data/remote/remote_career_repository.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/date_range.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

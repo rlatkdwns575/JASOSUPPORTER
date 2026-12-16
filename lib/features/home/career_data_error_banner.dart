@@ -1,8 +1,8 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/data/providers/career_providers.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/core/utils/string_extensions.dart';
+import 'package:jasosupporter/data/providers/career_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

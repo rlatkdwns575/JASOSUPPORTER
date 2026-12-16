@@ -1,9 +1,9 @@
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
-import 'package:chatgptmini/data/providers/gemini_models_provider.dart';
-import 'package:chatgptmini/data/remote/remote_career_repository.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/data/providers/gemini_models_provider.dart';
+import 'package:jasosupporter/data/remote/remote_career_repository.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// FastAPI 기반 커리어 저장소. 화면에서는 직접 생성하지 않고 이 Provider만 사용한다.

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:chatgptmini/data/services/api_client.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
 
 /// 데스크톱에서 브라우저로 Google · Kakao · Naver 로그인을 연다.
 class SocialAuthService {

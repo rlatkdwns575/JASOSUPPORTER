@@ -1,4 +1,4 @@
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
 import 'package:flutter/material.dart';
 
 /// 스펙 세부 종류 — 카테고리 `spec`의 ExperienceSubtype과 1:1.

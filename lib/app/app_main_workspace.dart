@@ -1,4 +1,4 @@
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
 import 'package:flutter/material.dart';
 
 /// 모드별 메인 작업 영역 분기.

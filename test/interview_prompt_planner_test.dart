@@ -1,4 +1,4 @@
-import 'package:chatgptmini/features/interview/interview_prompt_planner.dart';
+import 'package:jasosupporter/features/interview/interview_prompt_planner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

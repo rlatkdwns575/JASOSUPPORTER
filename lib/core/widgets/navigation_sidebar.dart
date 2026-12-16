@@ -1,7 +1,7 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/core/widgets/app_brand_mark.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/data/providers/auth_provider.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/core/widgets/app_brand_mark.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/data/providers/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

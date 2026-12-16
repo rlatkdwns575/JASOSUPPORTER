@@ -1,10 +1,10 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/experience/experience_input_chrome.dart';
-import 'package:chatgptmini/features/experience/experience_nav.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/experience/experience_input_chrome.dart';
+import 'package:jasosupporter/features/experience/experience_nav.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
 import 'package:flutter/material.dart';
 
-export 'package:chatgptmini/features/experience/experience_field_style.dart'
+export 'package:jasosupporter/features/experience/experience_field_style.dart'
     show globalFieldDecoration;
 
 /// 글로벌 경험 소분류 입력 화면 공통 셸.

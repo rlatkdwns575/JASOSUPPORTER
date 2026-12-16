@@ -1,5 +1,5 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/data/providers/career_providers.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/data/providers/career_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

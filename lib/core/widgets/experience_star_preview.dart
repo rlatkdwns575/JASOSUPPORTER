@@ -1,6 +1,6 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/string_extensions.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
 import 'package:flutter/material.dart';
 
 /// Experience STAR 필드를 읽기 전용으로 보여주는 공통 위젯.

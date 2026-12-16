@@ -1,6 +1,6 @@
-import 'package:chatgptmini/data/services/api_client.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/domain/models/chat_models.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/domain/models/chat_models.dart';
 
 /// 서버 `/chat-rooms` 영속화.
 class ChatRoomRepository {

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
-import 'package:chatgptmini/data/providers/local_ollama_provider.dart';
-import 'package:chatgptmini/data/services/local_ollama_runtime.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/string_extensions.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
+import 'package:jasosupporter/data/providers/local_ollama_provider.dart';
+import 'package:jasosupporter/data/services/local_ollama_runtime.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

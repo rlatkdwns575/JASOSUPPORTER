@@ -1,4 +1,4 @@
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
 
 /// 사이드바 네비게이션의 최상위 섹션.
 enum AppSection {

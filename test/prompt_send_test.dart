@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/utils/prompt_send.dart';
+import 'package:jasosupporter/core/utils/prompt_send.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

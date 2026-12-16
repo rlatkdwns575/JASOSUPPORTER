@@ -1,4 +1,4 @@
-import 'package:chatgptmini/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
 
 /// 경험 카드 STAR 필수 항목(상황·행동) 보완 안내.
 class ExperienceStarIssue {

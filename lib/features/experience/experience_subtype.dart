@@ -1,4 +1,4 @@
-import 'package:chatgptmini/features/experience/experience_hub_panel.dart';
+import 'package:jasosupporter/features/experience/experience_hub_panel.dart';
 import 'package:flutter/material.dart';
 
 /// Notion E04~E08 세부 유형.

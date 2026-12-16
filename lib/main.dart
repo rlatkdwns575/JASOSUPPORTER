@@ -1,6 +1,6 @@
-import 'package:chatgptmini/app/app.dart';
-import 'package:chatgptmini/core/config/auth_session.dart';
-import 'package:chatgptmini/core/config/user_identity.dart';
+import 'package:jasosupporter/app/app.dart';
+import 'package:jasosupporter/core/config/auth_session.dart';
+import 'package:jasosupporter/core/config/user_identity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 

@@ -3,4 +3,4 @@
 /// 구현은 `spec/` 폴더의 유형별 패널을 사용한다.
 library;
 
-export 'package:chatgptmini/features/experience/spec/spec_subtype_input.dart';
+export 'package:jasosupporter/features/experience/spec/spec_subtype_input.dart';

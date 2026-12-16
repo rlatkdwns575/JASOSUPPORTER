@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:chatgptmini/core/config/user_identity.dart';
-import 'package:chatgptmini/data/services/api_client.dart';
+import 'package:jasosupporter/core/config/user_identity.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

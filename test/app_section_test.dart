@@ -1,7 +1,7 @@
-import 'package:chatgptmini/app/app_section.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/features/experience/experience_hub_panel.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/app/app_section.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/features/experience/experience_hub_panel.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

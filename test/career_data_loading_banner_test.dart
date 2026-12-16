@@ -1,4 +1,4 @@
-import 'package:chatgptmini/features/home/career_data_loading_banner.dart';
+import 'package:jasosupporter/features/home/career_data_loading_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

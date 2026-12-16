@@ -1,4 +1,4 @@
-import 'package:chatgptmini/data/services/attachment_service.dart';
+import 'package:jasosupporter/data/services/attachment_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 현재 채팅 턴에 첨부된 바이너리 파일 목록.

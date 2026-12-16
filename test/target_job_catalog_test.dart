@@ -1,4 +1,4 @@
-import 'package:chatgptmini/domain/models/target_job_catalog.dart';
+import 'package:jasosupporter/domain/models/target_job_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

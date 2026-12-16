@@ -1,6 +1,6 @@
-import 'package:chatgptmini/app/shell_action_result.dart';
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/data/services/api_client.dart';
+import 'package:jasosupporter/app/shell_action_result.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

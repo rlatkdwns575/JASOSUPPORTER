@@ -1,5 +1,5 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
 
 /// 저장된 경험·스펙을 내보내기용 텍스트로 직렬화한다.
 class ExperienceExportBuilder {

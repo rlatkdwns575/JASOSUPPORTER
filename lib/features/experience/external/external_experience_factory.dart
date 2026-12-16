@@ -1,6 +1,6 @@
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/domain/models/date_range.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/domain/models/date_range.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
 
 /// 교외활동 입력 값을 Experience로 조립한다.
 abstract final class ExternalExperienceFactory {

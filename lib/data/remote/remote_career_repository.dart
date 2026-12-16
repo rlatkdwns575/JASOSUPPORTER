@@ -1,8 +1,8 @@
-import 'package:chatgptmini/data/services/api_client.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/domain/repositories/experience_repository.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/domain/repositories/experience_repository.dart';
 
 /// FastAPI 백엔드 기반 커리어 저장소.
 ///

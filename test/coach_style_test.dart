@@ -1,6 +1,6 @@
-import 'package:chatgptmini/data/providers/coach_prefs_provider.dart';
-import 'package:chatgptmini/data/services/ai_service.dart';
-import 'package:chatgptmini/domain/models/coach_style.dart';
+import 'package:jasosupporter/data/providers/coach_prefs_provider.dart';
+import 'package:jasosupporter/data/services/ai_service.dart';
+import 'package:jasosupporter/domain/models/coach_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

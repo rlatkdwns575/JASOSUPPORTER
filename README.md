@@ -2,7 +2,7 @@
 
 취업 준비생이 경험·스펙을 구조화하고 마스터 자소서·면접·지원 기록으로 재사용하는 Flutter + FastAPI 워크스페이스입니다.
 
-패키지 이름은 `chatgptmini`, 표시 이름은 **JasoSupporter**입니다.  
+패키지 이름은 `jasosupporter`, 표시 이름은 **JasoSupporter**입니다.  
 AI 생성은 **로컬 Ollama 파인튜닝 모델 `jaso-coach`** 를 사용합니다 (Google Gemini 불필요).
 
 학습·Gold 데이터는 형제 레포 [jasosupporter-ml](../jasosupporter-ml)에서 수행합니다.

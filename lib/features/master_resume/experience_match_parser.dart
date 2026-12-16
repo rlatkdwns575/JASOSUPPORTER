@@ -1,4 +1,4 @@
-import 'package:chatgptmini/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
 
 /// AI 경험 매칭 추천 텍스트에서 Experience id를 추출한다.
 abstract final class ExperienceMatchParser {

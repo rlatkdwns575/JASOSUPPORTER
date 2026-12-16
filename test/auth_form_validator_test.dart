@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/utils/auth_form_validator.dart';
+import 'package:jasosupporter/core/utils/auth_form_validator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,5 +1,5 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/features/experience/star_field_hints.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
 /// STAR + 배운 점 짧은 입력 블록 (고용형 밀도).

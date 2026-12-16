@@ -1,5 +1,5 @@
-import 'package:chatgptmini/domain/models/backend_health.dart';
-import 'package:chatgptmini/features/home/backend_health_banner.dart';
+import 'package:jasosupporter/domain/models/backend_health.dart';
+import 'package:jasosupporter/features/home/backend_health_banner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

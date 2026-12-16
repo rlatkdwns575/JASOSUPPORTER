@@ -1,8 +1,8 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/string_extensions.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
 import 'package:flutter/material.dart';
 
 Widget _interviewBackButton({required VoidCallback onBack, String tooltip = '면접 대비로'}) {

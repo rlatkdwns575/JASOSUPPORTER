@@ -1,7 +1,7 @@
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/domain/models/coach_question_kind.dart';
-import 'package:chatgptmini/domain/models/coach_style.dart';
-import 'package:chatgptmini/domain/models/gemini_model_option.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/domain/models/coach_question_kind.dart';
+import 'package:jasosupporter/domain/models/coach_style.dart';
+import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 코치 패널에서 고른 작성 관점. 생성 모델 이름과는 따로 둔다.

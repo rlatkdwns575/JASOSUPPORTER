@@ -1,12 +1,12 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/experience/experience_star_validator.dart';
-import 'package:chatgptmini/features/home/backend_health_banner.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/string_extensions.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/experience/experience_star_validator.dart';
+import 'package:jasosupporter/features/home/backend_health_banner.dart';
 import 'package:flutter/material.dart';
 
 /// 홈 대시보드. 경험 → 자소서 → 면접 → 지원 흐름만 노출.

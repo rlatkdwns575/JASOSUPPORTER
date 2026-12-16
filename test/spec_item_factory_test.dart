@@ -1,6 +1,6 @@
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/spec/item_factory.dart';
-import 'package:chatgptmini/features/experience/spec_kind.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/spec/item_factory.dart';
+import 'package:jasosupporter/features/experience/spec_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

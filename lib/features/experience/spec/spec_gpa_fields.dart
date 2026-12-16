@@ -1,10 +1,10 @@
-import 'package:chatgptmini/features/experience/experience_form_layout.dart';
-import 'package:chatgptmini/features/experience/spec/item_factory.dart';
-import 'package:chatgptmini/features/experience/spec/spec_input_shell.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/experience_form_layout.dart';
+import 'package:jasosupporter/features/experience/spec/item_factory.dart';
+import 'package:jasosupporter/features/experience/spec/spec_input_shell.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 
 /// 대학교·대학원용 학점 입력 블록.
 class SpecGpaFields extends StatelessWidget {

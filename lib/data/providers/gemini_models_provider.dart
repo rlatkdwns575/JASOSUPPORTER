@@ -1,8 +1,8 @@
-import 'package:chatgptmini/core/config/auth_session.dart';
-import 'package:chatgptmini/core/config/user_identity.dart';
-import 'package:chatgptmini/data/providers/auth_provider.dart';
-import 'package:chatgptmini/data/services/api_client.dart';
-import 'package:chatgptmini/domain/models/gemini_model_option.dart';
+import 'package:jasosupporter/core/config/auth_session.dart';
+import 'package:jasosupporter/core/config/user_identity.dart';
+import 'package:jasosupporter/data/providers/auth_provider.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
+import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final apiClientProvider = Provider<ApiClient>((Ref ref) {

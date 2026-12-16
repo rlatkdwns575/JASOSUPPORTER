@@ -1,9 +1,9 @@
-import 'package:chatgptmini/app/shell_action_result.dart';
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/data/providers/career_draft_provider.dart';
-import 'package:chatgptmini/data/providers/career_providers.dart';
-import 'package:chatgptmini/data/providers/interview_questions_provider.dart';
-import 'package:chatgptmini/features/chat/chat_action_controller.dart';
+import 'package:jasosupporter/app/shell_action_result.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/data/providers/career_draft_provider.dart';
+import 'package:jasosupporter/data/providers/career_providers.dart';
+import 'package:jasosupporter/data/providers/interview_questions_provider.dart';
+import 'package:jasosupporter/features/chat/chat_action_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// [ChatSavePlan]을 저장소에 반영한다.

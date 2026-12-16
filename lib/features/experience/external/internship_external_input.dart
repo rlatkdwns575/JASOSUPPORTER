@@ -1,16 +1,16 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/experience/experience_form_layout.dart';
-import 'package:chatgptmini/features/experience/experience_form_section.dart';
-import 'package:chatgptmini/features/experience/experience_segmented_control.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
-import 'package:chatgptmini/features/experience/experience_util_fields.dart';
-import 'package:chatgptmini/features/experience/external/external_experience_factory.dart';
-import 'package:chatgptmini/features/experience/external/external_input_shell.dart';
-import 'package:chatgptmini/features/experience/external/external_star_fields.dart';
-import 'package:chatgptmini/features/experience/period_range_fields.dart';
-import 'package:chatgptmini/features/experience/star_field_hints.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/experience/experience_form_layout.dart';
+import 'package:jasosupporter/features/experience/experience_form_section.dart';
+import 'package:jasosupporter/features/experience/experience_segmented_control.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/features/experience/experience_util_fields.dart';
+import 'package:jasosupporter/features/experience/external/external_experience_factory.dart';
+import 'package:jasosupporter/features/experience/external/external_input_shell.dart';
+import 'package:jasosupporter/features/experience/external/external_star_fields.dart';
+import 'package:jasosupporter/features/experience/period_range_fields.dart';
+import 'package:jasosupporter/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 
 /// 직장경력(인턴십) 전용 입력 화면 (고용 페이지형).
 class InternshipExternalInputPanel extends StatefulWidget {

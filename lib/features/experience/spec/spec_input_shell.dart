@@ -1,13 +1,13 @@
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/data/providers/career_providers.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/experience_input_chrome.dart';
-import 'package:chatgptmini/features/experience/experience_nav.dart';
-import 'package:chatgptmini/features/experience/spec_kind.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/data/providers/career_providers.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/experience_input_chrome.dart';
+import 'package:jasosupporter/features/experience/experience_nav.dart';
+import 'package:jasosupporter/features/experience/spec_kind.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-export 'package:chatgptmini/features/experience/experience_field_style.dart'
+export 'package:jasosupporter/features/experience/experience_field_style.dart'
     show specFieldDecoration;
 
 /// 스펙 소분류 입력 화면 공통 셸.

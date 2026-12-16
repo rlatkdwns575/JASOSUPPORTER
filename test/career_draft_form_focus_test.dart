@@ -1,5 +1,5 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/data/providers/career_draft_provider.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/data/providers/career_draft_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

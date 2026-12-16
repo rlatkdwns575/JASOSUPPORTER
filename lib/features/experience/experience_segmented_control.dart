@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// 고용 페이지형 segmented 선택. 필수면 라벨 옆 빨간 *.

@@ -1,4 +1,4 @@
-import 'package:chatgptmini/domain/models/backend_health.dart';
+import 'package:jasosupporter/domain/models/backend_health.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

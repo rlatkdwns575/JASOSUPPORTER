@@ -1,5 +1,5 @@
-import 'package:chatgptmini/features/experience/experience_star_fields.dart';
-import 'package:chatgptmini/features/experience/star_field_hints.dart';
+import 'package:jasosupporter/features/experience/experience_star_fields.dart';
+import 'package:jasosupporter/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
 
 /// 교외활동 전용 STAR 입력 블록.

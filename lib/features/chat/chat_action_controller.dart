@@ -1,10 +1,10 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/data/providers/interview_questions_provider.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/experience/experience_star_parser.dart';
-import 'package:chatgptmini/features/master_resume/experience_match_parser.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/data/providers/interview_questions_provider.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/experience/experience_star_parser.dart';
+import 'package:jasosupporter/features/master_resume/experience_match_parser.dart';
 
 /// AI 답변을 모드별 작업 영역/저장 산출물로 변환하는 컨트롤러.
 ///

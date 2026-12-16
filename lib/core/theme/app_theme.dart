@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 abstract final class AppTheme {

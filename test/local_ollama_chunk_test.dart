@@ -1,4 +1,4 @@
-import 'package:chatgptmini/data/services/local_ollama_ai_service.dart';
+import 'package:jasosupporter/data/services/local_ollama_ai_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

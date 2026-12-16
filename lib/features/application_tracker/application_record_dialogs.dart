@@ -1,6 +1,6 @@
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/application_tracker/application_record_editor.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/application_tracker/application_record_editor.dart';
 import 'package:flutter/material.dart';
 
 /// 지원 기록 추가/수정 다이얼로그 진입점.

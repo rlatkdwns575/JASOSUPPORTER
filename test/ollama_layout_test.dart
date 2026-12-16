@@ -1,12 +1,12 @@
-import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/core/config/ollama_layout.dart';
-import 'package:chatgptmini/data/services/local_ollama_runtime.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/core/config/ollama_layout.dart';
+import 'package:jasosupporter/data/services/local_ollama_runtime.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('runtime dir stays on the project drive', () {
     final String dir = resolveOllamaRuntimeDir(
-      executablePath: r'D:\Project Files\JASOSUPPORTER\build\windows\x64\runner\Debug\chatgptmini.exe',
+      executablePath: r'D:\Project Files\JASOSUPPORTER\build\windows\x64\runner\Debug\jasosupporter.exe',
       hasPubspec: (String directory) => directory.endsWith('JASOSUPPORTER'),
     );
 
@@ -23,7 +23,7 @@ void main() {
 
   test('installed app keeps the runtime beside the executable', () {
     final String dir = resolveOllamaRuntimeDir(
-      executablePath: r'D:\Apps\JasoSupporter\chatgptmini.exe',
+      executablePath: r'D:\Apps\JasoSupporter\jasosupporter.exe',
       hasPubspec: (String directory) => false,
     );
 

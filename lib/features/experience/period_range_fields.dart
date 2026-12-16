@@ -1,5 +1,5 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/widgets/year_month_picker.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/widgets/year_month_picker.dart';
 import 'package:flutter/material.dart';
 
 /// 시작·종료 연월을 [YearMonthField]로 입력하는 공통 기간 필드.

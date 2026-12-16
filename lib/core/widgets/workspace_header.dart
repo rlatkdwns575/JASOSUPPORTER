@@ -1,6 +1,6 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/string_extensions.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 /// 워크스페이스 공통 상단 헤더.

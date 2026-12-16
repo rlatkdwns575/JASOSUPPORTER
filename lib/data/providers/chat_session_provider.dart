@@ -1,8 +1,8 @@
-import 'package:chatgptmini/data/providers/auth_provider.dart';
-import 'package:chatgptmini/data/providers/gemini_models_provider.dart';
-import 'package:chatgptmini/data/remote/chat_room_repository.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/domain/models/chat_models.dart';
+import 'package:jasosupporter/data/providers/auth_provider.dart';
+import 'package:jasosupporter/data/providers/gemini_models_provider.dart';
+import 'package:jasosupporter/data/remote/chat_room_repository.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/domain/models/chat_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 모드별 채팅룸 + 생성 중 플래그.

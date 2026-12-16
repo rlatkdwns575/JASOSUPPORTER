@@ -1,6 +1,6 @@
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/data/providers/chat_session_provider.dart';
-import 'package:chatgptmini/domain/models/chat_models.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/data/providers/chat_session_provider.dart';
+import 'package:jasosupporter/domain/models/chat_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

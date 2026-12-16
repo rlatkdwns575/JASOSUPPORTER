@@ -1,4 +1,4 @@
-import 'package:chatgptmini/features/auth/social_login_buttons.dart';
+import 'package:jasosupporter/features/auth/social_login_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:chatgptmini/core/config/app_config.dart';
-import 'package:chatgptmini/core/config/auth_session.dart';
-import 'package:chatgptmini/core/config/user_identity.dart';
+import 'package:jasosupporter/core/config/app_config.dart';
+import 'package:jasosupporter/core/config/auth_session.dart';
+import 'package:jasosupporter/core/config/user_identity.dart';
 import 'package:http/http.dart' as http;
 
 /// FastAPI 백엔드와 통신하는 저수준 HTTP 클라이언트.

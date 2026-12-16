@@ -1,7 +1,7 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/experience/contest/award_contest_input.dart';
-import 'package:chatgptmini/features/experience/contest/contest_entry_contest_input.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/experience/contest/award_contest_input.dart';
+import 'package:jasosupporter/features/experience/contest/contest_entry_contest_input.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
 import 'package:flutter/material.dart';
 
 /// 수상·공모전 소분류 → 전용 입력 화면 라우터.

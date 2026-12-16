@@ -1,5 +1,5 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/domain/models/target_job_catalog.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/domain/models/target_job_catalog.dart';
 import 'package:flutter/material.dart';
 
 /// 대분류 탭 아래 세부 직무를 고른다. 결과는 [controller]에 저장 문자열로 넣는다.

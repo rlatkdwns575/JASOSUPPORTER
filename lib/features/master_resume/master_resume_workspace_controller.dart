@@ -1,4 +1,4 @@
-import 'package:chatgptmini/features/master_resume/master_essay_prompt_planner.dart';
+import 'package:jasosupporter/features/master_resume/master_essay_prompt_planner.dart';
 import 'package:flutter/material.dart';
 
 /// 마스터 자소서 탭·문항 입력 컨트롤러.

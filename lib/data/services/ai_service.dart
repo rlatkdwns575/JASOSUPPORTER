@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:chatgptmini/data/services/api_client.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
 
 /// AI로 전달할 바이너리 첨부(이미지·PDF).
 class AiBinaryPart {

@@ -1,7 +1,7 @@
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/data/services/ai_service.dart';
-import 'package:chatgptmini/data/services/attachment_service.dart';
-import 'package:chatgptmini/domain/models/chat_models.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/data/services/ai_service.dart';
+import 'package:jasosupporter/data/services/attachment_service.dart';
+import 'package:jasosupporter/domain/models/chat_models.dart';
 
 /// 한 번의 사용자 요청에 필요한 구조화 데이터.
 ///

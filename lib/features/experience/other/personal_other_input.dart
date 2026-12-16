@@ -1,15 +1,15 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/experience/experience_form_layout.dart';
-import 'package:chatgptmini/features/experience/experience_form_section.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
-import 'package:chatgptmini/features/experience/experience_util_fields.dart';
-import 'package:chatgptmini/features/experience/other/other_experience_factory.dart';
-import 'package:chatgptmini/features/experience/other/other_input_shell.dart';
-import 'package:chatgptmini/features/experience/other/other_star_fields.dart';
-import 'package:chatgptmini/features/experience/period_range_fields.dart';
-import 'package:chatgptmini/features/experience/star_field_hints.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/experience/experience_form_layout.dart';
+import 'package:jasosupporter/features/experience/experience_form_section.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/features/experience/experience_util_fields.dart';
+import 'package:jasosupporter/features/experience/other/other_experience_factory.dart';
+import 'package:jasosupporter/features/experience/other/other_input_shell.dart';
+import 'package:jasosupporter/features/experience/other/other_star_fields.dart';
+import 'package:jasosupporter/features/experience/period_range_fields.dart';
+import 'package:jasosupporter/features/experience/star_field_hints.dart';
 import 'package:flutter/material.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 
 /// 개인적 경험 전용 입력 화면.
 class PersonalOtherInputPanel extends StatefulWidget {

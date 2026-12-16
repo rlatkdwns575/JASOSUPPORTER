@@ -1,10 +1,10 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/core/utils/auth_form_validator.dart';
-import 'package:chatgptmini/data/providers/auth_provider.dart';
-import 'package:chatgptmini/features/auth/auth_page_scaffold.dart';
-import 'package:chatgptmini/features/auth/social_login_buttons.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/core/utils/auth_form_validator.dart';
+import 'package:jasosupporter/data/providers/auth_provider.dart';
+import 'package:jasosupporter/features/auth/auth_page_scaffold.dart';
+import 'package:jasosupporter/features/auth/social_login_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

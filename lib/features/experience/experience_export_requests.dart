@@ -1,8 +1,8 @@
-import 'package:chatgptmini/app/shell_action_result.dart';
-import 'package:chatgptmini/data/services/export_service.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/experience_export_builder.dart';
+import 'package:jasosupporter/app/shell_action_result.dart';
+import 'package:jasosupporter/data/services/export_service.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/experience_export_builder.dart';
 
 /// 경험·스펙 export 요청 생성. 실패 시 [error], 성공 시 [request].
 class ExperienceExportOutcome {

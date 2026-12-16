@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/core/config/local_ollama_preferences.dart';
-import 'package:chatgptmini/data/services/ai_service.dart';
-import 'package:chatgptmini/data/services/api_client.dart';
-import 'package:chatgptmini/data/services/local_ollama_runtime.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/core/config/local_ollama_preferences.dart';
+import 'package:jasosupporter/data/services/ai_service.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
+import 'package:jasosupporter/data/services/local_ollama_runtime.dart';
 import 'package:http/http.dart' as http;
 
 /// Ollama `/api/generate` NDJSON 한 줄에서 텍스트 조각을 꺼낸다.

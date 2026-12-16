@@ -1,4 +1,4 @@
-import 'package:chatgptmini/domain/models/gemini_model_option.dart';
+import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

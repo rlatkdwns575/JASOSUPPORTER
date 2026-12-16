@@ -1,5 +1,5 @@
-import 'package:chatgptmini/data/services/prompt_builder.dart';
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/data/services/prompt_builder.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
 
 /// 마스터 자소서 AI 요청 프롬프트 계획 결과.
 class MasterEssayPromptPlan {

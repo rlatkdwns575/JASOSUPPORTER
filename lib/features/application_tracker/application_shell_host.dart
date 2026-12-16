@@ -1,10 +1,10 @@
-import 'package:chatgptmini/app/career_shell_actions.dart';
-import 'package:chatgptmini/app/shell_action_result.dart';
-import 'package:chatgptmini/data/providers/career_providers.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/application_tracker/application_panel.dart';
-import 'package:chatgptmini/features/application_tracker/application_record_dialogs.dart';
+import 'package:jasosupporter/app/career_shell_actions.dart';
+import 'package:jasosupporter/app/shell_action_result.dart';
+import 'package:jasosupporter/data/providers/career_providers.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/application_tracker/application_panel.dart';
+import 'package:jasosupporter/features/application_tracker/application_record_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

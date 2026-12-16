@@ -1,5 +1,5 @@
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/core/widgets/chat_first_shell.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/core/widgets/chat_first_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

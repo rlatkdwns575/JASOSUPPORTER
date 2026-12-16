@@ -1,5 +1,5 @@
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
 
 /// 유형별 STAR 입력 힌트 (폼·카드 편집기 공통 톤).
 class StarFieldHints {

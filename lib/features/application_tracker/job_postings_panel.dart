@@ -1,6 +1,6 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
 import 'package:flutter/material.dart';
 
 /// 저장된 지원 기록을 공고 카드로 보여 준다.

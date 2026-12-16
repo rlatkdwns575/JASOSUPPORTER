@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/data/services/api_client.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

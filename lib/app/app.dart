@@ -1,6 +1,6 @@
-import 'package:chatgptmini/app/router.dart';
-import 'package:chatgptmini/app/session_bootstrap.dart';
-import 'package:chatgptmini/core/theme/app_theme.dart';
+import 'package:jasosupporter/app/router.dart';
+import 'package:jasosupporter/app/session_bootstrap.dart';
+import 'package:jasosupporter/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

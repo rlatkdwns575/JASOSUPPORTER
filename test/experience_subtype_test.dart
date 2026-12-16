@@ -1,7 +1,7 @@
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/features/experience/experience_hub_panel.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
-import 'package:chatgptmini/features/experience/spec_kind.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/features/experience/experience_hub_panel.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/features/experience/spec_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

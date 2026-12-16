@@ -1,4 +1,4 @@
-import 'package:chatgptmini/app/app_routes.dart';
+import 'package:jasosupporter/app/app_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

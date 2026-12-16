@@ -1,4 +1,4 @@
-import 'package:chatgptmini/data/services/prompt_builder.dart';
+import 'package:jasosupporter/data/services/prompt_builder.dart';
 
 /// 경험·스펙 폼 AI 요청 프롬프트 계획.
 class ExperiencePromptPlan {

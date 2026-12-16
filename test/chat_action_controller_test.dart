@@ -1,10 +1,10 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/data/providers/interview_questions_provider.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/domain/models/date_range.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/chat/chat_action_controller.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/data/providers/interview_questions_provider.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/domain/models/date_range.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/chat/chat_action_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Experience _exp({required String id, required String title}) {

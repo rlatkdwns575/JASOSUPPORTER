@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:chatgptmini/app/app.dart';
+import 'package:jasosupporter/app/app.dart';
 
 void main() {
   testWidgets('JasoSupporter home dashboard renders at initial route', (WidgetTester tester) async {

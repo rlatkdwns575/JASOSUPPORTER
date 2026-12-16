@@ -1,10 +1,10 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/data/providers/auth_provider.dart';
-import 'package:chatgptmini/data/providers/backend_health_provider.dart';
-import 'package:chatgptmini/domain/models/backend_health.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/string_extensions.dart';
+import 'package:jasosupporter/data/providers/auth_provider.dart';
+import 'package:jasosupporter/data/providers/backend_health_provider.dart';
+import 'package:jasosupporter/domain/models/backend_health.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

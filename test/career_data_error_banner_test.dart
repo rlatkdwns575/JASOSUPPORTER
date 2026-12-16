@@ -1,5 +1,5 @@
-import 'package:chatgptmini/data/services/api_client.dart';
-import 'package:chatgptmini/features/home/career_data_error_banner.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
+import 'package:jasosupporter/features/home/career_data_error_banner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,7 +1,7 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/data/services/attachment_service.dart';
-import 'package:chatgptmini/domain/models/coach_question_kind.dart';
-import 'package:chatgptmini/domain/models/gemini_model_option.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/data/services/attachment_service.dart';
+import 'package:jasosupporter/domain/models/coach_question_kind.dart';
+import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 import 'package:flutter/material.dart';
 
 /// Cursor 스타일 채팅 입력 카드.

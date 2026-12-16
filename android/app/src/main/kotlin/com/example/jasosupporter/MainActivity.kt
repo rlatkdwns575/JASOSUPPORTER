@@ -1,4 +1,4 @@
-package com.example.chatgptmini
+package com.example.jasosupporter
 
 import io.flutter.embedding.android.FlutterActivity
 

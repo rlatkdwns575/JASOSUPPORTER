@@ -1,13 +1,13 @@
-﻿import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/data/providers/gemini_models_provider.dart';
-import 'package:chatgptmini/data/services/ai_service.dart';
-import 'package:chatgptmini/data/services/local_ollama_ai_service.dart';
-import 'package:chatgptmini/data/services/prompt_builder.dart';
-import 'package:chatgptmini/features/chat/chat_action_controller.dart';
-import 'package:chatgptmini/features/chat/chat_flow_controller.dart';
-import 'package:chatgptmini/features/experience/experience_prompt_planner.dart';
-import 'package:chatgptmini/features/interview/interview_prompt_planner.dart';
-import 'package:chatgptmini/features/master_resume/master_essay_prompt_planner.dart';
+﻿import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/data/providers/gemini_models_provider.dart';
+import 'package:jasosupporter/data/services/ai_service.dart';
+import 'package:jasosupporter/data/services/local_ollama_ai_service.dart';
+import 'package:jasosupporter/data/services/prompt_builder.dart';
+import 'package:jasosupporter/features/chat/chat_action_controller.dart';
+import 'package:jasosupporter/features/chat/chat_flow_controller.dart';
+import 'package:jasosupporter/features/experience/experience_prompt_planner.dart';
+import 'package:jasosupporter/features/interview/interview_prompt_planner.dart';
+import 'package:jasosupporter/features/master_resume/master_essay_prompt_planner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 서버 통신용 AI 서비스. 화면에서는 직접 생성하지 않는다.

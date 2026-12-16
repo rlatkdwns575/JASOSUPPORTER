@@ -1,5 +1,5 @@
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
 
 /// 코치 입력창에서 고르는 질문/작업 종류.
 class CoachQuestionKind {

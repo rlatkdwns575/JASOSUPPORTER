@@ -1,7 +1,7 @@
-import 'package:chatgptmini/core/widgets/app_components.dart';
-import 'package:chatgptmini/data/providers/backend_health_provider.dart';
-import 'package:chatgptmini/domain/models/backend_health.dart';
-import 'package:chatgptmini/features/home/home_dashboard.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
+import 'package:jasosupporter/data/providers/backend_health_provider.dart';
+import 'package:jasosupporter/domain/models/backend_health.dart';
+import 'package:jasosupporter/features/home/home_dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

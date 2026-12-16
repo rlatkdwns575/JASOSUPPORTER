@@ -1,11 +1,11 @@
-import 'package:chatgptmini/data/providers/attachment_session_provider.dart';
-import 'package:chatgptmini/data/providers/chat_providers.dart';
-import 'package:chatgptmini/data/providers/chat_session_provider.dart';
-import 'package:chatgptmini/data/providers/coach_prefs_provider.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/data/services/attachment_service.dart';
-import 'package:chatgptmini/domain/models/coach_question_kind.dart';
-import 'package:chatgptmini/features/chat/chat_flow_controller.dart';
+import 'package:jasosupporter/data/providers/attachment_session_provider.dart';
+import 'package:jasosupporter/data/providers/chat_providers.dart';
+import 'package:jasosupporter/data/providers/chat_session_provider.dart';
+import 'package:jasosupporter/data/providers/coach_prefs_provider.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/data/services/attachment_service.dart';
+import 'package:jasosupporter/domain/models/coach_question_kind.dart';
+import 'package:jasosupporter/features/chat/chat_flow_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 사용자/프로그래밍 전송을 세션에 등록하고 [ChatTurn]을 반환한다.

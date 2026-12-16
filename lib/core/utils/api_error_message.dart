@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/data/services/api_client.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
 
 /// API 오류를 사용자에게 보여줄 한국어 메시지로 변환한다.
 String apiErrorMessage(Object error) {

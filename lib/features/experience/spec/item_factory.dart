@@ -1,6 +1,6 @@
-import 'package:chatgptmini/core/widgets/year_month_picker.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/spec_kind.dart';
+import 'package:jasosupporter/core/widgets/year_month_picker.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/spec_kind.dart';
 
 /// 스펙 입력 값을 SpecItem으로 조립한다.
 abstract final class SpecItemFactory {

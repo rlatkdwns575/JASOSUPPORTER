@@ -1,5 +1,5 @@
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/features/experience/other/other_experience_factory.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/features/experience/other/other_experience_factory.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

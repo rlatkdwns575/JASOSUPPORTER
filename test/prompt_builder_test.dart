@@ -1,5 +1,5 @@
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
-import 'package:chatgptmini/data/services/prompt_builder.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/data/services/prompt_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

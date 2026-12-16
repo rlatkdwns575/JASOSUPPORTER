@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/config/app_config.dart';
+import 'package:jasosupporter/core/config/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

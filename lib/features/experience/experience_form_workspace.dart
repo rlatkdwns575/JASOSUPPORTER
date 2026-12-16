@@ -1,9 +1,9 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/experience_hub_panel.dart';
-import 'package:chatgptmini/features/experience/experience_library_panel.dart';
-import 'package:chatgptmini/features/experience/experience_spec_form.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/experience_hub_panel.dart';
+import 'package:jasosupporter/features/experience/experience_library_panel.dart';
+import 'package:jasosupporter/features/experience/experience_spec_form.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
 import 'package:flutter/material.dart';
 
 /// 경험·스펙 입력 폼 + (유형 선택 시에만) 하단 라이브러리 패널.

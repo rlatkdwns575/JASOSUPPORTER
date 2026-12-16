@@ -1,5 +1,5 @@
-import 'package:chatgptmini/data/providers/attachment_session_provider.dart';
-import 'package:chatgptmini/data/services/attachment_service.dart';
+import 'package:jasosupporter/data/providers/attachment_session_provider.dart';
+import 'package:jasosupporter/data/services/attachment_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

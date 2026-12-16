@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// 연/월만 선택하는 다이얼로그. 일(day)은 선택하지 않고 1일로 고정한다.

@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
 
 class PromptBuilder {
   const PromptBuilder();

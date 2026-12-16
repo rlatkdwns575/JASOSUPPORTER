@@ -1,4 +1,4 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// 경험·스펙 입력 화면 공통 크롬 (헤더 · 뒤로가기 · 본문 · 저장).

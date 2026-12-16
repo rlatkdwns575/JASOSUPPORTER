@@ -1,13 +1,13 @@
-import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/data/providers/coach_prefs_provider.dart';
-import 'package:chatgptmini/data/providers/gemini_models_provider.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/core/widgets/chat_first_shell.dart';
-import 'package:chatgptmini/data/services/attachment_service.dart';
-import 'package:chatgptmini/domain/models/chat_models.dart';
-import 'package:chatgptmini/domain/models/coach_question_kind.dart';
-import 'package:chatgptmini/domain/models/coach_style.dart';
-import 'package:chatgptmini/domain/models/gemini_model_option.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/data/providers/coach_prefs_provider.dart';
+import 'package:jasosupporter/data/providers/gemini_models_provider.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/core/widgets/chat_first_shell.dart';
+import 'package:jasosupporter/data/services/attachment_service.dart';
+import 'package:jasosupporter/domain/models/chat_models.dart';
+import 'package:jasosupporter/domain/models/coach_question_kind.dart';
+import 'package:jasosupporter/domain/models/coach_style.dart';
+import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

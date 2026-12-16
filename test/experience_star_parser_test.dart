@@ -1,10 +1,10 @@
-import 'package:chatgptmini/domain/enums/experience_type.dart';
-import 'package:chatgptmini/domain/models/date_range.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/features/experience/experience_star_parser.dart';
-import 'package:chatgptmini/features/experience/experience_star_validator.dart';
-import 'package:chatgptmini/features/experience/experience_subtype.dart';
-import 'package:chatgptmini/features/experience/star_field_hints.dart';
+import 'package:jasosupporter/domain/enums/experience_type.dart';
+import 'package:jasosupporter/domain/models/date_range.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/features/experience/experience_star_parser.dart';
+import 'package:jasosupporter/features/experience/experience_star_validator.dart';
+import 'package:jasosupporter/features/experience/experience_subtype.dart';
+import 'package:jasosupporter/features/experience/star_field_hints.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

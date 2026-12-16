@@ -1,13 +1,13 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/app/shell_action_result.dart';
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
-import 'package:chatgptmini/core/utils/api_error_message.dart';
-import 'package:chatgptmini/data/providers/career_draft_provider.dart';
-import 'package:chatgptmini/data/providers/career_providers.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/experience_copy_factory.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/app/shell_action_result.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/core/utils/api_error_message.dart';
+import 'package:jasosupporter/data/providers/career_draft_provider.dart';
+import 'package:jasosupporter/data/providers/career_providers.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/experience_copy_factory.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 셸에서 쓰는 경험·지원·초안 저장 액션.

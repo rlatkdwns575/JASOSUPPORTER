@@ -1,6 +1,6 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
 
 abstract class ExperienceRepository {
   Future<List<Experience>> listExperiences();

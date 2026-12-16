@@ -1,4 +1,4 @@
-import 'package:chatgptmini/domain/models/gemini_model_option.dart';
+import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 
 /// 같은 기본 모델 위의 작성 관점. id는 이후 Gold·QLoRA 어댑터 이름이다.
 class CoachStyle {

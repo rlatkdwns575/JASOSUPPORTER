@@ -1,9 +1,9 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/data/providers/master_essay_selection_provider.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/data/services/export_service.dart';
-import 'package:chatgptmini/core/constants/jaso_constants.dart';
-import 'package:chatgptmini/features/master_resume/master_resume_tip_sheet.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/data/providers/master_essay_selection_provider.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/data/services/export_service.dart';
+import 'package:jasosupporter/core/constants/jaso_constants.dart';
+import 'package:jasosupporter/features/master_resume/master_resume_tip_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

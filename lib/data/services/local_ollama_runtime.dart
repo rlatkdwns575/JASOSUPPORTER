@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:chatgptmini/core/config/local_ollama.dart';
-import 'package:chatgptmini/core/config/ollama_layout.dart';
+import 'package:jasosupporter/core/config/local_ollama.dart';
+import 'package:jasosupporter/core/config/ollama_layout.dart';
 import 'package:http/http.dart' as http;
 
 /// `/api/pull` NDJSON 한 줄.

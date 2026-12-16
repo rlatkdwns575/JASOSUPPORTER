@@ -1,6 +1,6 @@
-import 'package:chatgptmini/data/providers/gemini_models_provider.dart';
-import 'package:chatgptmini/data/services/api_client.dart';
-import 'package:chatgptmini/domain/models/backend_health.dart';
+import 'package:jasosupporter/data/providers/gemini_models_provider.dart';
+import 'package:jasosupporter/data/services/api_client.dart';
+import 'package:jasosupporter/domain/models/backend_health.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 백엔드 `/health` 상태. 설정 화면·연결 진단용.

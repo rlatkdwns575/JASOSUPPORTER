@@ -1,6 +1,6 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/widgets/app_brand_mark.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/widgets/app_brand_mark.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 /// 로그인·회원가입 공통 페이지 틀.

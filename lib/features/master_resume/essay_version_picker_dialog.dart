@@ -1,6 +1,6 @@
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/utils/string_extensions.dart';
-import 'package:chatgptmini/domain/models/career_artifacts.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/utils/string_extensions.dart';
+import 'package:jasosupporter/domain/models/career_artifacts.dart';
 import 'package:flutter/material.dart';
 
 /// 버전 선택 결과. 불러오기 또는 삭제.

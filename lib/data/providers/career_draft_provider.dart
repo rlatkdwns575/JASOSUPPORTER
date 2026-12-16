@@ -1,6 +1,6 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// E10 확인 대기 중인 경험·스펙과 직전 저장 개수.

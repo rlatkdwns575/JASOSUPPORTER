@@ -1,7 +1,7 @@
-import 'package:chatgptmini/app/app_routes.dart';
-import 'package:chatgptmini/core/config/app_config.dart';
-import 'package:chatgptmini/domain/models/backend_health.dart';
-import 'package:chatgptmini/features/home/backend_health_banner.dart';
+import 'package:jasosupporter/app/app_routes.dart';
+import 'package:jasosupporter/core/config/app_config.dart';
+import 'package:jasosupporter/domain/models/backend_health.dart';
+import 'package:jasosupporter/features/home/backend_health_banner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// E2E 스모크 중 Flutter 쪽에서 자동화 가능한 UX 계약.

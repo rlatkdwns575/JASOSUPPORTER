@@ -1,8 +1,8 @@
-import 'package:chatgptmini/domain/models/experience.dart';
-import 'package:chatgptmini/domain/models/spec_item.dart';
-import 'package:chatgptmini/features/experience/experience_flow_panels.dart';
-import 'package:chatgptmini/features/experience/experience_hub_panel.dart';
-import 'package:chatgptmini/features/experience/spec_add_screen.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/spec_item.dart';
+import 'package:jasosupporter/features/experience/experience_flow_panels.dart';
+import 'package:jasosupporter/features/experience/experience_hub_panel.dart';
+import 'package:jasosupporter/features/experience/spec_add_screen.dart';
 import 'package:flutter/material.dart';
 
 /// 경험 섹션 서브라우트 본문. 헤더와 폼 본체는 셸에서 주입한다.

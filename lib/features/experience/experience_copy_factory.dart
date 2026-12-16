@@ -1,4 +1,4 @@
-import 'package:chatgptmini/domain/models/experience.dart';
+import 'package:jasosupporter/domain/models/experience.dart';
 
 /// Experience 복제본 생성.
 class ExperienceCopyFactory {

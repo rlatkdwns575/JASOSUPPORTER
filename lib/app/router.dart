@@ -1,7 +1,7 @@
-import 'package:chatgptmini/app/app_shell.dart';
-import 'package:chatgptmini/core/config/auth_session.dart';
-import 'package:chatgptmini/features/auth/login_screen.dart';
-import 'package:chatgptmini/features/auth/register_screen.dart';
+import 'package:jasosupporter/app/app_shell.dart';
+import 'package:jasosupporter/core/config/auth_session.dart';
+import 'package:jasosupporter/features/auth/login_screen.dart';
+import 'package:jasosupporter/features/auth/register_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

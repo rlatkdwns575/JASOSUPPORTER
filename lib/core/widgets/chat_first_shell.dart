@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
-import 'package:chatgptmini/core/theme/app_colors.dart';
-import 'package:chatgptmini/core/widgets/app_components.dart';
-import 'package:chatgptmini/core/widgets/chat_widgets.dart';
-import 'package:chatgptmini/core/widgets/composer_widgets.dart';
-import 'package:chatgptmini/data/providers/interview_questions_provider.dart';
-import 'package:chatgptmini/data/services/assistant_prompts.dart';
-import 'package:chatgptmini/data/services/attachment_service.dart';
-import 'package:chatgptmini/domain/models/chat_models.dart';
-import 'package:chatgptmini/domain/models/coach_question_kind.dart';
-import 'package:chatgptmini/domain/models/gemini_model_option.dart';
+import 'package:jasosupporter/core/theme/app_colors.dart';
+import 'package:jasosupporter/core/widgets/app_components.dart';
+import 'package:jasosupporter/core/widgets/chat_widgets.dart';
+import 'package:jasosupporter/core/widgets/composer_widgets.dart';
+import 'package:jasosupporter/data/providers/interview_questions_provider.dart';
+import 'package:jasosupporter/data/services/assistant_prompts.dart';
+import 'package:jasosupporter/data/services/attachment_service.dart';
+import 'package:jasosupporter/domain/models/chat_models.dart';
+import 'package:jasosupporter/domain/models/coach_question_kind.dart';
+import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 import 'package:flutter/material.dart';
 
 /// Chat-first 작업 화면의 우측 AI 코칭 패널 메타.
