@@ -2,8 +2,9 @@
 
 취업 준비생이 경험·스펙을 구조화하고 마스터 자소서·면접·지원 기록으로 재사용하는 Flutter + FastAPI 워크스페이스입니다.
 
-패키지 이름은 `jasosupporter`, 표시 이름은 **JasoSupporter**입니다.  
-AI 생성은 **로컬 Ollama 파인튜닝 모델 `jaso-coach`** 를 사용합니다 (Google Gemini 불필요).
+패키지 이름은 `jasosupporter`이고, 창에 보이는 이름은 **JasoSupporter**입니다.
+
+Windows 앱은 이 PC의 Ollama `qwen3.8:27b`로 코칭 문장을 만듭니다. FastAPI는 프롬프트를 만들고 경험·자소서·면접·지원 기록을 저장합니다. 서버가 직접 생성할 때는 Ollama `jaso-coach`를 사용합니다.
 
 학습·Gold 데이터는 형제 레포 [jasosupporter-ml](../jasosupporter-ml)에서 수행합니다.
 
@@ -13,30 +14,32 @@ AI 생성은 **로컬 Ollama 파인튜닝 모델 `jaso-coach`** 를 사용합니
 |------|------|
 | Experience | 사실 창고 (STAR-like). 자소서 문장 아님 |
 | Master Essay | Q1–Q6 두괄식 5단. 선택 경험 사실만 인용 |
-| 추론 | FastAPI → Ollama `jaso-coach` (SSE) |
+| 추론 | Windows는 이 PC의 `qwen3.8:27b`. 서버 생성은 `jaso-coach` |
 | 학습 | `jasosupporter-ml` QLoRA → `ollama create jaso-coach` |
 
 ## 아키텍처
 
 ```text
 Flutter (Riverpod)
-  → ApiClient (JWT Bearer 또는 soft X-User-Id + SSE)
-  → FastAPI
-       ├─ Auth (JWT register/login)
-       ├─ SQLite / PostgreSQL (career_documents + auth_users + chat rooms)
-       └─ Ollama (jaso-coach: 로컬 파인튜닝 자소서 코치)
+  → ApiClient (JWT Bearer 또는 soft X-User-Id)
+  → FastAPI (프롬프트, CRUD, 채팅방)
+Windows 코칭
+  → 이 PC의 Ollama `qwen3.8:27b` (127.0.0.1:11434)
+서버가 직접 생성할 때
+  → Ollama `jaso-coach`
 ```
 
 | 구분 | 담당 |
 |------|------|
-| Ollama 모델 | 로컬 `jaso-coach` (ML 레포에서 학습·create) |
-| 시스템 프롬프트·경험 컨텍스트 | 서버 (선택 경험 카드) |
+| Windows 코칭 모델 | 이 PC의 Ollama `qwen3.8:27b` |
+| 서버 생성 모델 | `jaso-coach` (ML 레포에서 학습·create) |
+| 시스템 프롬프트·경험 컨텍스트 | 서버가 선택한 경험 카드로 조합 |
 | 커리어 데이터·채팅방 | 서버 DB |
-| JWT 세션 | Flutter `AuthSession` (SharedPreferences) |
+| JWT 세션 | OS 보안 저장소. 플러그인을 쓸 수 없으면 SharedPreferences |
 
 ## 실행
 
-### 0) Ollama + jaso-coach
+### 0) 서버용 Ollama (`jaso-coach`)
 
 ```bash
 # Ollama 설치 후
@@ -83,10 +86,12 @@ Windows 앱은 이 PC의 Ollama로 코칭합니다. 기본 모델은 `qwen3.8:27
 
 ```bash
 flutter pub get
-flutter run --dart-define=API_BASE_URL=http://localhost:8000
+flutter run -d windows
 ```
 
-설정 화면에서 회원가입/로그인하면 JWT로 전환됩니다.
+로컬 API 주소는 `http://localhost:8000`입니다. Railway에 붙일 때는 `--dart-define=API_BASE_URL=https://jasosupporter-api-production.up.railway.app` 를 넣습니다.
+
+설정 화면에서 회원가입/로그인하면 JWT로 전환됩니다. 토큰은 OS 보안 저장소에 둡니다.
 
 ### 검증
 
