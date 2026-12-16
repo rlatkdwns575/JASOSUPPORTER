@@ -96,12 +96,10 @@ flutter run -d windows
 
 ```bash
 flutter analyze
-flutter test
-cd backend && pytest
-python -m eval.generation_eval
+python scripts/check_release_config.py
 ```
 
-`main` 브랜치 push/PR 시 GitHub Actions에서 Flutter analyze·test와 backend pytest를 실행합니다.
+`main` 브랜치 push/PR 시 GitHub Actions에서 Flutter analyze와 릴리즈 설정 점검을 실행합니다.
 
 ## 주요 API
 

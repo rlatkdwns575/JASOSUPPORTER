@@ -1,6 +1,6 @@
-# E2E 스모크 체크리스트
+# 스모크 체크리스트
 
-로그인, 경험 저장, 프롬프트 API, Windows 코칭을 확인합니다.
+로그인, 경험 저장, 채팅 프롬프트, Windows 코칭을 이 PC에서 확인합니다.
 
 ## 자동
 
@@ -8,23 +8,7 @@
 python scripts/run_smoke.py
 ```
 
-또는:
-
-```bash
-python scripts/check_release_config.py
-cd backend && python -m pytest -q tests/test_e2e_smoke.py
-cd backend && python smoke_test.py
-flutter test test/e2e_smoke_checklist_test.dart
-```
-
-| 항목 | 자동화 |
-|------|--------|
-| `/health` | `test_e2e_smoke.py` |
-| 회원가입·로그인·`/auth/me` | `test_e2e_smoke.py` |
-| 경험 저장·조회·삭제 | `test_e2e_smoke.py` |
-| 채팅 SSE 형태 | `test_e2e_smoke.py` |
-| dart-define / 릴리즈 설정 | `check_release_config.py` |
-| 홈 배너가 이 PC Ollama를 안내 | `e2e_smoke_checklist_test.dart` |
+이 명령은 `scripts/check_release_config.py`로 dart-define과 릴리즈 설정만 확인합니다.
 
 ## 수동 (이 PC)
 

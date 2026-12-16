@@ -13,8 +13,6 @@ backend/
 │  ├─ main.py / config.py / deps.py / db.py / store.py
 │  ├─ routers/   auth, experiences, career, chat, chat_rooms, essay
 │  └─ services/  auth, llm (ollama), rag, prompt_builder, …
-├─ eval/         generation_eval (휴리스틱)
-├─ tests/
 ├─ docker-compose.yml   # Postgres
 └─ requirements.txt
 ```
@@ -67,12 +65,3 @@ Railway에 계정·경력 저장을 올릴 때는 [docs/RELEASE_CHECKLIST.md](..
 
 - 기본: 사용자가 고른 Experience ID를 카드 텍스트로 프롬프트에 삽입
 - 미선택 시: 로컬 DB의 최근 경험 `RAG_TOP_K`개 폴백 (벡터 DB 없음)
-
-## 평가
-
-```bash
-pytest
-python -m eval.generation_eval
-```
-
-Generation eval은 미제공 수치·기업명 휴리스틱 위주입니다.

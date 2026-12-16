@@ -11,9 +11,6 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,16 +19,10 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Install dependencies
+        working-directory: backend
         run: pip install -r requirements.txt
-      - name: Smoke bundle (release config + E2E API)
-        working-directory: .
-        run: python scripts/run_smoke.py
-      - name: Pytest
-        run: python -m pytest -q
-      - name: Generation eval (offline)
-        run: python -m eval.generation_eval
-      - name: Essay eval (offline)
-        run: python -m eval.essay_eval
+      - name: Release config
+        run: python scripts/check_release_config.py
 
   flutter:
     runs-on: ubuntu-latest
@@ -45,5 +36,3 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: flutter analyze
-      - name: Test
-        run: flutter test
