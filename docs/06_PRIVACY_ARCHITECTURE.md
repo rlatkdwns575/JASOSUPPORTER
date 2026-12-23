@@ -1,16 +1,17 @@
 # 프라이버시·AI 아키텍처
 
-경력 원본은 앱이 붙는 API의 DB가 기준입니다. 코칭은 사용자가 입력하고 고른 Experience만 사용합니다.
+경력 원본은 앱이 붙는 API의 DB가 기준입니다. 코칭은 사용자가 입력하고 고른 Experience와 지원 기록만 사용합니다.
 
 ## 생성
 
 ```text
 Flutter (Windows)
-  → POST /chat/prompt     FastAPI가 선택 경험으로 프롬프트를 만든다
-  → 이 PC Ollama          jaso-balance / jaso-evidence / jaso-insight / jaso-scan
+  → POST /chat/prompt     FastAPI가 선택 경험과 지원 기록으로 프롬프트를 만든다
+  → 이 PC Ollama          qwen3.8:27b
+  → POST /chat/tool       모델이 멈추면 저장된 사실을 다시 읽는다
 ```
 
-`jaso-coach`는 네 태그의 묶음 이름입니다. 가중치 파일은 이 저장소와 실행 파일에 넣지 않습니다. 고른 태그가 없으면 다른 모델로 생성하지 않습니다.
+`jaso-coach`는 코치 이름입니다. ART 과제는 경험 정리, 자소서, 면접, 채용·지원입니다. `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan`은 같은 모델 위의 출력 형식입니다. 모델 파일은 이 저장소와 실행 파일에 넣지 않습니다. 기본 모델이 없으면 다른 모델로 생성하지 않습니다.
 
 Windows 코칭은 RunPod나 Railway의 Ollama를 사용하지 않습니다.
 
@@ -25,9 +26,9 @@ Windows 코칭은 RunPod나 Railway의 Ollama를 사용하지 않습니다.
 
 로그인 JWT는 OS 보안 저장소에 둡니다. 그 플러그인을 쓸 수 없으면 SharedPreferences로 남깁니다. API 키는 서버 `.env`만 사용합니다.
 
-## 학습
+## 모델
 
-`jasosupporter-ml`에서 QLoRA 4개를 학습한 뒤, 이 PC Ollama에 위 네 태그로 등록합니다.
+이 PC Ollama에 `qwen3.8:27b`를 둡니다. 작업 과제는 화면이 고르고, 네 출력 형식은 프롬프트로 나눕니다.
 
 ## 헬스
 

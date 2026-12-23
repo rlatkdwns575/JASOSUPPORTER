@@ -40,7 +40,10 @@ AssistantMode assistantModeForLocation(String location) {
   if (location.startsWith('/interview')) {
     return AssistantMode.interview;
   }
-  // 지원 관리·경험 정리는 경험 근거 코칭 모드.
+  if (location.startsWith('/jobs') || location.startsWith('/applications')) {
+    return AssistantMode.jobApplication;
+  }
+  // 경험 정리·홈은 경험 근거 코칭 모드.
   return AssistantMode.experienceSpec;
 }
 

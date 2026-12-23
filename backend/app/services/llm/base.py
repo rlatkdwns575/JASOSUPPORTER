@@ -27,3 +27,11 @@ class LlmProvider(Protocol):
         model_name: Optional[str] = None,
     ) -> str:
         ...
+
+    def stream_messages(
+        self,
+        messages: list[dict],
+        attachments: Optional[list[dict]] = None,
+        model_name: Optional[str] = None,
+    ) -> Iterator[str]:
+        ...

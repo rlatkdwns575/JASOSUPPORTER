@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// 설정에서 고르는 로컬 모델. 앱이 이 파일을 따로 받는다.
+/// 설정에서 받는 기본 생성 모델. 네 코칭 이름은 이 모델 위의 출력 형식이다.
 class LocalOllamaModelOption {
   const LocalOllamaModelOption({
     required this.id,
@@ -21,22 +21,28 @@ class LocalOllamaConfig {
 
   static const String baseUrl = 'http://127.0.0.1:11434';
 
-  /// 묶음 이름 jaso-coach의 기본 가중치.
-  static const String model = 'jaso-balance';
+  /// 고정 모델. jaso-balance 등은 이 모델의 출력 형식이다.
+  static const String model = 'qwen3.8:27b';
 
   static const String familyName = 'jaso-coach';
 
-  /// 공개 레지스트리에서 받지 않는다. 학습 뒤 이 PC에서 만든다.
-  static const bool registryPull = false;
+  /// 기본 모델은 공개 모델이다. 네 출력 형식 이름은 따로 받지 않는다.
+  static const bool registryPull = true;
 
-  static const String specModel = 'jaso-coach';
-  static const String specSize = '가중치 4개';
-  static const String specMemory = '이 PC의 Ollama';
-  static const String specGpu = 'Windows 전용';
+  static const String toolMarker = '[lookup_experience]';
+  static const String applicationToolMarker = '[lookup_application]';
+  static const List<String> toolMarkers = <String>[toolMarker, applicationToolMarker];
+
+  static const String specModel = 'Qwen 3.8 27B';
+  static const String specSize = '약 18GB';
+  static const String specMemory = '32GB 이상';
+  static const String specGpu = '외장 GPU, VRAM 16GB 이상';
   static const String specNote =
-      'jaso-coach는 jaso-balance, jaso-evidence, jaso-insight, jaso-scan을 묶은 이름입니다. '
-      '고른 가중치가 이 PC에 있을 때만 코칭합니다. '
-      '없으면 다른 모델로 대신 생성하지 않습니다. Android에서는 사용할 수 없습니다.';
+      'jaso-coach는 qwen3.8:27b 한 모델을 씁니다. '
+      'jaso-balance, jaso-evidence, jaso-insight, jaso-scan은 가중치가 아니라 출력 형식입니다. '
+      '경험과 지원 기록은 도구가 카드에서 읽습니다. 기본 모델이 없으면 다른 모델로 대신 생성하지 않습니다. '
+      '내장 그래픽은 발열과 끊김이 큽니다. 메모리 16GB와 Iris Xe는 권장보다 낮습니다. '
+      'Android에서는 사용할 수 없습니다.';
 
   /// Ollama에 붙이는 시스템 지시. 생성 모델이 바뀌어도 한국어를 유지한다.
   static const String koreanOnlySystem =
@@ -47,62 +53,38 @@ class LocalOllamaConfig {
 
   static const List<LocalOllamaModelOption> catalog = <LocalOllamaModelOption>[
     LocalOllamaModelOption(
-      id: 'jaso-balance',
-      label: 'jaso-balance',
-      sizeLabel: 'Qwen + QLoRA',
-      memoryLabel: familyName,
-    ),
-    LocalOllamaModelOption(
-      id: 'jaso-evidence',
-      label: 'jaso-evidence',
-      sizeLabel: 'Qwen + QLoRA',
-      memoryLabel: familyName,
-    ),
-    LocalOllamaModelOption(
-      id: 'jaso-insight',
-      label: 'jaso-insight',
-      sizeLabel: 'Qwen + QLoRA',
-      memoryLabel: familyName,
-    ),
-    LocalOllamaModelOption(
-      id: 'jaso-scan',
-      label: 'jaso-scan',
-      sizeLabel: 'Qwen + QLoRA',
-      memoryLabel: familyName,
+      id: model,
+      label: model,
+      sizeLabel: specSize,
+      memoryLabel: specMemory,
     ),
   ];
 
   static bool isCatalogModel(String id) {
     final String trimmed = id.trim();
-    return catalog.any((LocalOllamaModelOption option) => option.id == trimmed);
+    return trimmed == model || trimmed.startsWith('$model:');
   }
 
   /// 웹은 사용자 PC의 Ollama에 연결하지 않는다.
   static bool get useOnThisDevice => !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 }
 
-/// 저장된 선택이 없거나 목록에 없으면 현재 기본 모델을 쓴다.
+/// 저장된 선택이 기본 모델이 아니면 기본 모델을 쓴다. 예전 출력 형식 이름도 기본 모델로 본다.
 String preferredLocalModel(String saved) {
   final String id = saved.trim();
   if (LocalOllamaConfig.isCatalogModel(id)) {
-    return id;
+    return LocalOllamaConfig.model;
   }
   return LocalOllamaConfig.model;
 }
 
-/// 코칭에 쓸 가중치. 목록에 있는 id만 쓰고, 없으면 jaso-balance다.
+/// 코칭 생성 모델. 출력 형식 이름과 서버 제안은 모델 태그로 쓰지 않는다.
 String resolveLocalGenerationModel({
   required String requested,
   required String saved,
   required String serverSuggested,
   String coachStyle = '',
 }) {
-  for (final String candidate in <String>[coachStyle, requested, saved, serverSuggested]) {
-    final String id = candidate.trim();
-    if (LocalOllamaConfig.isCatalogModel(id)) {
-      return id;
-    }
-  }
   return LocalOllamaConfig.model;
 }
 

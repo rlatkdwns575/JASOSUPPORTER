@@ -2,9 +2,9 @@
 
 ## Where Generation Runs
 
-Windows coaching calls one local Ollama tag: `jaso-balance`, `jaso-evidence`, `jaso-insight`, or `jaso-scan`. `jaso-coach` is only the family name.
+Windows coaching calls one frozen local model, `qwen3.8:27b`. `jaso-coach` is the coach name. The work screen chooses the ART program. `jaso-balance`, `jaso-evidence`, `jaso-insight`, and `jaso-scan` are output formats on that model.
 
-FastAPI builds the prompt from experiences the user selected. The app does not generate on Railway or RunPod. If the chosen tag is not on this PC, generation stops. Another tag or a base Qwen model is not a fallback.
+FastAPI builds the prompt from experiences the user selected and from saved application records on the jobs and applications screens. If generation pauses on `[lookup_experience]` or `[lookup_application]`, the app reads those stored facts through `POST /chat/tool` and continues. Evidence answers drop numbers that are not in those facts. The app does not generate on Railway or RunPod. If the base model is not on this PC, generation stops. Another installed model is not a fallback.
 
 ## Facts Only
 

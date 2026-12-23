@@ -47,7 +47,7 @@ Interview Q&A linked with `experienceIds`.
 
 One company application. Product names `usedExperienceIds` and `usedEssayIds` are getters over `linkedExperienceIds` and `submittedEssayVersionIds`.
 
-Also stored: `id`, `companyName`, `position`, `status`, `deadline`, `notes`, `createdAt`, `updatedAt`.
+Also stored: `id`, `companyName`, `position`, `status`, `jobPostingUrl`, `deadline`, `notes`, `linkedInterviewAnswerIds`, `createdAt`, `updatedAt`.
 
 ## ChatMessage / ChatRoom
 

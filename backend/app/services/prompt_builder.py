@@ -6,6 +6,8 @@ AI 금지사항(docs/05_AI_POLICY.md): 사용자가 입력하지 않은 경험/�
 
 from ..models import ChatMessageIn
 from ..security import fence_untrusted
+from .prompt_sanitizer import redact_pii
+from .coach_contract import build_system
 
 AI_POLICY = (
     "사용자가 입력하지 않은 경험, 수치, 성과, 경력, 수상, 기술 스택은 만들지 마세요.\n"
@@ -21,25 +23,41 @@ LANGUAGE_RULE = (
 
 BALANCE_STYLE = "jaso-balance"
 
-# jaso-coach 가중치 4개. id는 Ollama 모델 태그다.
+def tool_rule_for(mode: str) -> str:
+    if mode == "jobApplication":
+        return (
+            "[도구]\n"
+            "지원 기록이나 공고 사실이 필요하면 답변을 멈추고 한 줄로 [lookup_application] 만 쓴다.\n"
+            "연결할 경험 사실이 필요하면 한 줄로 [lookup_experience] 만 쓴다.\n"
+            "도구 결과가 오면 그 사실만 사용한다. 없는 회사·마감·자격요건은 질문한다.\n"
+            "프롬프트에 이미 지원 기록이나 경험 카드가 있으면 그 사실을 먼저 쓴다."
+        )
+    return (
+        "[도구]\n"
+        "경험 사실이 필요하면 답변을 멈추고 한 줄로 [lookup_experience] 만 쓴다.\n"
+        "도구 결과가 오면 그 사실만 사용한다. 없는 수치는 \"(미입력)\"으로 두고, 없는 사실은 질문한다.\n"
+        "프롬프트에 이미 경험 카드가 있으면 그 사실을 먼저 쓴다."
+    )
+
+
+# jaso-coach 출력 형식 4개. id는 Ollama 모델 태그가 아니다.
 COACH_STYLE_BLOCKS = {
     BALANCE_STYLE: (
-        "[작성 관점: 균형]\n"
-        "제공된 사실은 고정하고, 그 사실 위에서 문항 적합성·강점·인사이트를 "
-        "면접에서 방어 가능하게 쓴다."
+        "[출력 형식: jaso-balance]\n"
+        "사실은 고정한다. 문항 적합성과 의미를 면접에서 방어 가능하게 쓴다."
     ),
     "jaso-evidence": (
-        "[작성 관점: 사실·수치]\n"
+        "[출력 형식: jaso-evidence]\n"
         "수치, 이전과 이후, 역할, 결과 순서로 쓴다. "
         '입력에 없는 숫자는 "(미입력)"으로 표시한다. 해석은 한 줄만 붙인다.'
     ),
     "jaso-insight": (
-        "[작성 관점: 경험·인사이트]\n"
+        "[출력 형식: jaso-insight]\n"
         "상황 판단, 배운 점, 직무와의 연결을 드러낸다. "
         "입력에 없는 사실과 수치는 만들지 않는다."
     ),
     "jaso-scan": (
-        "[작성 관점: 독해·개조]\n"
+        "[출력 형식: jaso-scan]\n"
         "두괄식으로 쓰고, 개조식과 목록으로 정리한다. 수식어를 줄인다."
     ),
 }
@@ -54,6 +72,22 @@ def resolve_coach_style(style_id: str | None) -> str:
 
 def coach_style_instruction(style_id: str | None) -> str:
     return COACH_STYLE_BLOCKS[resolve_coach_style(style_id)]
+
+
+def coach_style_key(style_id: str | None) -> str:
+    """출력 형식 id를 시스템 프롬프트의 style 값으로 바꾼다."""
+    return {
+        "jaso-balance": "balance",
+        "jaso-evidence": "evidence",
+        "jaso-insight": "insight",
+        "jaso-scan": "scan",
+    }.get(resolve_coach_style(style_id), "balance")
+
+
+def coach_mode_key(mode: str) -> str:
+    if mode in ("experienceSpec", "masterResume", "interview", "jobApplication"):
+        return mode
+    return "experienceSpec"
 
 MASTER_RESUME_SYSTEM = r"""
 [역할]
@@ -129,6 +163,20 @@ INTERVIEW_SYSTEM = r"""
 - 존댓말, 짧은 소제목.
 """
 
+JOB_APPLICATION_SYSTEM = r"""
+[역할]
+너는 취업 준비생의 '채용 공고·지원 관리' 코치다.
+저장된 지원 기록과 사용자가 붙인 공고 문장만 정리한다.
+없는 회사·마감·자격요건·경험은 만들지 않는다.
+
+[정리]
+회사, 직무, 상태, 공고 링크, 마감, 메모, 연결 경험·자소서·면접 id를 구분한다.
+비어 있으면 질문한다.
+
+[답변 스타일]
+- 존댓말, 짧은 소제목.
+"""
+
 # Q1~Q6 (index0 기준). lib/jaso_constants.dart 의 MasterQuestionCopy 요약.
 MASTER_QUESTIONS: list[dict] = [
     {"id": "Q1", "body": "지원분야/직무에 대한 지원 동기와, 해당 분야/직무를 위해 어떤 준비를 해왔는지 소개해 주세요.", "char_hint": "600~700자"},
@@ -145,6 +193,8 @@ def system_prompt_for(mode: str) -> str:
         return MASTER_RESUME_SYSTEM.strip()
     if mode == "interview":
         return INTERVIEW_SYSTEM.strip()
+    if mode == "jobApplication":
+        return JOB_APPLICATION_SYSTEM.strip()
     return EXPERIENCE_SPEC_SYSTEM.strip()
 
 
@@ -167,6 +217,8 @@ def build_chat_prompt(
     lines.append("[AI 사실성 정책]")
     lines.append(AI_POLICY)
     lines.append("")
+    lines.append(tool_rule_for(mode))
+    lines.append("")
     lines.append(coach_style_instruction(coach_style))
     lines.append("")
 
@@ -188,7 +240,7 @@ def build_chat_prompt(
         lines.append(fence_untrusted(target_job.strip()))
         lines.append("")
 
-    if mode in ("masterResume", "interview") and (experience_context or "").strip():
+    if (experience_context or "").strip():
         lines.append(experience_context.strip())
         lines.append("")
 
@@ -210,6 +262,54 @@ def build_chat_prompt(
     lines.append("- 불필요한 전체 요약은 하지 않는다.")
 
     return "\n".join(lines)
+
+
+def build_coach_messages(
+    *,
+    mode: str,
+    messages: list[ChatMessageIn],
+    attachment_text: str,
+    target_job: str,
+    experience_context: str,
+    coach_style: str = "",
+) -> list[dict[str, str]]:
+    """system/user/assistant 배열. 경험 카드는 첫 사용자 턴에 붙인다."""
+    system = build_system(coach_mode_key(mode), coach_style_key(coach_style))
+    context_parts: list[str] = []
+    attachment = redact_pii(fence_untrusted((attachment_text or "").strip()))
+    if attachment:
+        context_parts.append("[사용자 자료]\n" + attachment)
+    if mode == "masterResume" and (target_job or "").strip():
+        context_parts.append("[지원 희망 직무]\n" + redact_pii(fence_untrusted(target_job.strip())))
+    if (experience_context or "").strip():
+        context_parts.append(redact_pii(experience_context.strip()))
+
+    history: list[dict[str, str]] = []
+    for message in messages:
+        text = redact_pii(fence_untrusted((message.text or "").strip()))
+        if not text:
+            continue
+        role = "assistant" if message.role == "assistant" else "user"
+        history.append({"role": role, "content": text})
+
+    block = "\n\n".join(context_parts)
+    if block:
+        if history and history[0]["role"] == "user":
+            history[0]["content"] = block + "\n\n" + history[0]["content"]
+        else:
+            history.insert(0, {"role": "user", "content": block})
+    while history and history[-1]["role"] != "user":
+        history.pop()
+    if not history:
+        history.append({"role": "user", "content": "이어서 도와주세요."})
+
+    merged: list[dict[str, str]] = []
+    for item in history:
+        if merged and merged[-1]["role"] == item["role"]:
+            merged[-1]["content"] += "\n\n" + item["content"]
+        else:
+            merged.append({"role": item["role"], "content": item["content"]})
+    return [{"role": "system", "content": system}, *merged]
 
 
 def master_question_draft_request(

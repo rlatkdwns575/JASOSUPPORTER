@@ -51,6 +51,11 @@ class EmptyChatPlaceholder extends StatelessWidget {
           title: "면접 답변을 함께 다듬습니다",
           message: "Experience STAR만 근거로 예상 질문과 방어 가능한 답변을 준비합니다.",
         ),
+        AssistantMode.jobApplication => (
+          icon: Icons.work_outline,
+          title: "채용 공고와 지원 기록을 정리합니다",
+          message: "저장된 지원 기록과 붙인 공고 문장만 사용합니다. 없는 회사나 마감은 만들지 않습니다.",
+        ),
       };
     }
 

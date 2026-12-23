@@ -19,14 +19,18 @@ Experience
 → ApplicationRecord
 ```
 
-Coaching runs on this PC. FastAPI builds the prompt and stores the records. The Windows app calls one Ollama tag:
+Coaching runs on this PC. FastAPI builds the prompt and stores the records. The Windows app calls one frozen Ollama model, `qwen3.8:27b`.
+
+`jaso-coach` is the coach name. The work screen chooses the ART program: experience, essay, interview, or jobs and applications.
+
+These four names are output formats on that same model:
 
 - `jaso-balance`
 - `jaso-evidence`
 - `jaso-insight`
 - `jaso-scan`
 
-`jaso-coach` is the family name for those four tags. It is not an Ollama tag and not a file in this repo. A missing tag is not replaced with another model.
+If the model asks for `[lookup_experience]` or `[lookup_application]`, the app reads the stored facts and resumes generation. A missing base model is not replaced with another model.
 
 ## Current App
 
@@ -42,7 +46,7 @@ Coaching runs on this PC. FastAPI builds the prompt and stores the records. The 
 ## Out of Scope
 
 - Android, iOS, Linux, macOS, and web clients
-- Packaging the weights inside the app
+- Packaging the model inside the app
 - Portfolio outline or visual generation
 - Long-form project or README auto-writing
 - Invented companies, metrics, roles, or experiences

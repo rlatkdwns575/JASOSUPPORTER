@@ -1,9 +1,9 @@
 # JasoSupporter Backend (FastAPI)
 
-프롬프트 구성, 커리어 CRUD, JWT 인증을 담당합니다.  
-Windows 코칭 생성은 이 PC의 Ollama 가중치 4개입니다. Google API 키는 필요하지 않습니다.
+프롬프트 구성, 경험 조회 도구, 커리어 CRUD, JWT 인증을 담당합니다.  
+Windows 코칭 생성은 이 PC의 Ollama 고정 모델 `qwen3.8:27b`입니다. Google API 키는 필요하지 않습니다.
 
-학습·Modelfile은 [jasosupporter-ml](../../jasosupporter-ml)를 사용하세요.
+`jaso-coach`는 코치 이름입니다. ART 과제는 화면 모드이고, `jaso-balance` 등 네 이름은 출력 형식입니다.
 
 ## 구조
 
@@ -19,7 +19,7 @@ backend/
 
 ## 실행
 
-1. 이 PC Ollama에 `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan` 등록 (`jasosupporter-ml`)
+1. 이 PC Ollama에 `qwen3.8:27b` 준비
 2. 백엔드:
 
 ```bash
@@ -29,7 +29,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env
 # LLM_PROVIDER=ollama
-# OLLAMA_MODEL=jaso-coach
+# OLLAMA_MODEL=qwen3.8:27b
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -56,6 +56,8 @@ Railway에 계정·경력 저장을 올릴 때는 [docs/RELEASE_CHECKLIST.md](..
 |------|------|
 | `/health` | llmProvider / ollama / auth |
 | `/models`, `/chat` | Ollama 모델 목록, AI SSE |
+| `/chat/prompt` | Windows 앱이 이 PC Ollama로 생성할 프롬프트 |
+| `/chat/tool` | `lookup_experience`, `lookup_application`으로 저장된 사실을 읽음 |
 | `/chat-rooms` | 코치 대화 영속화 |
 | `/experiences` | CRUD (선택 경험은 채팅 시 카드 컨텍스트로 주입) |
 | career CRUD | spec, essays, applications, interview |
@@ -65,3 +67,4 @@ Railway에 계정·경력 저장을 올릴 때는 [docs/RELEASE_CHECKLIST.md](..
 
 - 기본: 사용자가 고른 Experience ID를 카드 텍스트로 프롬프트에 삽입
 - 미선택 시: 로컬 DB의 최근 경험 `RAG_TOP_K`개 폴백 (벡터 DB 없음)
+- 생성 중 모델이 `[lookup_experience]` 또는 `[lookup_application]`을 쓰면 앱이 `/chat/tool`로 같은 기록을 다시 읽음

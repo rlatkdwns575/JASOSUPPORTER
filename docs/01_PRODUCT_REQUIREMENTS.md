@@ -28,18 +28,19 @@ Windows desktop only. `flutter run -d windows`. Other Flutter platform folders a
 - `experienceSpec`: structure experiences and specs.
 - `masterResume`: Q1–Q6 master essay.
 - `interview`: interview questions and answers from selected experiences.
-- Application tracker.
+- `jobApplication`: organize saved application records and pasted posting text.
+- Application tracker and job postings.
 - Settings. No coach panel on Settings.
 
 ## Coaching
 
 The coach panel calls this PC's Ollama at `http://127.0.0.1:11434`.
 
-The selectable tags are `jaso-balance`, `jaso-evidence`, `jaso-insight`, and `jaso-scan`. Training happens in the sibling repo `jasosupporter-ml`. After training, register those tags on this PC. Do not copy the weight files into this repo.
+The generation model is `qwen3.8:27b`. The work screen chooses the ART program. The chat panel selects an output format: `jaso-balance`, `jaso-evidence`, `jaso-insight`, or `jaso-scan`. Those names are not separate weight files.
 
-FastAPI `POST /chat/prompt` builds the prompt from selected experiences. Generation stays on this PC. If the selected tag is missing, the app stops and does not call another model.
+FastAPI `POST /chat/prompt` builds the prompt from selected experiences and, on the jobs and applications screens, saved application records. `POST /chat/tool` reads stored facts when generation pauses on `[lookup_experience]` or `[lookup_application]`. Generation stays on this PC. If the base model is missing, the app stops and does not call another model.
 
-A bare `flutter run` talks to the local API (`http://localhost:8000`, SQLite). A Railway build is a separate `API_BASE_URL` for accounts and career records. Railway does not host these four weights.
+A bare `flutter run` talks to the local API (`http://localhost:8000`, SQLite). A Railway build is a separate `API_BASE_URL` for accounts and career records. Railway does not host the coaching model.
 
 ## Out of Scope
 

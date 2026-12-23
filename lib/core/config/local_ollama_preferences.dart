@@ -14,7 +14,7 @@ class LocalOllamaPreferences {
   }
 
   static Future<void> writeModel(String modelId) async {
-    final String id = modelId.trim();
+    final String id = preferredLocalModel(modelId);
     if (!LocalOllamaConfig.isCatalogModel(id)) {
       return;
     }

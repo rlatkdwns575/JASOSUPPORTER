@@ -1,6 +1,6 @@
 import 'package:jasosupporter/domain/models/gemini_model_option.dart';
 
-/// jaso-coach 묶음의 QLoRA 가중치. id는 이 PC Ollama 모델 태그다.
+/// jaso-coach의 출력 형식. 같은 사실 카드 위에서 강조만 바꾼다. Ollama 태그가 아니다.
 class CoachStyle {
   const CoachStyle({
     required this.id,

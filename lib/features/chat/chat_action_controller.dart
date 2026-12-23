@@ -88,6 +88,12 @@ class ChatActionController {
           navigateTo: AppRoutes.experienceConfirm,
           message: 'AI 답변을 경험 확인 화면에 적용했습니다. 저장 전에 수정할 수 있습니다.',
         );
+      case AssistantMode.jobApplication:
+        return ChatApplyPlan(
+          target: ChatApplyTarget.clipboard,
+          text: value,
+          message: 'AI 답변을 클립보드에 복사했습니다.',
+        );
     }
   }
 
@@ -156,6 +162,12 @@ class ChatActionController {
           navigateTo: AppRoutes.experienceConfirm,
           message: '경험 초안을 확인 화면에 올렸습니다. 확인 후 저장하세요.',
         );
+      case AssistantMode.jobApplication:
+        return ChatSavePlan(
+          kind: ChatSaveKind.clipboard,
+          text: value,
+          message: 'AI 답변을 클립보드에 복사했습니다.',
+        );
     }
   }
 }
@@ -209,6 +221,7 @@ enum ChatSaveKind {
   interviewAnswer,
   interviewQuestions,
   experienceDraft,
+  clipboard,
   none,
 }
 

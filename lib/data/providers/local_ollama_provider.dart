@@ -140,7 +140,9 @@ class LocalOllamaSetupNotifier extends Notifier<LocalOllamaSetupState> {
   }
 
   Future<void> downloadModel(String modelId) async {
-    if (!LocalOllamaConfig.isCatalogModel(modelId) || state.pull != null) {
+    if (!LocalOllamaConfig.registryPull ||
+        !LocalOllamaConfig.isCatalogModel(modelId) ||
+        state.pull != null) {
       return;
     }
     state = state.copyWith(

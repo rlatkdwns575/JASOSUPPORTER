@@ -100,6 +100,32 @@ class CoachQuestionKind {
                   '글자 수 목표: ${q.charHint}',
             ),
         ];
+      case AssistantMode.jobApplication:
+        return const [
+          freeform,
+          CoachQuestionKind(
+            id: 'organize_posting',
+            label: '공고 정리',
+            hint: '저장된 지원 기록과 붙인 공고 문장만 정리합니다.',
+            promptTemplate:
+                '저장된 지원 기록과 내가 붙인 공고 문장만 정리해 주세요. '
+                '없는 회사·마감·자격요건은 만들지 말고 질문해 주세요.',
+          ),
+          CoachQuestionKind(
+            id: 'match_experience',
+            label: '연결 경험 맞추기',
+            hint: '저장된 경험만 지원 기록과 맞춰 봅니다.',
+            promptTemplate:
+                '저장된 지원 기록과 경험 카드만 보고 연결할 경험을 골라 주세요. '
+                '없는 경험은 만들지 마세요.',
+          ),
+          CoachQuestionKind(
+            id: 'missing_application',
+            label: '빠진 지원 정보',
+            hint: '비어 있는 지원 정보를 질문합니다.',
+            promptTemplate: '저장된 지원 기록에서 비어 있는 항목만 질문해 주세요. 없는 값은 만들지 마세요.',
+          ),
+        ];
       case AssistantMode.interview:
         return const [
           freeform,

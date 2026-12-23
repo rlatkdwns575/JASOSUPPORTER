@@ -14,24 +14,47 @@ from ..security import fence_untrusted
 logger = get_logger(__name__)
 
 
+def _fact(value: str) -> str:
+    text = (value or "").strip()
+    if not text:
+        return "(미입력)"
+    return fence_untrusted(text)
+
+
+def _period(exp: Experience) -> str:
+    start = (exp.period.start or "").strip()
+    end = (exp.period.end or "").strip()
+    if start and end:
+        return f"{start} ~ {end}"
+    if start:
+        return start
+    if end:
+        return end
+    return "(미입력)"
+
+
 def _experience_facts(exp: Experience) -> str:
     lines = [
         f"- id: {fence_untrusted(exp.id)}",
-        f"  제목: {fence_untrusted(exp.title)}",
-        f"  유형: {fence_untrusted(exp.type)}",
+        f"  제목: {_fact(exp.title)}",
+        f"  유형: {_fact(exp.type)}",
+        f"  기간: {_period(exp) if _period(exp) == '(미입력)' else fence_untrusted(_period(exp))}",
+        f"  기관/소속: {_fact(exp.organization)}",
+        f"  역할: {_fact(exp.role)}",
+        f"  상황: {_fact(exp.situation)}",
+        f"  과제: {_fact(exp.task)}",
+        f"  행동: {_fact(exp.action)}",
+        f"  성과: {_fact(exp.result)}",
+        f"  배운 점: {_fact(exp.learned)}",
     ]
-    if exp.organization.strip():
-        lines.append(f"  기관/소속: {fence_untrusted(exp.organization.strip())}")
-    if exp.role.strip():
-        lines.append(f"  역할: {fence_untrusted(exp.role.strip())}")
-    if exp.situation.strip():
-        lines.append(f"  상황: {fence_untrusted(exp.situation.strip())}")
-    if exp.action.strip():
-        lines.append(f"  행동: {fence_untrusted(exp.action.strip())}")
-    if exp.result.strip():
-        lines.append(f"  성과: {fence_untrusted(exp.result.strip())}")
     if exp.tech_stacks:
-        lines.append("  기술 스택: " + ", ".join(exp.tech_stacks))
+        lines.append("  기술 스택: " + ", ".join(fence_untrusted(item) for item in exp.tech_stacks))
+    else:
+        lines.append("  기술 스택: (미입력)")
+    if exp.competency_tags:
+        lines.append("  역량: " + ", ".join(fence_untrusted(item) for item in exp.competency_tags))
+    if exp.evidence_links:
+        lines.append("  근거 링크: " + ", ".join(fence_untrusted(item) for item in exp.evidence_links))
     return "\n".join(lines)
 
 
@@ -87,3 +110,20 @@ def build_experience_context(
         blocks.append("[최근 경험 — 사실만 인용할 것]\n" + "\n".join(retrieved))
 
     return "\n\n".join(blocks).strip()
+
+
+def lookup_experience(
+    *,
+    user_id: str,
+    selected_experience_ids: list[str],
+    query: str = "",
+) -> str:
+    """도구 lookup_experience. 선택 카드가 있으면 그 사실만, 없으면 최근 경험을 읽는다."""
+    context = build_experience_context(
+        user_id=user_id,
+        query=query,
+        selected_experience_ids=selected_experience_ids,
+    )
+    if not context:
+        return "선택한 경험 카드가 없습니다. 없는 사실은 질문한다."
+    return context

@@ -61,7 +61,7 @@ class ChatAttachment(CamelModel):
 
 
 class ChatRequest(CamelModel):
-    mode: str = "experienceSpec"  # experienceSpec | masterResume | interview
+    mode: str = "experienceSpec"  # experienceSpec | masterResume | interview | jobApplication
     messages: list[ChatMessageIn] = []
     attachment_text: str = Field(default="", max_length=20_000)
     target_job: str = Field(default="", max_length=200)
@@ -69,7 +69,7 @@ class ChatRequest(CamelModel):
     attachments: list[ChatAttachment] = []
     # 선택 Ollama 모델. 비어 있거나 허용 목록 밖이면 서버 기본값 사용.
     model: str = Field(default="", max_length=80)
-    # jaso-coach 가중치 id. 비어 있거나 모르는 값이면 jaso-balance.
+    # jaso-coach 출력 형식 id. 비어 있거나 모르는 값이면 jaso-balance.
     coach_style: str = Field(default="", max_length=40)
 
     @model_validator(mode="after")
@@ -83,11 +83,42 @@ class ChatRequest(CamelModel):
         return self
 
 
+class CoachMessage(CamelModel):
+    """Ollama /api/chat 메시지. role/content 턴이다."""
+
+    role: str
+    content: str
+
+
 class ChatPromptResponse(CamelModel):
     """경험 맥락이 붙은 프롬프트. 생성은 호출한 기기의 Ollama가 한다."""
 
     prompt: str
     model: str = ""
+    messages: list[CoachMessage] = []
+
+
+class ChatToolRequest(CamelModel):
+    """코칭 생성 중 멈춘 뒤 호출하는 도구."""
+
+    tool: str = Field(default="", max_length=40)
+    mode: str = "experienceSpec"
+    messages: list[ChatMessageIn] = []
+    target_job: str = Field(default="", max_length=200)
+    selected_experience_ids: list[str] = []
+
+    @model_validator(mode="after")
+    def _bound_lists(self) -> "ChatToolRequest":
+        if len(self.messages) > 40:
+            raise ValueError("메시지가 너무 많습니다.")
+        if len(self.selected_experience_ids) > 30:
+            raise ValueError("선택한 경험이 너무 많습니다.")
+        return self
+
+
+class ChatToolResponse(CamelModel):
+    tool: str
+    result: str
 
 
 class EssayDraftRequest(CamelModel):

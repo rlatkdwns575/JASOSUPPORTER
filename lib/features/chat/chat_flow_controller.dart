@@ -124,6 +124,8 @@ class ChatFlowController {
         return 'masterResume';
       case AssistantMode.interview:
         return 'interview';
+      case AssistantMode.jobApplication:
+        return 'jobApplication';
     }
   }
 

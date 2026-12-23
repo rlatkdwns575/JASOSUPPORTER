@@ -1,8 +1,8 @@
-# Training moved to the sibling repo jasosupporter-ml
+# Coaching no longer trains four QLoRA weights
 #
-# Train the four QLoRA weights there, then register them on this PC's Ollama:
-#   jaso-balance, jaso-evidence, jaso-insight, jaso-scan
-#
-# jaso-coach is the family name, not an Ollama tag.
-# The Windows app calls those local tags. Do not copy the weights into this repo.
-# RunPod is not the training path for this app.
+# jaso-coach is one frozen local model: qwen3.8:27b
+# ART programs follow the work screen: experience, essay, interview, jobs/applications.
+# jaso-balance, jaso-evidence, jaso-insight, and jaso-scan are output formats.
+# The Windows app calls that one model and may pause to look up stored facts.
+# Do not copy model files into this repo.
+# RunPod is not the coaching path for this app.

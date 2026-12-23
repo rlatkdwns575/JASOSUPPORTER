@@ -44,8 +44,8 @@ class Settings(BaseSettings):
     # LLM — Ollama (로컬 또는 RunPod 등 원격)
     llm_provider: str = "ollama"
     ollama_base_url: str = "http://127.0.0.1:11435"
-    ollama_model: str = "jaso-coach"
-    ollama_allowed_models: str = "jaso-coach,qwen3:1.7b"
+    ollama_model: str = "qwen3.8:27b"
+    ollama_allowed_models: str = "qwen3.8:27b"
     ollama_timeout_sec: int = 300
 
     # App

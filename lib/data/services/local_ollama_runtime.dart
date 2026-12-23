@@ -120,18 +120,11 @@ bool ollamaModelInstalled(List<String> names, String modelId) {
   );
 }
 
-/// 고른 가중치가 목록에 있으면 그 id를 유지한다. 다른 설치 모델로 바꾸지 않는다.
+/// 생성 모델은 기본 모델 하나다. 설치 여부와 관계없이 다른 모델로 바꾸지 않는다.
 String preferInstalledCatalogModel({
   required String preferred,
   required List<String> installed,
 }) {
-  final String id = preferred.trim();
-  if (LocalOllamaConfig.isCatalogModel(id)) {
-    return id;
-  }
-  if (ollamaModelInstalled(installed, LocalOllamaConfig.model)) {
-    return LocalOllamaConfig.model;
-  }
   return LocalOllamaConfig.model;
 }
 

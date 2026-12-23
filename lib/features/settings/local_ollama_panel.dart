@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:jasosupporter/core/config/local_ollama.dart';
-import 'package:jasosupporter/data/providers/coach_prefs_provider.dart';
 import 'package:jasosupporter/core/theme/app_colors.dart';
 import 'package:jasosupporter/core/utils/string_extensions.dart';
 import 'package:jasosupporter/core/widgets/app_components.dart';
@@ -154,7 +153,6 @@ class _LocalOllamaPanelState extends ConsumerState<LocalOllamaPanel> {
               busy: busy,
               onUse: () {
                 notifier.useModel(option.id);
-                ref.read(selectedCoachStyleProvider.notifier).select(option.id);
               },
               onDownload: () => notifier.downloadModel(option.id),
               allowDownload: LocalOllamaConfig.registryPull,

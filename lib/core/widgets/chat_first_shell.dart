@@ -113,6 +113,32 @@ ChatCoachMeta coachMetaForMode(
           ),
         ],
       );
+    case AssistantMode.jobApplication:
+      return ChatCoachMeta(
+        modeLabel: '채용·지원',
+        accent: AppColors.application,
+        tint: AppColors.applicationTint,
+        chips: [
+          ChatCoachChip(
+            label: '공고 정리',
+            onTap: () => onChipPrompt(
+              '저장된 지원 기록과 내가 붙인 공고 문장만 정리해 주세요. '
+              '없는 회사·마감·자격요건은 만들지 말고 질문해 주세요.',
+            ),
+          ),
+          ChatCoachChip(
+            label: '연결 경험 맞추기',
+            onTap: () => onChipPrompt(
+              '저장된 지원 기록과 경험 카드만 보고 연결할 경험을 골라 주세요. '
+              '없는 경험은 만들지 마세요.',
+            ),
+          ),
+          ChatCoachChip(
+            label: '빠진 지원 정보',
+            onTap: () => onChipPrompt('저장된 지원 기록에서 비어 있는 항목만 질문해 주세요. 없는 값은 만들지 마세요.'),
+          ),
+        ],
+      );
   }
 }
 
@@ -152,6 +178,11 @@ ChatCoachMeta settingsMutedCoachMeta() {
       copy: '클립보드에 복사',
       save: InterviewQuestionParser.looksLikeQuestionList(text) ? '질문 목록 저장' : '면접 답변 저장',
     ),
+    AssistantMode.jobApplication => (
+      apply: '클립보드에 복사',
+      copy: '클립보드에 복사',
+      save: '클립보드에 복사',
+    ),
   };
 }
 
@@ -161,6 +192,7 @@ String coachHintForMode(AssistantMode mode) {
     AssistantMode.masterResume => '추가로 AI에게 말할 내용이 있으면 입력하세요.',
     AssistantMode.experienceSpec => '경험을 말하거나 STAR 정리를 요청하세요.',
     AssistantMode.interview => '예상 질문이나 답변 초안을 요청하세요.',
+    AssistantMode.jobApplication => '공고 문장을 붙이거나 지원 기록 정리를 요청하세요.',
   };
 }
 

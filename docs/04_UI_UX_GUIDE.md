@@ -41,7 +41,7 @@ The page is a document, not a dashboard. The job picker is wrap chips. Question 
 
 Each work screen shows a mode label, the thread, quick-action chips, and an input. Results can be saved onto an experience card, applied to an essay, stored as a new version, or turned into interview questions.
 
-The model picker lists the four weight tags. Choosing one does not download a public model. If that tag is absent, say so. Do not offer a substitute model.
+The coach panel keeps four output-format chips: `jaso-balance`, `jaso-evidence`, `jaso-insight`, and `jaso-scan`. Choosing one does not download a public model. Generation stays on `qwen3.8:27b`. If that model is absent, say so. Do not offer a substitute model.
 
 ## Export
 

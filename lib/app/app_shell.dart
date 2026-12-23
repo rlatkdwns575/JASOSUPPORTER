@@ -157,6 +157,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
         return count == 0 ? '경험 미선택' : '선택 경험 $count개';
       }(),
       AssistantMode.experienceSpec => null,
+      AssistantMode.jobApplication => null,
     };
   }
 
@@ -166,6 +167,7 @@ class _ChatGptAppState extends ConsumerState<ChatGptApp> with TickerProviderStat
       AssistantMode.interview => _interviewSelectedExperienceIdList,
       AssistantMode.masterResume => _masterSelectedExperienceIdList,
       AssistantMode.experienceSpec => const <String>[],
+      AssistantMode.jobApplication => const <String>[],
     };
   }
 

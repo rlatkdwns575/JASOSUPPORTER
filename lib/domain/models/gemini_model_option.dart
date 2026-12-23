@@ -15,7 +15,7 @@ class GeminiModelOption {
     GeminiModelOption(
       id: 'jaso-coach',
       label: 'Jaso Coach',
-      subtitle: '로컬 Ollama · QLoRA 자소서 코치',
+      subtitle: '로컬 Ollama · 출력 형식 4개',
     ),
     GeminiModelOption(
       id: 'qwen3:1.7b',

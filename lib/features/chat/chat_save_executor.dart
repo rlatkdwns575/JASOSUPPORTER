@@ -4,6 +4,7 @@ import 'package:jasosupporter/data/providers/career_draft_provider.dart';
 import 'package:jasosupporter/data/providers/career_providers.dart';
 import 'package:jasosupporter/data/providers/interview_questions_provider.dart';
 import 'package:jasosupporter/features/chat/chat_action_controller.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// [ChatSavePlan]을 저장소에 반영한다.
@@ -46,6 +47,9 @@ class ChatSaveExecutor {
             navigateTo: plan.navigateTo,
             snack: plan.message,
           );
+        case ChatSaveKind.clipboard:
+          await Clipboard.setData(ClipboardData(text: plan.text));
+          return ShellActionResult(snack: plan.message);
         case ChatSaveKind.none:
           return const ShellActionResult.cancelled();
       }
