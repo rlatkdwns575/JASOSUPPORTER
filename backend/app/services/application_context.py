@@ -64,6 +64,32 @@ _COACH_REQUEST_MARKERS = (
     "만들어 주세요",
     "만들어줘",
 )
+_POSTING_MARKERS = (
+    "자격요건",
+    "자격 요건",
+    "담당업무",
+    "담당 업무",
+    "주요업무",
+    "주요 업무",
+    "우대사항",
+    "우대 사항",
+    "지원자격",
+    "지원 자격",
+    "모집부문",
+    "모집 부문",
+    "모집요강",
+    "채용공고",
+    "전형절차",
+    "전형 절차",
+    "근무지",
+    "접수기간",
+    "접수 기간",
+    "마감일",
+    "지원 마감",
+    "Job Description",
+    "Qualifications",
+    "Responsibilities",
+)
 
 
 def _candidate_paste(text: str) -> str:
@@ -78,14 +104,12 @@ def looks_like_pasted_posting(text: str) -> bool:
     raw = _candidate_paste(text)
     if len(raw) < 40:
         return False
+    if not any(marker in raw for marker in _POSTING_MARKERS):
+        return False
     lines = [line.strip() for line in raw.splitlines() if line.strip()]
-    if len(lines) >= 3:
-        return True
-    if len(raw) >= 200:
-        return True
     if any(marker in raw for marker in _COACH_REQUEST_MARKERS) and len(lines) <= 2:
         return False
-    return False
+    return True
 
 
 def pasted_posting_from_messages(messages: list) -> str:

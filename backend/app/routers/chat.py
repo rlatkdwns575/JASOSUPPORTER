@@ -10,6 +10,8 @@ from fastapi.responses import StreamingResponse
 from ..config import get_settings
 from ..deps import get_user_id
 from ..models import (
+    ChatGroundRequest,
+    ChatGroundResponse,
     ChatMessageIn,
     ChatPromptResponse,
     ChatRequest,
@@ -17,7 +19,7 @@ from ..models import (
     ChatToolResponse,
     CoachMessage,
 )
-from ..services import application_context, prompt_builder, rag
+from ..services import application_context, fact_grounding, prompt_builder, rag
 from ..services.llm.router import resolve_provider_for_request
 from ..services.prompt_sanitizer import sanitize_experience_context, sanitize_prompt
 
@@ -238,6 +240,25 @@ def chat_tool(request: ChatToolRequest, user_id: str = Depends(get_user_id)) -> 
             query=query,
         )
     return ChatToolResponse(tool=tool, result=sanitize_experience_context(result))
+
+
+@router.post("/chat/ground", response_model=ChatGroundResponse)
+def chat_ground(request: ChatGroundRequest, user_id: str = Depends(get_user_id)) -> ChatGroundResponse:
+    """선택 경험 ID와 지원 기록에 없는 숫자·역할·성과·도구를 답에서 뺀다."""
+    allowed = fact_grounding.build_allowed_text(
+        user_id=user_id,
+        mode=request.mode,
+        messages=request.messages,
+        selected_experience_ids=request.selected_experience_ids,
+        tool_results=request.tool_results,
+        attachment_text=request.attachment_text,
+    )
+    grounded = fact_grounding.ground_coach_answer(request.answer, allowed)
+    return ChatGroundResponse(
+        answer=str(grounded["answer"]),
+        changed=bool(grounded["changed"]),
+        questions=[str(item) for item in grounded["questions"]],
+    )
 
 
 @router.post("/chat")

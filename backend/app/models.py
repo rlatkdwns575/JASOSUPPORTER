@@ -121,6 +121,34 @@ class ChatToolResponse(CamelModel):
     result: str
 
 
+class ChatGroundRequest(CamelModel):
+    """생성 뒤 선택 경험과 지원 기록으로 답을 검사한다."""
+
+    answer: str = Field(default="", max_length=20_000)
+    mode: str = "experienceSpec"
+    messages: list[ChatMessageIn] = []
+    selected_experience_ids: list[str] = []
+    tool_results: list[str] = []
+    coach_style: str = Field(default="", max_length=40)
+    attachment_text: str = Field(default="", max_length=20_000)
+
+    @model_validator(mode="after")
+    def _bound_lists(self) -> "ChatGroundRequest":
+        if len(self.messages) > 40:
+            raise ValueError("메시지가 너무 많습니다.")
+        if len(self.selected_experience_ids) > 30:
+            raise ValueError("선택한 경험이 너무 많습니다.")
+        if len(self.tool_results) > 8:
+            raise ValueError("도구 결과가 너무 많습니다.")
+        return self
+
+
+class ChatGroundResponse(CamelModel):
+    answer: str
+    changed: bool = False
+    questions: list[str] = []
+
+
 class EssayDraftRequest(CamelModel):
     index0_based: int = 0
     user_draft: str = ""

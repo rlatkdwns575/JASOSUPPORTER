@@ -6,7 +6,6 @@ import 'package:jasosupporter/core/config/local_ollama_preferences.dart';
 import 'package:jasosupporter/data/services/ai_service.dart';
 import 'package:jasosupporter/data/services/api_client.dart';
 import 'package:jasosupporter/data/services/local_ollama_runtime.dart';
-import 'package:jasosupporter/domain/models/coach_style.dart';
 import 'package:http/http.dart' as http;
 
 /// Ollama `/api/chat` NDJSON 한 줄에서 텍스트 조각을 꺼낸다.
@@ -140,13 +139,9 @@ class LocalOllamaAiService implements AiService {
     await _requireInstalled(resolvedModel);
 
     final bool useChat = coachMessages != null;
-    final bool evidence = CoachStyle.resolve(coachStyle) == CoachStyle.evidenceId;
-    final StringBuffer source = StringBuffer(prompt);
-    for (final AiChatMessage message in messages) {
-      source.writeln(message.text);
-    }
     List<Map<String, String>> turns = coachMessages ?? <Map<String, String>>[];
     final StringBuffer visible = StringBuffer();
+    final List<String> toolResults = <String>[];
     var toolRounds = 0;
     while (true) {
       final StringBuffer spoken = StringBuffer();
@@ -164,19 +159,32 @@ class LocalOllamaAiService implements AiService {
         }
         spoken.write(chunk);
         visible.write(chunk);
-        if (!evidence && chunk.isNotEmpty) {
-          yield chunk;
-        }
       }
       if (toolName == null || !useChat) {
-        if (evidence && visible.isNotEmpty) {
-          yield sanitizeEvidenceNumbers(visible.toString(), source.toString());
+        if (visible.isNotEmpty) {
+          yield await _groundAnswer(
+            answer: visible.toString(),
+            mode: mode,
+            messages: messages,
+            selectedExperienceIds: selectedExperienceIds,
+            toolResults: toolResults,
+            coachStyle: coachStyle,
+            attachmentText: attachmentText,
+          );
         }
         return;
       }
       if (toolRounds >= 2) {
-        if (evidence && visible.isNotEmpty) {
-          yield sanitizeEvidenceNumbers(visible.toString(), source.toString());
+        if (visible.isNotEmpty) {
+          yield await _groundAnswer(
+            answer: visible.toString(),
+            mode: mode,
+            messages: messages,
+            selectedExperienceIds: selectedExperienceIds,
+            toolResults: toolResults,
+            coachStyle: coachStyle,
+            attachmentText: attachmentText,
+          );
         }
         return;
       }
@@ -188,7 +196,7 @@ class LocalOllamaAiService implements AiService {
         targetJob: targetJob,
         selectedExperienceIds: selectedExperienceIds,
       );
-      source.writeln(facts);
+      toolResults.add(facts);
       turns = <Map<String, String>>[
         ...turns,
         <String, String>{'role': 'assistant', 'content': spoken.toString()},
@@ -200,6 +208,88 @@ class LocalOllamaAiService implements AiService {
         },
       ];
     }
+  }
+
+  Future<String> _groundAnswer({
+    required String answer,
+    required String mode,
+    required List<AiChatMessage> messages,
+    required List<String> selectedExperienceIds,
+    required List<String> toolResults,
+    required String coachStyle,
+    required String attachmentText,
+  }) async {
+    try {
+      final Object? raw = await _api.postJson(
+        '/chat/ground',
+        <String, Object>{
+          'answer': answer,
+          'mode': mode,
+          'selectedExperienceIds': selectedExperienceIds,
+          'toolResults': toolResults,
+          'coachStyle': coachStyle,
+          'attachmentText': attachmentText,
+          'messages': <Map<String, String>>[
+            for (final AiChatMessage message in messages)
+              <String, String>{'role': message.role, 'text': message.text},
+          ],
+        },
+        timeout: const Duration(seconds: 20),
+      );
+      if (raw is Map) {
+        final String grounded = '${raw['answer'] ?? ''}'.trim();
+        if (grounded.isNotEmpty) {
+          return grounded;
+        }
+      }
+    } on ApiException {
+      // 서버 근거 확인이 없으면 도구로 읽은 사실만으로 숫자를 정리한다.
+    }
+    final String allowed = await _allowedFacts(
+      mode: mode,
+      messages: messages,
+      selectedExperienceIds: selectedExperienceIds,
+      toolResults: toolResults,
+      attachmentText: attachmentText,
+    );
+    return sanitizeGroundedNumbers(answer, allowed);
+  }
+
+  Future<String> _allowedFacts({
+    required String mode,
+    required List<AiChatMessage> messages,
+    required List<String> selectedExperienceIds,
+    required List<String> toolResults,
+    required String attachmentText,
+  }) async {
+    final StringBuffer allowed = StringBuffer();
+    for (final String result in toolResults) {
+      allowed.writeln(result);
+    }
+    allowed.writeln(
+      await _runTool(
+        tool: 'lookup_experience',
+        mode: mode,
+        messages: messages,
+        targetJob: '',
+        selectedExperienceIds: selectedExperienceIds,
+      ),
+    );
+    if (mode == 'jobApplication') {
+      allowed.writeln(
+        await _runTool(
+          tool: 'lookup_application',
+          mode: mode,
+          messages: messages,
+          targetJob: '',
+          selectedExperienceIds: selectedExperienceIds,
+        ),
+      );
+      if (_looksLikePastedPosting(attachmentText)) {
+        allowed.writeln(attachmentText);
+      }
+    }
+    return allowed.toString();
   }
 
   Stream<String> _streamOnce({
@@ -395,8 +485,68 @@ Set<String> _numbersIn(String text) {
   };
 }
 
-/// Evidence 답에서 사실 카드에 없는 숫자는 사용자 사실로 두지 않는다.
-String sanitizeEvidenceNumbers(String answer, String source) {
+const List<String> _postingMarkers = <String>[
+  '자격요건',
+  '자격 요건',
+  '담당업무',
+  '담당 업무',
+  '주요업무',
+  '주요 업무',
+  '우대사항',
+  '우대 사항',
+  '지원자격',
+  '지원 자격',
+  '모집부문',
+  '모집 부문',
+  '모집요강',
+  '채용공고',
+  '전형절차',
+  '전형 절차',
+  '근무지',
+  '접수기간',
+  '접수 기간',
+  '마감일',
+  '지원 마감',
+  'Job Description',
+  'Qualifications',
+  'Responsibilities',
+];
+
+bool _looksLikePastedPosting(String text) {
+  String raw = text.trim();
+  const String extraMarker = '[추가 요청]';
+  if (raw.contains(extraMarker)) {
+    raw = raw.split(extraMarker).last.trim();
+  }
+  if (raw.length < 40) {
+    return false;
+  }
+  if (!_postingMarkers.any(raw.contains)) {
+    return false;
+  }
+  final List<String> lines = raw
+      .split('\n')
+      .map((String line) => line.trim())
+      .where((String line) => line.isNotEmpty)
+      .toList();
+  const List<String> requestMarkers = <String>[
+    '정리해 주세요',
+    '정리해줘',
+    '골라 주세요',
+    '골라줘',
+    '질문해 주세요',
+    '질문해줘',
+    '만들어 주세요',
+    '만들어줘',
+  ];
+  if (requestMarkers.any(raw.contains) && lines.length <= 2) {
+    return false;
+  }
+  return true;
+}
+
+/// 카드와 지원 기록에 없는 숫자는 사용자 사실로 두지 않는다.
+String sanitizeGroundedNumbers(String answer, String source) {
   final Set<String> allowed = _numbersIn(source);
   return answer.replaceAllMapped(_numberToken, (Match match) {
     final String raw = match.group(0)!;

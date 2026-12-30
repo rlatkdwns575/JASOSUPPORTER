@@ -127,6 +127,7 @@ python scripts/check_release_config.py
 | career CRUD | spec / essay / application / interview |
 | `POST /chat/prompt` | Windows 코칭용 프롬프트 |
 | `POST /chat/tool` | 경험 카드·지원 기록 조회 도구 |
+| `POST /chat/ground` | 선택 경험·지원 기록에 없는 숫자·역할·성과·도구를 답에서 정리 |
 | `POST /chat` | AI SSE (공식, Ollama) |
 | `GET/POST/DELETE /chat-rooms` | 코치 대화 영속화 |
 | `POST /essay/draft\|full-review` | `/chat` 편의 래퍼 |

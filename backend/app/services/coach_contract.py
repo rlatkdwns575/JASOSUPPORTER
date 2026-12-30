@@ -9,6 +9,9 @@ TASKS: tuple[str, ...] = (
     "revise",
     "interview",
     "refuse",
+    "organize_posting",
+    "match_experience",
+    "missing_application",
 )
 LEGACY_TASK = "legacy_draft"
 

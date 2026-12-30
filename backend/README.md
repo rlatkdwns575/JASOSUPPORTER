@@ -58,6 +58,7 @@ Railway에 계정·경력 저장을 올릴 때는 [docs/RELEASE_CHECKLIST.md](..
 | `/models`, `/chat` | Ollama 모델 목록, AI SSE |
 | `/chat/prompt` | Windows 앱이 이 PC Ollama로 생성할 프롬프트 |
 | `/chat/tool` | `lookup_experience`, `lookup_application`으로 저장된 사실을 읽음 |
+| `/chat/ground` | 선택 경험 ID와 지원 기록에 없는 숫자·역할·성과·도구를 답에서 정리 |
 | `/chat-rooms` | 코치 대화 영속화 |
 | `/experiences` | CRUD (선택 경험은 채팅 시 카드 컨텍스트로 주입) |
 | career CRUD | spec, essays, applications, interview |
