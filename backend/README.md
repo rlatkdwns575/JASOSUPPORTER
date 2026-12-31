@@ -1,7 +1,7 @@
 # JasoSupporter Backend (FastAPI)
 
 프롬프트 구성, 경험 조회 도구, 커리어 CRUD, JWT 인증을 담당합니다.  
-Windows 코칭 생성은 이 PC의 Ollama 고정 모델 `qwen3.8:27b`입니다. Google API 키는 필요하지 않습니다.
+Windows 코칭 생성은 이 PC의 Ollama 순정 모델 `qwen3.8:27b`입니다. Google API 키는 필요하지 않습니다. 생성이 끝나면 모든 출력 형식의 답을 `/chat/ground`가 선택 카드와 지원 기록에 대조합니다.
 
 `jaso-coach`는 코치 이름입니다. ART 과제는 화면 모드이고, `jaso-balance` 등 네 이름은 출력 형식입니다.
 
@@ -58,7 +58,7 @@ Railway에 계정·경력 저장을 올릴 때는 [docs/RELEASE_CHECKLIST.md](..
 | `/models`, `/chat` | Ollama 모델 목록, AI SSE |
 | `/chat/prompt` | Windows 앱이 이 PC Ollama로 생성할 프롬프트 |
 | `/chat/tool` | `lookup_experience`, `lookup_application`으로 저장된 사실을 읽음 |
-| `/chat/ground` | 선택 경험 ID와 지원 기록에 없는 숫자·역할·성과·도구를 답에서 정리 |
+| `/chat/ground` | 모든 출력 형식의 답을 선택 경험 ID와 지원 기록에 대조 |
 | `/chat-rooms` | 코치 대화 영속화 |
 | `/experiences` | CRUD (선택 경험은 채팅 시 카드 컨텍스트로 주입) |
 | career CRUD | spec, essays, applications, interview |

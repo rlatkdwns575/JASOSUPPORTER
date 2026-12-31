@@ -4,7 +4,7 @@
 
 패키지 이름은 `jasosupporter`이고, 창에 보이는 이름은 **JasoSupporter**입니다. 이 앱은 Windows 전용이며 Android에서는 사용할 수 없습니다.
 
-코칭은 이 PC의 Ollama가 고정 모델 `qwen3.8:27b` 하나를 실행합니다. `jaso-coach`는 그 코치의 이름입니다. ART 과제는 경험 정리, 자소서, 면접, 채용·지원입니다. `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan`은 가중치가 아니라 출력 형식입니다. FastAPI는 프롬프트를 만들고 경험·자소서·면접·지원 기록을 저장합니다.
+코칭은 이 PC의 Ollama가 순정 모델 `qwen3.8:27b` 하나를 실행합니다. `jaso-coach`는 그 코치의 이름입니다. ART 과제는 경험 정리, 자소서, 면접, 채용·지원입니다. `jaso-balance`, `jaso-evidence`, `jaso-insight`, `jaso-scan`은 가중치가 아니라 출력 형식입니다. FastAPI는 프롬프트를 만들고 경험·자소서·면접·지원 기록을 저장합니다. 생성이 끝나면 모든 출력 형식의 답을 `POST /chat/ground`가 선택 카드와 지원 기록에 대조합니다.
 
 ## 프로젝트 개요
 
@@ -12,7 +12,8 @@
 |------|------|
 | Experience | 사실 창고 (STAR-like). 자소서 문장 아님 |
 | Master Essay | Q1–Q6 두괄식 5단. 선택 경험 사실만 인용 |
-| 추론 | Windows에서 고정 모델 하나 |
+| 추론 | Windows에서 순정 `qwen3.8:27b` |
+| 근거 검증 | 생성 후 `POST /chat/ground`. 모든 출력 형식에 적용 |
 | ART 과제 | 경험 정리 / 자소서 / 면접 / 채용·지원 |
 | 출력 형식 | `jaso-balance` / `jaso-evidence` / `jaso-insight` / `jaso-scan` |
 
@@ -23,12 +24,14 @@ Flutter (Riverpod)
   → ApiClient (JWT Bearer 또는 soft X-User-Id)
   → FastAPI (프롬프트, 경험·지원 조회 도구, CRUD, 채팅방)
 Windows 코칭
-  → 이 PC의 Ollama 고정 모델
+  → 이 PC의 Ollama 순정 모델
      qwen3.8:27b
   → ART 과제
      experienceSpec / masterResume / interview / jobApplication
   → 출력 형식
      jaso-balance / jaso-evidence / jaso-insight / jaso-scan
+  → 생성 중 조회 도구 최대 2회
+  → 생성 후 /chat/ground
 ```
 
 | 구분 | 담당 |
@@ -36,6 +39,7 @@ Windows 코칭
 | Windows 코칭 | 이 PC의 Ollama. 코치 이름 `jaso-coach` |
 | 시스템 프롬프트·경험 컨텍스트 | 서버가 선택한 경험 카드로 조합 |
 | 조회 도구 | `POST /chat/tool` 의 `lookup_experience`, `lookup_application` |
+| 근거 검증 | `POST /chat/ground`. 선택 카드·지원 기록·공고·도구 결과만 허용 |
 | 커리어 데이터·채팅방 | 서버 DB |
 | JWT 세션 | OS 보안 저장소. 플러그인을 쓸 수 없으면 SharedPreferences |
 
@@ -94,7 +98,7 @@ Windows 앱만 코칭합니다. 생성 모델은 `qwen3.8:27b` 하나입니다. 
 - `jaso-insight`
 - `jaso-scan`
 
-경험 사실과 지원 기록은 저장된 카드에서 읽습니다. 없는 수치는 `(미입력)`으로 두고, 없는 사실은 질문합니다. Evidence에서 카드에 없는 숫자는 사용자 사실로 두지 않습니다. 기본 모델이 없으면 다른 모델로 대신 생성하지 않습니다.
+경험 사실과 지원 기록은 저장된 카드에서 읽습니다. 없는 수치는 `(미입력)`으로 두고, 없는 사실은 질문합니다. 생성이 끝나면 모든 출력 형식의 답을 `/chat/ground`가 선택 카드와 지원 기록에 대조합니다. 기본 모델이 없으면 다른 모델로 대신 생성하지 않습니다.
 
 ### 2) Flutter
 
@@ -116,7 +120,7 @@ python scripts/check_release_config.py
 
 `main` 브랜치 push/PR 시 GitHub Actions에서 Flutter analyze와 릴리즈 설정 점검을 실행합니다.
 
-코치 답변 평가는 앱 저장소가 아니라 [jasosupporter-ml](https://github.com/rlatkdwns575/jasosupporter-ml)의 [`docs/EVAL_BEFORE_AFTER.md`](https://github.com/rlatkdwns575/jasosupporter-ml/blob/main/docs/EVAL_BEFORE_AFTER.md)에서 진행합니다. 생성 모델은 `qwen3.8:27b`이고, 스타일 이름은 출력 형식입니다.
+코치 답변 평가는 앱 저장소가 아니라 [jasosupporter-ml](https://github.com/rlatkdwns575/jasosupporter-ml)의 [`docs/EVAL_BEFORE_AFTER.md`](https://github.com/rlatkdwns575/jasosupporter-ml/blob/main/docs/EVAL_BEFORE_AFTER.md)에서 진행합니다. 생성 모델은 순정 `qwen3.8:27b`이고, 스타일 이름은 출력 형식입니다. 평가는 FActScore, TICK, IFEval을 결합한 자동 평가입니다. 64건 세트는 설계이고, 아직 실행하지 않았습니다.
 
 ## 주요 API
 
@@ -127,7 +131,7 @@ python scripts/check_release_config.py
 | career CRUD | spec / essay / application / interview |
 | `POST /chat/prompt` | Windows 코칭용 프롬프트 |
 | `POST /chat/tool` | 경험 카드·지원 기록 조회 도구 |
-| `POST /chat/ground` | 선택 경험·지원 기록에 없는 숫자·역할·성과·도구를 답에서 정리 |
+| `POST /chat/ground` | 모든 출력 형식의 답을 선택 카드·지원 기록에 대조 |
 | `POST /chat` | AI SSE (공식, Ollama) |
 | `GET/POST/DELETE /chat-rooms` | 코치 대화 영속화 |
 | `POST /essay/draft\|full-review` | `/chat` 편의 래퍼 |
